@@ -20,20 +20,13 @@ rolePicker.hidden = false;
 
 const workPicker = document.querySelector('#work-picker');
 const workOptions = [...workPicker.querySelectorAll('input[type="checkbox"]')];
-const allWork = workOptions.map(input => input.value);
-const presets = [...workPicker.querySelectorAll('[data-work-preset]')].map(button => ({
-  button,
-  work: button.dataset.workPreset === 'all' ? allWork : workTypes(button.dataset.workPreset),
-}));
+const selectAll = workPicker.querySelector('[data-select-work="all"]');
+const clearSelection = workPicker.querySelector('[data-select-work="none"]');
 const workContent = [...document.querySelectorAll('[data-work-content]')].map(element => ({
   element,
   work: workTypes(element.dataset.workContent),
 }));
-const rows = [...document.querySelectorAll('[data-work]')].map(element => ({
-  element,
-  input: element.querySelector('input'),
-  work: element.dataset.work,
-}));
+const checks = [...document.querySelectorAll('#check-items input[type="checkbox"]')];
 const scope = document.querySelector('#check-scope');
 const status = document.querySelector('#check-status');
 const progress = document.querySelector('#check-progress');
@@ -43,51 +36,37 @@ function workTypes(value) {
   return value.split(' ').filter(Boolean);
 }
 
-function selectedWork() {
-  return new Set(workOptions.filter(input => input.checked).map(input => input.value));
-}
-
 function showWorkSelection() {
-  const selected = selectedWork();
-  for (const { button, work } of presets) {
-    const matches = work.length === selected.size && work.every(type => selected.has(type));
-    button.setAttribute('aria-pressed', String(matches));
-  }
+  const options = workOptions.filter(input => input.checked);
+  const selected = new Set(options.map(input => input.value));
   for (const { element, work } of workContent) {
     element.hidden = !work.some(type => selected.has(type));
   }
-  const names = workOptions.filter(input => input.checked).map(input => input.labels[0].textContent.trim());
-  scope.textContent = selected.size === allWork.length ? '공통 + 전체 공종' : ['공통', ...names].join(' · ');
+  const names = options.map(input => input.labels[0].textContent.trim());
+  scope.textContent = selected.size === workOptions.length ? '공통 + 전체 공종' : ['공통', ...names].join(' · ');
   updateChecklist();
 }
 
 function updateChecklist() {
-  const selected = selectedWork();
-  let total = 0;
-  let checked = 0;
-  for (const { element, input, work } of rows) {
-    element.hidden = work !== 'common' && !selected.has(work);
-    if (!element.hidden) {
-      total += 1;
-      checked += Number(input.checked);
-    }
-  }
+  const visible = checks.filter(input => !input.closest('[hidden]'));
+  const total = visible.length;
+  const checked = visible.filter(input => input.checked).length;
   status.textContent = `${checked} / ${total} 확인`;
   progress.max = total;
   progress.value = checked;
-  resetButton.disabled = !rows.some(row => row.input.checked);
+  resetButton.disabled = !checks.some(input => input.checked);
 }
 
-for (const { button, work } of presets) {
-  button.addEventListener('click', () => {
-    for (const input of workOptions) input.checked = work.includes(input.value);
-    showWorkSelection();
-  });
+function selectAllWork(checked) {
+  for (const input of workOptions) input.checked = checked;
+  showWorkSelection();
 }
+selectAll.addEventListener('click', () => selectAllWork(true));
+clearSelection.addEventListener('click', () => selectAllWork(false));
 for (const input of workOptions) input.addEventListener('change', showWorkSelection);
-for (const { input } of rows) input.addEventListener('change', updateChecklist);
+for (const input of checks) input.addEventListener('change', updateChecklist);
 resetButton.addEventListener('click', () => {
-  for (const { input } of rows) input.checked = false;
+  for (const input of checks) input.checked = false;
   updateChecklist();
 });
 document.querySelector('#print-site').addEventListener('click', () => window.print());

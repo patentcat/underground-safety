@@ -6,8 +6,8 @@
   <meta name="description" content="안전관리, 밀폐공간, 포설, 굴착, 중량물 작업을 준비하는 시공사와 감리를 위한 지중작업 안전 안내입니다.">
   <meta name="theme-color" content="#ffffff">
   <title>지중작업 안전 브리핑 | 2026년 12월</title>
-  <link rel="stylesheet" href="./styles.css?v=4">
-  <script src="./site.js?v=3" defer></script>
+  <link rel="stylesheet" href="./styles.css?v=5">
+  <script src="./site.js?v=4" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">본문으로 이동</a>
@@ -15,7 +15,7 @@
     <div class="shell">
       <a class="brand" href="#top"><span class="site-mark" aria-hidden="true">+</span> 지중작업 안전 브리핑</a>
       <nav class="nav" aria-label="페이지 목차">
-        <a href="#update">12월 업데이트</a><a href="#management">안전관리</a><a href="#manhole" data-work-content="space">밀폐공간</a><a href="#library">자료별 준비</a><a href="#checklist">착수 전 체크</a>
+        <a href="#work-picker">작업 선택</a><a href="#checklist">준비·체크</a><a href="#update">12월 업데이트</a><a href="#management">공통 안전관리</a>
       </nav>
     </div>
   </header>
@@ -26,7 +26,7 @@
           <p class="eyebrow">2026.12.15 자료 반영 · 시공사·감리용</p>
           <h1>지중작업 <span>안전 브리핑</span></h1>
           <p class="deck">착공 전 안전관리부터 맨홀 진입, 포설·인양·굴착까지 현장에서 확인할 사항을 모았습니다.</p>
-          <div class="hero-actions"><a class="button primary" href="#checklist">착수 전 체크 <span aria-hidden="true">↓</span></a><a class="button secondary" href="#tbm">TBM 낭독문</a></div>
+          <div class="hero-actions"><a class="button primary" href="#work-picker">오늘 작업 선택 <span aria-hidden="true">↓</span></a><a class="button secondary" href="#tbm">TBM 낭독문</a></div>
         </div>
         <div class="hero-art" aria-label="지중작업 착수 흐름">
           <ol class="hero-sequence">
@@ -40,32 +40,181 @@
 
     <section class="work-picker" id="work-picker" aria-labelledby="work-picker-title" hidden>
       <div class="shell">
-        <div class="work-picker-head"><h2 id="work-picker-title">오늘의 작업 선택</h2><p>빠른 선택 후 공종을 더하거나 뺄 수 있습니다. 공통 항목은 항상 표시됩니다.</p></div>
-        <div class="work-presets" role="group" aria-label="빠른 작업 선택">
-          <button class="button" type="button" data-work-preset="all" aria-pressed="true">전체</button>
-          <button class="button" type="button" data-work-preset="pull space lift" aria-pressed="false">케이블 포설</button>
-          <button class="button" type="button" data-work-preset="dig space lift" aria-pressed="false">관로 굴착</button>
-          <button class="button" type="button" data-work-preset="space" aria-pressed="false">맨홀·전력구 출입</button>
-          <button class="button" type="button" data-work-preset="lift" aria-pressed="false">중량물 취급</button>
-          <button class="button" type="button" data-work-preset="" aria-pressed="false">공통만</button>
-        </div>
-        <fieldset class="work-filter">
-          <legend>공종 직접 선택</legend>
+        <div class="work-picker-head"><h2 id="work-picker-title" tabindex="-1">오늘의 작업 선택</h2><p id="work-help">오늘 하는 작업을 모두 고르세요. 맨홀 출입이나 인양을 함께 하면 해당 작업도 선택하세요.</p></div>
+        <fieldset class="work-filter" aria-describedby="work-help">
+          <legend class="visually-hidden">오늘 하는 작업</legend>
           <div class="work-options">
-            <label><input type="checkbox" value="pull" checked> 포설</label>
-            <label><input type="checkbox" value="space" checked> 밀폐공간</label>
-            <label><input type="checkbox" value="lift" checked> 중량물</label>
-            <label><input type="checkbox" value="dig" checked> 굴착</label>
-            <label><input type="checkbox" value="electric" checked> 전기작업</label>
-            <label><input type="checkbox" value="traffic" checked> 교통·포장</label>
+            <label><input type="checkbox" value="pull"> 케이블 포설</label>
+            <label><input type="checkbox" value="dig"> 관로 굴착</label>
+            <label><input type="checkbox" value="lift"> 중량물 취급·인양</label>
+            <label><input type="checkbox" value="space"> 맨홀·전력구 출입</label>
+            <label><input type="checkbox" value="electric"> 전기작업·휴전</label>
+            <label><input type="checkbox" value="traffic"> 교통통제·포장복구</label>
+          </div>
+          <div class="work-shortcuts" role="group" aria-label="작업 선택 한 번에 변경">
+            <button type="button" data-select-work="all">전체 선택</button>
+            <button type="button" data-select-work="none">선택 해제</button>
           </div>
         </fieldset>
+      </div>
+    </section>
+
+    <section class="section work-results" id="library" aria-labelledby="checklist">
+      <div class="shell">
+        <div class="section-head"><h2 id="checklist">작업별 준비·착수 전 체크</h2></div>
+        <div class="check-panel">
+          <div class="toolbar" id="check-controls" hidden>
+            <p class="check-scope"><strong id="check-scope">공통</strong> <a class="no-print" href="#work-picker-title">작업 변경 ↑</a></p>
+            <p class="check-status" id="check-status" role="status">0 / 14 확인</p>
+            <progress class="progress" id="check-progress" value="0" max="14" aria-label="표시된 항목 확인 진행률"></progress>
+          </div>
+          <div class="work-result-list" id="check-items">
+            <article class="work-result" id="prep-common" aria-labelledby="prep-common-title">
+              <h3 id="prep-common-title">모든 작업 공통</h3>
+              <dl class="work-facts">
+                <div><dt>작업 전 준비</dt><dd>작업통보, 작업계획·계획도, 위험성평가, 해당 작업허가와 자격·교육을 실제 구간·인원·장비와 맞춥니다.</dd></div>
+                <div><dt>현장 조치</dt><dd>TBM에서 작업순서·역할·정지 신호를 확인합니다. 위험을 발견하면 정지·보고하고, 조치를 확인한 뒤 재개합니다.</dd></div>
+                <div><dt>남길 기록</dt><dd>교육 참여자, 현장 확인과 보완 결과, 담당자를 기록합니다. <a href="#management">공통 안전관리</a></dd></div>
+              </dl>
+              <ul class="checklist" aria-label="모든 작업 공통 착수 전 체크">
+                <li class="check-row"><label><input type="checkbox" id="plan"><span><strong>작업통보·계획서와 현장이 일치합니다.</strong><small>구간·공종·인원·장비·품목이 바뀌면 작업 전에 반영</small></span></label></li>
+                <li class="check-row"><label><input type="checkbox" id="brief"><span><strong>TBM에서 당일 위험과 역할을 확인했습니다.</strong><small>통신 시험, 정지 신호, 통로·출입통제, 보완 후 재확인</small></span></label></li>
+                <li class="check-row"><label><input type="checkbox" id="permit"><span><strong>필요한 작업허가와 보호구·공구를 확인했습니다.</strong><small>현장별 허가와 절차, 작업에 맞는 장구·안전장치</small></span></label></li>
+                <li class="check-row"><label><input type="checkbox" id="record"><span><strong>확인 결과와 조치 담당자를 기록했습니다.</strong><small>미완료 건은 보완 뒤 재확인</small></span></label></li>
+              </ul>
+            </article>
+            <article class="work-result" id="prep-cable" aria-labelledby="prep-cable-title" data-work-content="pull">
+              <h3 id="prep-cable-title">케이블 포설</h3>
+              <dl class="work-facts">
+                <div><dt>작업 전 준비</dt><dd>드럼 배치·이동 동선, 윈치·장력계·활차, 고정용구·허용장력과 여유장 보호 방법을 작업계획과 맞춥니다.</dd></div>
+                <div><dt>현장 조치</dt><dd>풀링 중 맨홀·전력구 내부를 비웁니다. 조정 전 윈치·캐터필러를 모두 멈추고 재가동을 통제합니다. 인원과 공구가 빠져나온 것을 확인하고 책임자 지시로 재개합니다.</dd></div>
+                <div><dt>남길 기록</dt><dd>장비 배치, 허용장력, 작업구획·내부 무인, 정지·퇴거·재개 확인을 남깁니다. <a href="#pulling">포설 순서</a></dd></div>
+              </dl>
+              <p class="work-case"><a href="#case-pull">포설 사례</a>에서 캐터필러 정지 뒤에도 윈치가 움직여 활차 고정부가 파단됐습니다.</p>
+              <ul class="checklist" aria-label="케이블 포설 착수 전 체크">
+                <li class="check-row"><label><input type="checkbox" id="pull-zone"><span><strong>풀링 구획과 내부 무인을 확인했습니다.</strong><small>맨홀·전력구, 장력방향·드럼 회전부, 고정용구</small></span></label></li>
+                <li class="check-row"><label><input type="checkbox" id="pull-stop"><span><strong>포설장비 전체 정지·퇴거·재개 절차를 확인했습니다.</strong><small>윈치·캐터필러 역할과 장력·통신 이상 시 정지</small></span></label></li>
+              </ul>
+            </article>
+            <article class="work-result" id="prep-dig" aria-labelledby="prep-dig-title" data-work-content="dig">
+              <h3 id="prep-dig-title">관로 굴착</h3>
+              <dl class="work-facts">
+                <div><dt>작업 전 준비</dt><dd>토질·깊이·지하수·매설물과 허가조건을 조사합니다. 구배·폭·흙막이와 배수·출입로를 확인합니다.</dd></div>
+                <div><dt>현장 조치</dt><dd>굴착기 안전핀·후방경보와 유도자를 확인하고 사람·장비 동선을 구분합니다. 굴착면 균열·용수·흙막이 변형 시 중지·대피합니다.</dd></div>
+                <div><dt>남길 기록</dt><dd>매설물 조사, 단면·방호·배수 점검, 되메우기·다짐·복구 결과를 남깁니다. <a href="#digging">굴착 수칙</a></dd></div>
+              </dl>
+              <p class="work-case"><a href="#case-equipment">기동팀 사례</a>에서 버킷 안전핀이 체결되지 않은 상태가 확인됐습니다.</p>
+              <ul class="checklist" aria-label="관로 굴착 착수 전 체크">
+                <li class="check-row"><label><input type="checkbox" id="ground"><span><strong>굴착 단면·흙막이·매설물 보호를 확인했습니다.</strong><small>깊이·토질·허가조건, 대피로와 단부 적치 방지</small></span></label></li>
+                <li class="check-row"><label><input type="checkbox" id="excavator"><span><strong>굴착기 안전장치와 사람·장비 동선을 확인했습니다.</strong><small>안전핀·후방경보, 유도자·보행통로</small></span></label></li>
+              </ul>
+            </article>
+            <article class="work-result" id="prep-lift" aria-labelledby="prep-lift-title" data-work-content="lift">
+              <h3 id="prep-lift-title">중량물 취급·인양</h3>
+              <dl class="work-facts">
+                <div><dt>작업 전 준비</dt><dd>취급계획서에서 드럼 자중을 포함한 품목별 중량과 1회 최대하중을 확인합니다. 실제 장비 작업반경·제원, 줄걸이·샤클 허용하중을 대조합니다.</dd></div>
+                <div><dt>현장 조치</dt><dd>훅 안전걸쇠와 달기구, 아웃트리거 조건, 양중 신호수를 확인합니다. 인양물 아래와 장비 선회반경 출입을 통제합니다.</dd></div>
+                <div><dt>남길 기록</dt><dd>품목·장비, 줄걸이 방식, 작업구획과 실제 배치 확인을 남깁니다. <a href="#lifting">하중 검토 순서</a> · <a href="#case-figure">훅 그림</a></dd></div>
+              </dl>
+              <p class="work-case"><a href="#case-lift">기동팀 사례</a>에서 계획서·계획도와 실제 중량물·양중장비가 일치하지 않았습니다.</p>
+              <ul class="checklist" aria-label="중량물 취급·인양 착수 전 체크">
+                <li class="check-row"><label><input type="checkbox" id="load"><span><strong>실제 품목과 1회 최대하중을 비교했습니다.</strong><small>드럼 자중 포함, 장비 제원·줄걸이·샤클 검토</small></span></label></li>
+                <li class="check-row"><label><input type="checkbox" id="hook"><span><strong>훅·달기구와 인양물 하부 통제를 확인했습니다.</strong><small>훅 안전걸쇠, 손상 용구 격리, 양중 신호수</small></span></label></li>
+              </ul>
+            </article>
+            <article class="work-result" id="prep-space" aria-labelledby="prep-space-title" data-work-content="space">
+              <h3 id="prep-space-title">맨홀·전력구 출입</h3>
+              <dl class="work-facts">
+                <div><dt>작업 전 준비</dt><dd>작업절차서·허가와 측정자·외부 감시인, CO₂를 포함한 가스측정기, 환기·통신·구조장비를 확인합니다.</dd></div>
+                <div><dt>현장 조치</dt><dd>개구부 방호와 출입로를 확보합니다. 허가 전·진입 직전·중단 후 재개 전에 측정·평가하고 환기와 외부 감시를 유지합니다. 경보·환기 이상 시 퇴거합니다.</dd></div>
+                <div><dt>남길 기록</dt><dd>측정자·시각·지점별 값과 판정, 출입 인원, 비상연락·훈련 결과를 남깁니다. <a href="#confined-details">측정·배치 그림</a></dd></div>
+              </dl>
+              <p class="work-case"><a href="#case-space">기동팀 사례</a>에서 가스 측정 항목 또는 측정값 기록이 빠졌습니다.</p>
+              <ul class="checklist" aria-label="맨홀·전력구 출입 착수 전 체크">
+                <li class="check-row"><label><input type="checkbox" id="gas"><span><strong>허가·가스 측정·환기를 확인했습니다.</strong><small>CO₂ 등 필요한 센서, 측정자·지점·값·시각, 중단 후 재개 전 재측정</small></span></label></li>
+                <li class="check-row"><label><input type="checkbox" id="watch"><span><strong>개구부 방호·감시인·구조 준비를 확인했습니다.</strong><small>개방기·출입로·인원 기록, 비상연락·구조장비·훈련</small></span></label></li>
+              </ul>
+            </article>
+            <article class="work-result" id="prep-electric" aria-labelledby="prep-electric-title" data-work-content="electric">
+              <h3 id="prep-electric-title">전기작업·휴전</h3>
+              <dl class="work-facts">
+                <div><dt>작업 전 준비</dt><dd>휴전·활선 구분, 작업 대상·범위, 허가, 작업자 자격과 해당 보호구·절연장구를 확인합니다.</dd></div>
+                <div><dt>현장 조치</dt><dd>절단·접속·기기 조작에 앞서 승인 절차에 따라 검전·접지·충전부 방호 등 해당 조치를 확인합니다.</dd></div>
+                <div><dt>남길 기록</dt><dd>조작·허가, 검전·접지·방호 여부, 책임자 확인과 변경 이력을 남깁니다. <a href="#electric">전기작업 세부 확인</a></dd></div>
+              </dl>
+              <ul class="checklist" aria-label="전기작업·휴전 착수 전 체크">
+                <li class="check-row"><label><input type="checkbox" id="electric-check"><span><strong>전기작업 대상·범위와 해당 안전조치를 확인했습니다.</strong><small>승인된 절차, 검전·접지·방호, 자격과 보호구</small></span></label></li>
+              </ul>
+            </article>
+            <article class="work-result" id="prep-traffic" aria-labelledby="prep-traffic-title" data-work-content="traffic">
+              <h3 id="prep-traffic-title">교통통제·포장복구</h3>
+              <dl class="work-facts">
+                <div><dt>작업 전 준비</dt><dd>차량과 보행자 동선을 구분하고 우회로·안내표지·야간 표시와 유도·교통신호 담당을 정합니다.</dd></div>
+                <div><dt>현장 조치</dt><dd>개구부를 난간·덮개로 방호하고 후진 유도를 확인합니다. 포장복구 상태를 확인한 뒤 통행을 재개합니다.</dd></div>
+                <div><dt>남길 기록</dt><dd>통제계획, 보행동선·신호수 배치, 표지·방호 상태, 포장복구 결과를 남깁니다.</dd></div>
+              </dl>
+              <ul class="checklist" aria-label="교통통제·포장복구 착수 전 체크">
+                <li class="check-row"><label><input type="checkbox" id="traffic-check"><span><strong>차량·보행자 동선 분리와 통제를 확인했습니다.</strong><small>보행 우회로, 안내표지·야간 표시, 유도·신호 담당</small></span></label></li>
+              </ul>
+            </article>
+          </div>
+          <div class="toolbar check-actions" id="check-actions" hidden><button class="button secondary" type="button" id="reset-checks">체크 해제</button><button class="button primary" type="button" id="print-site">인쇄 / PDF 저장</button></div>
+          <p class="section-note">체크는 현재 화면에서만 유지됩니다. 확인 결과는 현장 서식에 기록하고, 착수 전에는 해당 공사의 허가와 승인 상태를 별도로 확인합니다.</p>
+        </div>
+        <details class="detail-card" id="tbm"><summary>TBM에서 바로 읽을 문구</summary><ul><li>오늘 장비와 품목을 계획서와 맞춥니다. 통신 이상이나 위험을 발견하면 곧바로 멈추고 알립니다.</li><li data-work-content="lift">인양물 아래와 장비 회전반경에 들어가지 않습니다.</li><li data-work-content="pull">풀링 중에는 맨홀·전력구 안을 비웁니다. 조정할 때는 포설장비를 모두 멈추고, 재가동 전에 퇴거를 확인합니다.</li><li data-work-content="space">가스 경보나 환기 이상이 생기면 즉시 퇴거하고 인원을 확인합니다.</li><li data-work-content="dig">굴착면·가시설에 이상이 생기면 작업을 멈추고 대피합니다.</li><li data-work-content="electric">작업 대상과 허가를 맞추고, 승인된 절차에 따라 필요한 전기 안전조치를 확인합니다.</li><li data-work-content="traffic">차량과 보행자 동선을 구분하고 유도·신호 위치를 확인합니다.</li></ul></details>
       </div>
     </section>
 
     <nav class="coverage-strip shell" aria-label="자료별 바로가기">
       <a class="coverage-link" href="#roles">역할별 확인</a><a class="coverage-link" href="#pulling" data-work-content="pull">포설</a><a class="coverage-link" href="#lifting" data-work-content="lift">인양</a><a class="coverage-link" href="#digging" data-work-content="dig">굴착</a><a class="coverage-link" href="#electric" data-work-content="electric">전기·보호구</a><a class="coverage-link" href="#prep-traffic" data-work-content="traffic">포장·교통</a><a class="coverage-link" href="#cases" data-work-content="pull space lift dig">기동팀 사례</a><a class="coverage-link" href="#sources">반영 자료</a>
     </nav>
+
+    <section class="section confined-panel" id="manhole" data-work-content="space">
+      <div class="shell">
+        <div class="section-head"><h2>밀폐공간 <span class="heading-note">맨홀·전력구</span></h2><p class="deck">허가·측정·환기·감시·구조 준비를 모두 확인한 뒤 진입합니다.</p></div>
+        <div class="grid-3">
+          <article class="card"><h3>진입 전 · 허가와 공기 확인</h3><p>전용 개방기로 열고 난간·덮개 등으로 개구부를 방호합니다. 지정 측정자가 필요한 가스를 측정·평가하고, 적정 공기·작업허가·안전한 출입로를 확인합니다.</p></article>
+          <article class="card"><h3>작업 중 · 환기와 외부 감시</h3><p>작업 내내 환기를 유지하고 정해진 절차에 따라 재측정합니다. 외부 전담 감시인은 통신을 유지하고 출입 인원과 시각을 기록합니다.</p></article>
+          <article class="card"><h3>이상 시 · 대피와 구조 요청</h3><p>가스 경보·환기 또는 통신 이상 시 즉시 퇴거하고 인원을 확인합니다. 구조가 필요하면 119에 신고합니다. 보호장비와 구조 절차 없이 들어가지 않습니다.</p></article>
+        </div>
+        <div class="measurement"><h3>가스 측정 시점</h3><ol><li><strong>허가 전</strong><small>측정·평가 기록</small></li><li><strong>진입 직전</strong><small>적정 공기 확인</small></li><li><strong>중단 후 재개 전</strong><small>재측정·재평가</small></li></ol></div>
+        <details class="detail-card" id="confined-details"><summary>측정기·기록·구조장비 세부 확인 및 배치 그림</summary><figure class="field-figure"><img src="./assets/manhole-setup.png" alt="맨홀 지상에 전담 감시인, 개구부 방호, 환기팬과 호스, 구조장비를 배치한 개념도" loading="lazy" width="1080" height="420"><figcaption>맨홀 진입 전 배치 예시. 12월 Guide 69~70·74쪽과 9월 22일 기동팀 사례를 바탕으로 재작성했습니다.</figcaption></figure><ul><li>측정 전에 기기 검교정과 센서 구성을 확인합니다. 12월 Guide의 측정 항목은 산소·이산화탄소·황화수소·일산화탄소·가연성가스(LEL)입니다. 작업에 필요한 항목을 적용 절차로 확인합니다.</li><li>적용 절차에 따라 상·중·하와 작업자 호흡 위치를 확인하고, 측정자·시간·지점별 값과 판정을 기록합니다. 기준을 벗어나면 진입을 보류하고 환기·재측정합니다.</li><li>공기호흡기 또는 송기마스크 등 구조용 보호구와 구명줄·구조장비를 확인합니다. 종료 때 출입 인원을 대조합니다.</li><li><strong>측정 기록과 구조훈련.</strong> 측정·평가 기록은 3년간 보존합니다. 밀폐공간 작업 근로자의 긴급 구조훈련은 6개월에 1회 이상 실시하고 결과를 기록·보존합니다. 훈련에는 비상연락, 구조장비 및 호흡용 보호구 사용, 응급처치가 포함됩니다. <a href="https://www.law.go.kr/LSW/lsSideInfoP.do?docCls=jo&amp;joBrNo=02&amp;joNo=0619&amp;lsiSeq=273603&amp;urlMode=lsScJoRltInfoR">측정·기록 기준</a> · <a href="https://www.law.go.kr/LSW/lsSideInfoP.do?docCls=jo&amp;joBrNo=00&amp;joNo=0640&amp;lsiSeq=273603&amp;urlMode=lsScJoRltInfoR">구조훈련 기준</a></li><li>송·배전 공용 전력구는 관리부서와 사전 협의하고 해당 전기 안전조치를 확인합니다.</li></ul><p class="resource-notes">공개 참고 <a href="https://portal.kosha.or.kr/business-apply-search/biz-support/asphyxia-guide/">안전보건공단 밀폐공간 질식재해 예방 안내</a></p></details>
+      </div>
+    </section>
+
+    <section class="section" id="field" data-work-content="pull lift dig electric">
+      <div class="shell">
+        <div class="section-head"><h2>공종별 핵심 수칙</h2></div>
+        <article class="card field-feature" id="pulling" data-work-content="pull">
+          <div><p class="kicker">케이블 포설</p><h3>당기는 동안 맨홀·전력구를 비웁니다</h3><p>장력방향·회전부·활차 주변을 구획합니다. 장력이 걸리는 활차 고정이나 줄걸이에 PP로프를 쓰지 않고, 현장 절차에 맞는 고정용구·허용장력·장력계를 확인합니다.</p></div>
+          <ol class="timeline" aria-label="장비 정지에서 재개까지">
+            <li class="timeline-step"><strong>정지 요청</strong><small>책임자와 장비 담당자에게 알림</small></li>
+            <li class="timeline-step"><strong>완전 정지 확인</strong><small>윈치·캐터필러 등 전 장비 정지 및 재가동 통제</small></li>
+            <li class="timeline-step"><strong>조정·전원 퇴거</strong><small>진입 조건 확인 후 조정하고 인원·공구 이탈 확인</small></li>
+            <li class="timeline-step"><strong>통제 후 재개</strong><small>책임자 지시와 상호 확인 후 재가동</small></li>
+          </ol>
+        </article>
+        <div class="grid-2 field-grid" data-work-content="lift dig">
+          <article class="card" id="lifting" data-work-content="lift"><p class="kicker">중량물 취급</p><h3>실제 하중을 세 단계로 검토</h3><ol class="mini-flow"><li><strong>장비</strong> 작업반경·붐·아웃트리거 조건에 맞는 제원 확인</li><li><strong>줄걸이</strong> 용구 종류·결속 방식·각도별 허용하중 확인</li><li><strong>샤클</strong> 제품의 허용하중과 실제 사용조건 확인</li></ol><p>드럼 자중을 포함해 품목별 중량을 기록합니다. 훅 안전걸쇠·줄걸이 상태를 보고 인양물 아래와 선회반경을 통제합니다.</p></article>
+          <article class="card" id="digging" data-work-content="dig"><p class="kicker">관로 굴착</p><h3>굴착면과 사람의 동선부터 확인</h3><ul><li>토질·깊이·지하수·매설물·차량통행을 조사합니다. 환기가 제한되거나 유해가스가 쌓일 우려가 있는 굴착부는 밀폐공간 해당 여부를 확인합니다.</li><li>현장에 적용할 구배·폭·흙막이와 허가조건을 확인하고 계획도에 표시합니다.</li><li>버킷 안전핀·후방경보를 확인하고 유도자를 배치합니다. 단부 적치와 가시설 임의 해체를 막습니다.</li><li>균열·용수·흙막이 변형이 생기면 작업을 멈추고 대피·보고합니다.</li></ul></article>
+        </div>
+        <div class="stop-band"><strong>이럴 때는 작업을 멈춥니다</strong><ul><li>계획과 실제 장비가 다름</li><li data-work-content="lift pull">통제한 인양·풀링 구역에 사람 진입</li><li data-work-content="pull">장력 이상</li><li>통신 두절</li><li data-work-content="space">가스 경보·환기 이상</li><li data-work-content="dig">굴착면·가시설 변형</li></ul></div>
+        <details class="detail-card" id="electric" data-work-content="electric"><summary>전기작업·보호구·신호 담당자 확인</summary><ul><li>케이블 절단·접속이나 기기 조작 전 작업 대상과 허가를 확인하고, 승인된 절차에 따라 검전·접지·방호 등 해당 조치를 확인합니다.</li><li>작업에 적용되는 방염복·보호구·절연장구를 착용합니다. 그라인더는 보호덮개와 숫돌 상태를 확인합니다.</li><li>양중 신호수·장비 유도자·교통신호수·밀폐공간 감시인의 역할과 위치를 정합니다. TBM에서 통신을 시험하고 정지 신호를 확인합니다.</li></ul></details>
+      </div>
+    </section>
+
+    <section class="section section-dark" id="cases" data-work-content="pull space lift dig">
+      <div class="shell">
+        <div class="section-head"><h2>기동팀 지적과 재해 사례</h2><p class="deck">2026년 9월 기동팀 사례와 포설 재해예방 자료에서 정리한 확인 질문입니다.</p></div>
+        <div class="case-grid">
+          <article class="case-card" id="case-lift" data-work-content="lift"><span class="tag">계획 불일치</span><h3>계획서와 현장 장비가 달랐습니다</h3><p>중량물·양중장비와 작업계획도가 실제 현장과 맞지 않은 사례가 있었습니다.</p><p class="case-action">확인 <strong>장비 번호·품목·줄걸이가 모두 같은가?</strong></p></article>
+          <article class="case-card" id="case-equipment" data-work-content="lift dig"><span class="tag">장비·현장 통제</span><h3>장비 안전장치에 지적이 나왔습니다</h3><p data-work-content="lift">훅 안전걸쇠 개방 고정과 적재 상태 불량이 확인됐습니다.</p><p data-work-content="dig">버킷 안전핀이 체결되지 않은 사례가 있었습니다.</p><p class="case-action">확인 <strong>안전장치가 실제로 작동하는가?</strong></p></article>
+          <article class="case-card" id="case-space" data-work-content="space"><span class="tag">밀폐공간</span><h3>CO₂ 항목과 측정 기록이 빠졌습니다</h3><p>가스 측정값을 기록하지 않거나 필요한 항목을 빠뜨린 사례가 있었습니다.</p><p class="case-action">확인 <strong>모든 항목의 값과 측정 시각이 남았는가?</strong></p></article>
+          <article class="case-card" id="case-pull" data-work-content="pull"><span class="tag">포설 재해예방</span><h3>한 장비가 멈춘 뒤에도 장력이 걸렸습니다</h3><p>캐터필러 정지 후 윈치가 계속 움직이면서 활차 고정부가 파단됐습니다.</p><p class="case-action">확인 <strong>모든 구동 정지와 재가동 통제를 확인했는가?</strong></p></article>
+        </div>
+        <details class="detail-card" id="case-figure" data-work-content="lift"><summary>그림으로 보는 인양 훅 안전걸쇠</summary><figure class="field-figure"><img src="./assets/lift-latch.png" alt="인양 훅 안전걸쇠가 닫힌 상태와 개방 고정으로 훅 입구가 노출된 상태를 비교한 그림" loading="lazy" width="1080" height="420"><figcaption>9월 28일 기동팀 지적을 바탕으로 그린 비교도. 작업 전 훅 안전걸쇠의 닫힘과 작동을 확인합니다.</figcaption></figure></details>
+      </div>
+    </section>
 
     <section class="section" id="update">
       <div class="shell">
@@ -109,143 +258,20 @@
         </div>
         <div class="handoff" aria-label="현장 인계 순서"><strong>현장 인계</strong><span>시공사 준비·교육</span><span aria-hidden="true">→</span><span>감리·담당자 이행 확인</span><span aria-hidden="true">→</span><span>보완·재확인</span></div>
         <p class="section-note"><strong>공사·용역 업무담당자:</strong> 시공사의 작업통보·계획·허가·TBM 자료를 현장과 대조하고 보완 결과를 확인합니다. 감리와 외부 감시인은 현장별로 지정된 역할을 수행합니다.</p>
+
+        <details class="detail-card" id="prep-tbm">
+          <summary>TBM · 교육·작업중지</summary>
+          <p><strong>현장 확인</strong> 당일 위험, 작업순서, 개인별 역할과 정지 신호를 함께 확인하고 무전을 시험합니다. 작업 조건이 바뀌면 위험을 다시 검토합니다. 이상이 생기면 작업을 멈추고 안전조치를 확인한 뒤 재개합니다.</p>
+          <p><strong>남길 기록</strong> 교육 내용·참여자, 변경 전후 위험과 대책, 담당자·조치 결과와 재확인을 남깁니다. <a href="#tbm">TBM 낭독문</a></p>
+        </details>
+        <details class="detail-card" id="prep-supervision">
+          <summary>감리 · 현장 배치와 이행 확인</summary>
+          <p><strong>현장 확인</strong> 당일 작업 위치·구간과 감리 배치·연락체계를 맞춥니다. 실제 인원·장비·줄걸이·작업구획을 계획과 대조하고, 해당 작업의 허가와 작업 전 조치를 확인합니다.</p>
+          <p><strong>남길 기록</strong> 감리 배치·현장점검, 시공사에 전달한 보완사항, 담당자와 보완 완료 확인을 남깁니다. <a href="#roles">역할별 확인</a> · <a href="#checklist">공동 확인표</a></p>
+        </details>
       </div>
     </section>
 
-    <section class="section confined-panel" id="manhole" data-work-content="space">
-      <div class="shell">
-        <div class="section-head"><h2>밀폐공간 <span class="heading-note">맨홀·전력구</span></h2><p class="deck">허가·측정·환기·감시·구조 준비를 모두 확인한 뒤 진입합니다.</p></div>
-        <div class="grid-3">
-          <article class="card"><h3>진입 전 · 허가와 공기 확인</h3><p>전용 개방기로 열고 난간·덮개 등으로 개구부를 방호합니다. 지정 측정자가 필요한 가스를 측정·평가하고, 적정 공기·작업허가·안전한 출입로를 확인합니다.</p></article>
-          <article class="card"><h3>작업 중 · 환기와 외부 감시</h3><p>작업 내내 환기를 유지하고 정해진 절차에 따라 재측정합니다. 외부 전담 감시인은 통신을 유지하고 출입 인원과 시각을 기록합니다.</p></article>
-          <article class="card"><h3>이상 시 · 대피와 구조 요청</h3><p>가스 경보·환기 또는 통신 이상 시 즉시 퇴거하고 인원을 확인합니다. 구조가 필요하면 119에 신고합니다. 보호장비와 구조 절차 없이 들어가지 않습니다.</p></article>
-        </div>
-        <div class="measurement"><h3>가스 측정 시점</h3><ol><li><strong>허가 전</strong><small>측정·평가 기록</small></li><li><strong>진입 직전</strong><small>적정 공기 확인</small></li><li><strong>중단 후 재개 전</strong><small>재측정·재평가</small></li></ol></div>
-        <details class="detail-card" id="confined-details"><summary>측정기·기록·구조장비 세부 확인 및 배치 그림</summary><figure class="field-figure"><img src="./assets/manhole-setup.png" alt="맨홀 지상에 전담 감시인, 개구부 방호, 환기팬과 호스, 구조장비를 배치한 개념도" loading="lazy" width="1080" height="420"><figcaption>맨홀 진입 전 배치 예시. 12월 Guide 69~70·74쪽과 9월 22일 기동팀 사례를 바탕으로 재작성했습니다.</figcaption></figure><ul><li>측정 전에 기기 검교정과 센서 구성을 확인합니다. 12월 Guide의 측정 항목은 산소·이산화탄소·황화수소·일산화탄소·가연성가스(LEL)입니다. 작업에 필요한 항목을 적용 절차로 확인합니다.</li><li>적용 절차에 따라 상·중·하와 작업자 호흡 위치를 확인하고, 측정자·시간·지점별 값과 판정을 기록합니다. 기준을 벗어나면 진입을 보류하고 환기·재측정합니다.</li><li>공기호흡기 또는 송기마스크 등 구조용 보호구와 구명줄·구조장비를 확인합니다. 종료 때 출입 인원을 대조합니다.</li><li><strong>측정 기록과 구조훈련.</strong> 측정·평가 기록은 3년간 보존합니다. 밀폐공간 작업 근로자의 긴급 구조훈련은 6개월에 1회 이상 실시하고 결과를 기록·보존합니다. 훈련에는 비상연락, 구조장비 및 호흡용 보호구 사용, 응급처치가 포함됩니다. <a href="https://www.law.go.kr/LSW/lsSideInfoP.do?docCls=jo&amp;joBrNo=02&amp;joNo=0619&amp;lsiSeq=273603&amp;urlMode=lsScJoRltInfoR">측정·기록 기준</a> · <a href="https://www.law.go.kr/LSW/lsSideInfoP.do?docCls=jo&amp;joBrNo=00&amp;joNo=0640&amp;lsiSeq=273603&amp;urlMode=lsScJoRltInfoR">구조훈련 기준</a></li><li>송·배전 공용 전력구는 관리부서와 사전 협의하고 해당 전기 안전조치를 확인합니다.</li></ul><p class="resource-notes">공개 참고 <a href="https://portal.kosha.or.kr/business-apply-search/biz-support/asphyxia-guide/">안전보건공단 밀폐공간 질식재해 예방 안내</a></p></details>
-      </div>
-    </section>
-
-    <section class="section" id="field" data-work-content="pull lift dig electric">
-      <div class="shell">
-        <div class="section-head"><h2>공종별 핵심 수칙</h2></div>
-        <article class="card field-feature" id="pulling" data-work-content="pull">
-          <div><p class="kicker">케이블 포설</p><h3>당기는 동안 맨홀·전력구를 비웁니다</h3><p>장력방향·회전부·활차 주변을 구획합니다. 장력이 걸리는 활차 고정이나 줄걸이에 PP로프를 쓰지 않고, 현장 절차에 맞는 고정용구·허용장력·장력계를 확인합니다.</p></div>
-          <ol class="timeline" aria-label="장비 정지에서 재개까지">
-            <li class="timeline-step"><strong>정지 요청</strong><small>책임자와 장비 담당자에게 알림</small></li>
-            <li class="timeline-step"><strong>완전 정지 확인</strong><small>윈치·캐터필러 등 전 장비 정지 및 재가동 통제</small></li>
-            <li class="timeline-step"><strong>조정·전원 퇴거</strong><small>진입 조건 확인 후 조정하고 인원·공구 이탈 확인</small></li>
-            <li class="timeline-step"><strong>통제 후 재개</strong><small>책임자 지시와 상호 확인 후 재가동</small></li>
-          </ol>
-        </article>
-        <div class="grid-2 field-grid" data-work-content="lift dig">
-          <article class="card" id="lifting" data-work-content="lift"><p class="kicker">중량물 취급</p><h3>실제 하중을 세 단계로 검토</h3><ol class="mini-flow"><li><strong>장비</strong> 작업반경·붐·아웃트리거 조건에 맞는 제원 확인</li><li><strong>줄걸이</strong> 용구 종류·결속 방식·각도별 허용하중 확인</li><li><strong>샤클</strong> 제품의 허용하중과 실제 사용조건 확인</li></ol><p>드럼 자중을 포함해 품목별 중량을 기록합니다. 훅 안전걸쇠·줄걸이 상태를 보고 인양물 아래와 선회반경을 통제합니다.</p></article>
-          <article class="card" id="digging" data-work-content="dig"><p class="kicker">관로 굴착</p><h3>굴착면과 사람의 동선부터 확인</h3><ul><li>토질·깊이·지하수·매설물·차량통행을 조사합니다. 환기가 제한되거나 유해가스가 쌓일 우려가 있는 굴착부는 밀폐공간 해당 여부를 확인합니다.</li><li>현장에 적용할 구배·폭·흙막이와 허가조건을 확인하고 계획도에 표시합니다.</li><li>버킷 안전핀·후방경보를 확인하고 유도자를 배치합니다. 단부 적치와 가시설 임의 해체를 막습니다.</li><li>균열·용수·흙막이 변형이 생기면 작업을 멈추고 대피·보고합니다.</li></ul></article>
-        </div>
-        <div class="stop-band"><strong>이럴 때는 작업을 멈춥니다</strong><ul><li>계획과 실제 장비가 다름</li><li data-work-content="lift pull">통제한 인양·풀링 구역에 사람 진입</li><li data-work-content="pull">장력 이상</li><li>통신 두절</li><li data-work-content="space">가스 경보·환기 이상</li><li data-work-content="dig">굴착면·가시설 변형</li></ul></div>
-        <details class="detail-card" id="electric" data-work-content="electric"><summary>전기작업·보호구·신호 담당자 확인</summary><ul><li>케이블 절단·접속이나 기기 조작 전 작업 대상과 허가를 확인하고, 승인된 절차에 따라 검전·접지·방호 등 해당 조치를 확인합니다.</li><li>작업에 적용되는 방염복·보호구·절연장구를 착용합니다. 그라인더는 보호덮개와 숫돌 상태를 확인합니다.</li><li>양중 신호수·장비 유도자·교통신호수·밀폐공간 감시인의 역할과 위치를 정합니다. TBM에서 통신을 시험하고 정지 신호를 확인합니다.</li></ul></details>
-      </div>
-    </section>
-
-    <section class="section resource-library" id="library">
-      <div class="shell">
-        <div class="section-head">
-          <h2>공종별 준비자료</h2>
-          <p class="deck">지중공사 작업준비표와 현장전달 자료를 바탕으로, 작업별 확인사항과 남길 기록을 정리했습니다.</p>
-        </div>
-        <div class="topic-grid">
-          <details class="detail-card" id="prep-common">
-            <summary>공통 · 착공 준비와 서류</summary>
-            <p><strong>현장 확인</strong> 시공사·감리는 구간, 일정, 선행·동시 작업과 담당자를 맞춥니다. 실제 인력·공법·장비를 기준으로 사전조사, 위험성평가, 작업계획서와 필요한 작업허가·자격·특별교육을 확인합니다.</p>
-            <p><strong>남길 기록</strong> 작업통보·계획도, 근로자 의견을 반영한 위험성평가, 교육·자격 증빙, 변경사항과 조치 결과를 정리합니다. <a href="#management">공통 안전관리</a></p>
-          </details>
-          <details class="detail-card" id="prep-space" data-work-content="space">
-            <summary>맨홀·전력구 · 밀폐공간</summary>
-            <p><strong>현장 확인</strong> 허가, 개구부 방호와 출입로, 환기, 외부 감시인, 연락·구조 장비를 확인합니다. 지정 측정자는 CO₂를 포함해 현장에 필요한 항목을 확인하고, 허가 전·진입 직전·중단 후 재개 전에 측정·평가합니다.</p>
-            <p><strong>남길 기록</strong> 허가서, 검교정 확인, 측정자·시각·지점별 결과와 판정, 출입 인원, 훈련·비상연락 확인을 남깁니다. <a href="#manhole">밀폐공간 상세</a></p>
-          </details>
-          <details class="detail-card" id="prep-cable" data-work-content="pull">
-            <summary>케이블 · 반입·포설·접속</summary>
-            <p><strong>현장 확인</strong> 드럼 위치·방향, 이동 동선, 윈치·장력계·활차, 여유장 보호 방법을 작업계획과 맞춥니다. 포설 중에는 맨홀·전력구 내부를 비우고 구획합니다. 조정이 필요하면 포설장비 전체를 정지한 뒤 재가동을 통제합니다.</p>
-            <p><strong>남길 기록</strong> 장비 배치와 허용장력, 작업구획·내부 무인 확인, 변경 시 정지·퇴거·재개 확인을 남깁니다. 접속·절단은 해당 전기작업 절차를 확인합니다. <a href="#pulling">포설 순서</a></p>
-          </details>
-          <details class="detail-card" id="prep-lift" data-work-content="lift">
-            <summary>중량물 · 취급계획서와 줄걸이</summary>
-            <p><strong>현장 확인</strong> 품목별 중량과 1회 최대하중을 확인합니다. 실제 장비의 작업반경·제원과 줄걸이·샤클의 허용하중을 계획서와 맞춥니다.</p>
-            <p><strong>남길 기록</strong> 품목·장비 제원, 줄걸이와 작업구획, 실제 현장과 대조한 결과를 남깁니다. <a href="#lifting">중량물 취급 수칙</a></p>
-          </details>
-          <details class="detail-card" id="prep-dig" data-work-content="dig">
-            <summary>관로 · 굴착·흙막이·되메우기</summary>
-            <p><strong>현장 확인</strong> 구간별 토질·깊이·지하수·매설물·통행과 허가조건을 대조합니다. 승인된 구배·폭·흙막이 계획, 배수, 굴착부 출구와 단부 방호를 확인합니다. 지반이나 가시설에 이상이 생기면 정지·대피·보고합니다.</p>
-            <p><strong>남길 기록</strong> 지반·매설물 조사, 굴착 단면·방호·배수 확인, 잔토 처리와 되메우기·다짐·복구 상태를 남깁니다. <a href="#digging">굴착 수칙</a></p>
-          </details>
-          <details class="detail-card" id="prep-electric" data-work-content="electric">
-            <summary>전기작업 · 휴전·활선·기기 조작</summary>
-            <p><strong>현장 확인</strong> 휴전·활선 구분과 작업 대상, 승인된 작업 범위와 역할을 확인합니다. 자격과 보호구·방호기구 상태를 살피고 작업 종류에 맞는 검전·접지·충전부 방호 등 조치를 승인 절차에 따라 확인합니다.</p>
-            <p><strong>남길 기록</strong> 해당 허가 및 조작 확인, 검전·접지·방호 여부, 책임자 확인과 변경 이력을 남깁니다. <a href="#electric">전기작업과 보호구</a></p>
-          </details>
-          <details class="detail-card" id="prep-traffic" data-work-content="traffic">
-            <summary>도로 작업 · 교통·포장복구</summary>
-            <p><strong>현장 확인</strong> 차량과 사람 동선을 나누고 보행 우회로, 안내표지·야간 표시, 후진 유도와 교통신호 역할을 정합니다. 개구부는 난간·덮개 등으로 방호하고, 포장복구 후 통행 재개 전 상태를 확인합니다.</p>
-            <p><strong>남길 기록</strong> 통제계획·보행동선·신호수 배치, 방호·표지 상태와 포장복구 확인을 남깁니다. <a href="#digging">굴착·복구 수칙</a></p>
-          </details>
-          <details class="detail-card" id="prep-tbm">
-            <summary>TBM · 교육·작업중지</summary>
-            <p><strong>현장 확인</strong> 당일 위험, 작업순서, 개인별 역할과 정지 신호를 함께 확인하고 무전을 시험합니다. 작업 조건이 바뀌면 위험을 다시 검토합니다. 이상이 생기면 작업을 멈추고 안전조치를 확인한 뒤 재개합니다.</p>
-            <p><strong>남길 기록</strong> 교육 내용·참여자, 변경 전후 위험과 대책, 담당자·조치 결과와 재확인을 남깁니다. <a href="#tbm">TBM 낭독문</a></p>
-          </details>
-          <details class="detail-card" id="prep-supervision">
-            <summary>감리 · 현장 배치와 이행 확인</summary>
-            <p><strong>현장 확인</strong> 당일 작업 위치·구간과 감리 배치·연락체계를 맞춥니다. 실제 인원·장비·줄걸이·작업구획을 계획과 대조하고, 해당 작업의 허가와 작업 전 조치를 확인합니다.</p>
-            <p><strong>남길 기록</strong> 감리 배치·현장점검, 시공사에 전달한 보완사항, 담당자와 보완 완료 확인을 남깁니다. <a href="#roles">역할별 확인</a> · <a href="#checklist">공동 확인표</a></p>
-          </details>
-        </div>
-      </div>
-    </section>
-
-    <section class="section section-dark" id="cases" data-work-content="pull space lift dig">
-      <div class="shell">
-        <div class="section-head"><h2>기동팀 지적과 재해 사례</h2><p class="deck">2026년 9월 기동팀 사례와 포설 재해예방 자료에서 정리한 확인 질문입니다.</p></div>
-        <div class="case-grid">
-          <article class="case-card" data-work-content="lift"><span class="tag">계획 불일치</span><h3>계획서와 현장 장비가 달랐습니다</h3><p>중량물·양중장비와 작업계획도가 실제 현장과 맞지 않은 사례가 있었습니다.</p><p class="case-action">확인 <strong>장비 번호·품목·줄걸이가 모두 같은가?</strong></p></article>
-          <article class="case-card" data-work-content="lift dig"><span class="tag">장비·현장 통제</span><h3>장비 안전장치에 지적이 나왔습니다</h3><p data-work-content="lift">훅 안전걸쇠 개방 고정과 적재 상태 불량이 확인됐습니다.</p><p data-work-content="dig">버킷 안전핀이 체결되지 않은 사례가 있었습니다.</p><p class="case-action">확인 <strong>안전장치가 실제로 작동하는가?</strong></p></article>
-          <article class="case-card" data-work-content="space"><span class="tag">밀폐공간</span><h3>CO₂ 항목과 측정 기록이 빠졌습니다</h3><p>가스 측정값을 기록하지 않거나 필요한 항목을 빠뜨린 사례가 있었습니다.</p><p class="case-action">확인 <strong>모든 항목의 값과 측정 시각이 남았는가?</strong></p></article>
-          <article class="case-card" data-work-content="pull"><span class="tag">포설 재해예방</span><h3>한 장비가 멈춘 뒤에도 장력이 걸렸습니다</h3><p>캐터필러 정지 후 윈치가 계속 움직이면서 활차 고정부가 파단됐습니다.</p><p class="case-action">확인 <strong>모든 구동 정지와 재가동 통제를 확인했는가?</strong></p></article>
-        </div>
-        <details class="detail-card" id="case-figure" data-work-content="lift"><summary>그림으로 보는 인양 훅 안전걸쇠</summary><figure class="field-figure"><img src="./assets/lift-latch.png" alt="인양 훅 안전걸쇠가 닫힌 상태와 개방 고정으로 훅 입구가 노출된 상태를 비교한 그림" loading="lazy" width="1080" height="420"><figcaption>9월 28일 기동팀 지적을 바탕으로 그린 비교도. 작업 전 훅 안전걸쇠의 닫힘과 작동을 확인합니다.</figcaption></figure></details>
-      </div>
-    </section>
-
-    <section class="section" id="checklist">
-      <div class="shell">
-        <div class="section-head"><h2>착수 전 공동 확인</h2><p class="deck">해당 없는 항목은 현장 기록에 사유를 남깁니다.</p></div>
-        <div class="check-panel">
-          <div class="toolbar" id="check-controls" hidden>
-            <p class="check-scope"><strong id="check-scope">공통 + 전체 공종</strong> <a class="no-print" href="#work-picker">작업 변경 ↑</a></p>
-            <p class="check-status" id="check-status" role="status">0 / 14 확인</p>
-            <progress class="progress" id="check-progress" value="0" max="14" aria-label="표시된 항목 확인 진행률"></progress>
-          </div>
-          <ul class="checklist" id="check-items">
-            <li class="check-row" data-work="common"><label><input type="checkbox" id="plan"><span><strong>작업통보·계획서와 현장이 일치합니다.</strong><small>구간·공종·인원·장비·품목이 바뀌면 작업 전에 반영</small></span></label></li>
-            <li class="check-row" data-work="common"><label><input type="checkbox" id="brief"><span><strong>TBM에서 당일 위험과 역할을 확인했습니다.</strong><small>통신 시험, 정지 신호, 통로·출입통제, 보완 후 재확인</small></span></label></li>
-            <li class="check-row" data-work="common"><label><input type="checkbox" id="permit"><span><strong>필요한 작업허가와 보호구·공구를 확인했습니다.</strong><small>현장별 허가와 절차, 작업에 맞는 장구·안전장치</small></span></label></li>
-            <li class="check-row" data-work="common"><label><input type="checkbox" id="record"><span><strong>확인 결과와 조치 담당자를 기록했습니다.</strong><small>미완료 건은 보완 뒤 재확인</small></span></label></li>
-            <li class="check-row" data-work="pull"><label><input type="checkbox" id="pull-zone"><span><strong>풀링 구획과 내부 무인을 확인했습니다.</strong><small>맨홀·전력구, 장력방향·드럼 회전부, 고정용구</small></span></label></li>
-            <li class="check-row" data-work="pull"><label><input type="checkbox" id="pull-stop"><span><strong>포설장비 전체 정지·퇴거·재개 절차를 확인했습니다.</strong><small>윈치·캐터필러 역할과 장력·통신 이상 시 정지</small></span></label></li>
-            <li class="check-row" data-work="space"><label><input type="checkbox" id="gas"><span><strong>허가·가스 측정·환기를 확인했습니다.</strong><small>CO₂ 등 필요한 센서, 측정자·지점·값·시각, 중단 후 재개 전 재측정</small></span></label></li>
-            <li class="check-row" data-work="space"><label><input type="checkbox" id="watch"><span><strong>개구부 방호·감시인·구조 준비를 확인했습니다.</strong><small>개방기·출입로·인원 기록, 비상연락·구조장비·훈련</small></span></label></li>
-            <li class="check-row" data-work="lift"><label><input type="checkbox" id="load"><span><strong>실제 품목과 1회 최대하중을 비교했습니다.</strong><small>드럼 자중 포함, 장비 제원·줄걸이·샤클 검토</small></span></label></li>
-            <li class="check-row" data-work="lift"><label><input type="checkbox" id="hook"><span><strong>훅·달기구와 인양물 하부 통제를 확인했습니다.</strong><small>훅 안전걸쇠, 손상 용구 격리, 양중 신호수</small></span></label></li>
-            <li class="check-row" data-work="dig"><label><input type="checkbox" id="ground"><span><strong>굴착 단면·흙막이·매설물 보호를 확인했습니다.</strong><small>깊이·토질·허가조건, 대피로와 단부 적치 방지</small></span></label></li>
-            <li class="check-row" data-work="dig"><label><input type="checkbox" id="excavator"><span><strong>굴착기 안전장치와 사람·장비 동선을 확인했습니다.</strong><small>안전핀·후방경보, 유도자·보행통로</small></span></label></li>
-          <li class="check-row" data-work="electric"><label><input type="checkbox" id="electric-check"><span><strong>전기작업 대상·범위와 해당 안전조치를 확인했습니다.</strong><small>승인된 절차, 검전·접지·방호, 자격과 보호구</small></span></label></li>
-          <li class="check-row" data-work="traffic"><label><input type="checkbox" id="traffic-check"><span><strong>차량·보행자 동선 분리와 통제를 확인했습니다.</strong><small>보행 우회로, 안내표지·야간 표시, 유도·신호 담당</small></span></label></li>
-          </ul>
-          <div class="toolbar check-actions" id="check-actions" hidden><button class="button secondary" type="button" id="reset-checks">체크 해제</button><button class="button primary" type="button" id="print-site">인쇄 / PDF 저장</button></div>
-          <p class="section-note">체크는 현재 화면에서만 유지됩니다. 확인 결과는 현장 서식에 기록하고, 착수 전에는 해당 공사의 허가와 승인 상태를 별도로 확인합니다.</p>
-        </div>
-        <details class="detail-card" id="tbm"><summary>TBM에서 바로 읽을 문구</summary><ul><li>오늘 장비와 품목을 계획서와 맞춥니다. 통신 이상이나 위험을 발견하면 곧바로 멈추고 알립니다.</li><li data-work-content="lift">인양물 아래와 장비 회전반경에 들어가지 않습니다.</li><li data-work-content="pull">풀링 중에는 맨홀·전력구 안을 비웁니다. 조정할 때는 포설장비를 모두 멈추고, 재가동 전에 퇴거를 확인합니다.</li><li data-work-content="space">가스 경보나 환기 이상이 생기면 즉시 퇴거하고 인원을 확인합니다.</li><li data-work-content="dig">굴착면·가시설에 이상이 생기면 작업을 멈추고 대피합니다.</li><li data-work-content="electric">작업 대상과 허가를 맞추고, 승인된 절차에 따라 필요한 전기 안전조치를 확인합니다.</li><li data-work-content="traffic">차량과 보행자 동선을 구분하고 유도·신호 위치를 확인합니다.</li></ul></details>
-      </div>
-    </section>
   </main>
   <footer class="footer" id="sources"><div class="shell"><div><strong>자료별 반영 범위</strong><ul class="source-list"><li>12월 15일 반입 Guide와 역할별 체크리스트 3종 → <a href="#december-notes">최신 서류·현장 증빙</a> · <a href="#roles">역할별 확인</a></li><li>기존 안전업무·감독자 교육·지중공사 작업준비 L1/L3 → <a href="#management">공통 안전관리</a> · <a href="#library">공종별 준비자료</a></li><li>9월 기동팀 일일보고·지중케이블 포설 재해예방 → <a href="#cases">지적·재해 사례</a> · <a href="#confined-details">맨홀 배치 그림</a></li></ul></div><div><strong>공개 참고자료</strong><ul class="source-list"><li><a href="https://www.law.go.kr/법령/산업안전보건기준에관한규칙">국가법령정보센터 · 작업계획과 밀폐공간</a></li><li><a href="https://www.law.go.kr/LSW/lsLinkCommonInfo.do?lsJoLnkSeq=1033355463">국가법령정보센터 · 위험성평가</a> · <a href="https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&amp;lsJoLnkSeq=1033349489">작업중지</a></li><li><a href="https://portal.kosha.or.kr/business-apply-search/biz-support/asphyxia-guide/">안전보건공단 · 밀폐공간 질식재해 예방</a></li></ul><p class="resource-notes">시공 전 해당 공사의 작업계획·허가·시방과 최신 적용 기준을 확인합니다.</p></div></div></footer>
 </body>
