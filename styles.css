@@ -24,7 +24,6 @@
 html { scroll-behavior: smooth; }
 body { margin: 0; background: var(--paper); color: var(--text); font-size: 15px; line-height: 1.53; word-break: keep-all; overflow-wrap: anywhere; }
 [hidden] { display: none !important; }
-.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 [id] { scroll-margin-top: 51px; }
 img, svg { display: block; max-width: 100%; height: auto; }
 a { color: var(--blue); text-underline-offset: .18em; }
@@ -98,6 +97,8 @@ small { font-size: .84em; }
 .work-picker-head h2 { margin: 0; font-size: 1.1rem; }
 .work-picker-head p { margin: 0; color: var(--muted); font-size: .82rem; }
 .work-filter { min-width: 0; margin: 0; padding: 0; border: 0; }
+.work-filter + .work-filter { margin-top: 5px; }
+.work-filter legend { float: inline-start; min-width: 4.4rem; padding: 7px 6px 0 0; color: var(--navy); font-size: .82rem; font-weight: 800; }
 .work-options { gap: 4px; }
 .work-options label {
   display: inline-flex; min-height: 36px; align-items: center; gap: 4px; padding: 3px 7px;
@@ -215,8 +216,9 @@ details > :last-child:not(summary) { margin-bottom: 6px; }
 .work-facts { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 4px 10px; margin: 0 0 4px; font-size: .89rem; line-height: 1.42; }
 .work-facts dt { color: var(--navy); font-weight: 800; }
 .work-facts dd { margin: 0; }
-.work-case { margin: 0 0 4px; padding: 2px 5px; border-left: 2px solid #ad6019; background: var(--amber-soft); font-size: .83rem; }
-.work-case a { font-weight: 750; }
+.work-stage:not([hidden]) ~ .work-stage:not([hidden]) { margin-top: 6px; padding-top: 5px; border-top: 1px solid var(--line); }
+.work-stage h4 { margin: 0 0 3px; color: var(--blue); font-size: .83rem; }
+.work-stage .work-facts { grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr); }
 .work-result .checklist { margin-bottom: 0; }
 .work-result-list { margin-bottom: 5px; }
 #check-controls { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 3px 8px; align-items: baseline; margin-bottom: 4px; }
@@ -232,7 +234,6 @@ details > :last-child:not(summary) { margin-bottom: 6px; }
 .check-row label { display: grid; grid-template-columns: 17px minmax(0,1fr); align-items: start; gap: 6px; min-height: 42px; padding: 5px 6px; cursor: pointer; }
 .check-row input { width: 16px; height: 16px; margin: 2px 0 0; cursor: inherit; }
 .check-row small { display: block; color: var(--muted); line-height: 1.38; }
-.check-phase { display: inline-block; margin-inline-end: 4px; padding-inline: 4px; border-radius: 3px; background: var(--soft-blue); color: var(--blue); font-size: .75em; }
 .check-row:hover, .check-row:has(input:checked) { background: var(--soft-blue); }
 .check-actions { justify-content: flex-end; }
 .check-actions button:disabled { opacity: .55; cursor: default; }
@@ -269,7 +270,8 @@ details > :last-child:not(summary) { margin-bottom: 6px; }
   .hero-sequence small { font-size: .72rem; }
   .role-picker button, .button, .toolbar button { min-height: 36px; }
   .work-options label { min-height: 38px; }
-  .work-facts { grid-template-columns: minmax(0, 1fr); gap: 3px; }
+  .work-filter legend { float: none; padding: 2px 0; }
+  .work-stage .work-facts { grid-template-columns: minmax(0, 1fr); gap: 3px; }
   .card, .role-card, .case-card, .management-card { padding: 6px 7px; }
   .measurement { padding-inline: 4px; }
   .measurement li { padding-inline: 3px; }
@@ -295,13 +297,16 @@ details > :last-child:not(summary) { margin-bottom: 6px; }
   h2, h3, summary { break-after: avoid; }
   .role-card, .case-card, .management-card, .timeline-step, .check-row, .stop-band, .detail-card { break-inside: avoid; }
   .stage-row { break-inside: avoid; }
-  .work-facts, .work-case { break-inside: avoid; }
+  .work-stage { break-inside: avoid; }
   .confined-panel { background: #fff; }
   .grid-3, #role-cards:has(.role-card[hidden]) { grid-template-columns: repeat(3,minmax(0,1fr)); }
   .role-card[hidden] { display: block !important; }
   #role-cards:has(.role-card[hidden]) .role-card ul { display: block; }
   .grid-4, .case-grid, .management-grid, .checklist { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .timeline { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  [data-stage-filtered] main > :not(.hero, #library),
+  [data-stage-filtered] .hero-art { display: none !important; }
+  [data-stage-filtered] .hero > .shell { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* Extra reference material stays narrow and scannable on site. */

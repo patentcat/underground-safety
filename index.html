@@ -6,8 +6,8 @@
   <meta name="description" content="시공사·감리·공사담당자를 위한 지중공사 안전관리 안내입니다. 착공부터 준공까지의 관리 단계와 공종별 위험·조치·기록을 확인합니다.">
   <meta name="theme-color" content="#ffffff">
   <title>지중공사 안전관리 | 공사 단계별·공종별 안내</title>
-  <link rel="stylesheet" href="./styles.css?v=6">
-  <script src="./site.js?v=4" defer></script>
+  <link rel="stylesheet" href="./styles.css?v=7">
+  <script src="./site.js?v=5" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">본문으로 이동</a>
@@ -15,7 +15,7 @@
     <div class="shell">
       <a class="brand" href="#top"><span class="site-mark" aria-hidden="true">+</span> 지중공사 안전관리</a>
       <nav class="nav" aria-label="페이지 목차">
-        <a href="#management">공사 단계별 관리</a><a href="#work-picker">공종별 관리</a><a href="#roles">역할별 확인</a><a href="#update">점검·교육</a>
+        <a href="#work-picker">단계·공종 선택</a><a href="#management">단계별 절차</a><a href="#roles">역할별 확인</a><a href="#update">점검·교육</a>
       </nav>
     </div>
   </header>
@@ -26,15 +26,15 @@
           <p class="eyebrow">시공사 · 감리 · 공사담당자</p>
           <h1>지중공사 <span>안전관리</span></h1>
           <p class="deck">착공 준비부터 준공까지, 공사 단계별 관리사항과 공종별 위험·조치·기록을 확인합니다.</p>
-          <div class="hero-actions"><a class="button primary" href="#work-picker">공종 선택 <span aria-hidden="true">↓</span></a><a class="button secondary" href="#management">공사 단계별 확인</a></div>
+          <div class="hero-actions"><a class="button primary" href="#work-picker">단계·공종 선택 <span aria-hidden="true">↓</span></a><a class="button secondary" href="#management">단계별 절차</a></div>
         </div>
         <nav class="hero-art" aria-label="공사 단계 바로가기">
           <ol class="hero-sequence">
-            <li><a href="#stage-plan"><span aria-hidden="true">1</span><strong>착공 전</strong><small>계획·평가</small></a></li>
-            <li><a href="#stage-start"><span aria-hidden="true">2</span><strong>작업 착수</strong><small>허가·TBM</small></a></li>
-            <li><a href="#stage-monitor"><span aria-hidden="true">3</span><strong>작업 중</strong><small>점검·변경</small></a></li>
-            <li><a href="#stage-restart"><span aria-hidden="true">4</span><strong>중지·재개</strong><small>대피·조치</small></a></li>
-            <li><a href="#stage-close"><span aria-hidden="true">5</span><strong>종료·준공</strong><small>복구·기록</small></a></li>
+            <li><a href="#stage-plan" data-pick-stage="plan"><span aria-hidden="true">1</span><strong>착공 전</strong><small>계획·평가</small></a></li>
+            <li><a href="#stage-start" data-pick-stage="start"><span aria-hidden="true">2</span><strong>작업 착수</strong><small>허가·TBM</small></a></li>
+            <li><a href="#stage-monitor" data-pick-stage="monitor"><span aria-hidden="true">3</span><strong>작업 중</strong><small>점검·변경</small></a></li>
+            <li><a href="#stage-restart" data-pick-stage="restart"><span aria-hidden="true">4</span><strong>중지·재개</strong><small>대피·조치</small></a></li>
+            <li><a href="#stage-close" data-pick-stage="close"><span aria-hidden="true">5</span><strong>종료·준공</strong><small>복구·기록</small></a></li>
           </ol>
         </nav>
       </div>
@@ -42,9 +42,20 @@
 
     <section class="work-picker" id="work-picker" aria-labelledby="work-picker-title" hidden>
       <div class="shell">
-        <div class="work-picker-head"><h2 id="work-picker-title" tabindex="-1">공종 선택</h2><p id="work-help">관리할 공종을 모두 선택하세요. 맨홀 출입이나 인양이 수반되면 해당 공종도 함께 선택합니다.</p></div>
+        <div class="work-picker-head"><h2 id="work-picker-title" tabindex="-1">공사 단계와 공종 선택</h2><p id="work-help">공사 단계는 하나, 공종은 여러 개 고를 수 있습니다. 맨홀 출입이나 인양이 수반되면 해당 공종도 선택하세요.</p></div>
         <fieldset class="work-filter" aria-describedby="work-help">
-          <legend class="visually-hidden">관리할 공종</legend>
+          <legend>공사 단계</legend>
+          <div class="work-options stage-options">
+            <label><input type="radio" name="stage" value="all" checked> 전체 단계</label>
+            <label><input type="radio" name="stage" value="plan"> 착공 전</label>
+            <label><input type="radio" name="stage" value="start"> 작업 착수</label>
+            <label><input type="radio" name="stage" value="monitor"> 작업 중·변경</label>
+            <label><input type="radio" name="stage" value="restart"> 중지·재개</label>
+            <label><input type="radio" name="stage" value="close"> 종료·준공</label>
+          </div>
+        </fieldset>
+        <fieldset class="work-filter">
+          <legend>공종</legend>
           <div class="work-options">
             <label><input type="checkbox" value="pull"> 케이블 포설</label>
             <label><input type="checkbox" value="dig"> 관로 굴착</label>
@@ -54,8 +65,8 @@
             <label><input type="checkbox" value="traffic"> 교통통제·포장복구</label>
           </div>
           <div class="work-shortcuts" role="group" aria-label="작업 선택 한 번에 변경">
-            <button type="button" data-select-work="all">전체 선택</button>
-            <button type="button" data-select-work="none">선택 해제</button>
+            <button type="button" data-select-work="all">공종 전체 선택</button>
+            <button type="button" data-select-work="none">공종 선택 해제</button>
           </div>
         </fieldset>
       </div>
@@ -63,115 +74,397 @@
 
     <section class="section work-results" id="library" aria-labelledby="checklist">
       <div class="shell">
-        <div class="section-head"><h2 id="checklist">공종별 안전관리</h2></div>
+        <div class="section-head"><h2 id="checklist">단계별 안전관리 체크리스트</h2></div>
         <div class="check-panel">
           <div class="toolbar" id="check-controls" hidden>
-            <p class="check-scope"><strong id="check-scope">공통</strong> <a class="no-print" href="#work-picker-title">작업 변경 ↑</a></p>
-            <p class="check-status" id="check-status" role="status">0 / 8 확인</p>
-            <progress class="progress" id="check-progress" value="0" max="8" aria-label="표시된 항목 중 체크한 수"></progress>
+            <p class="check-scope"><strong id="check-scope">전체 단계 / 공통</strong> <a class="no-print" href="#work-picker-title">선택 변경 ↑</a></p>
+            <p class="check-status" id="check-status" role="status"></p>
+            <progress class="progress" id="check-progress" value="0" aria-label="표시된 항목 중 체크한 수"></progress>
           </div>
           <div class="work-result-list" id="check-items">
             <article class="work-result" id="prep-common" aria-labelledby="prep-common-title">
               <h3 id="prep-common-title">모든 공종 공통</h3>
-              <dl class="work-facts">
-                <div><dt>계획·착수</dt><dd>착공 전 안전관리계획과 위험성평가를 확인합니다. 공종별 계획·허가·자격을 실제 구간·인원·장비와 맞추고 작업 전 안전점검회의(TBM)를 합니다.</dd></div>
-                <div><dt>작업 중·이상 시</dt><dd>출입·동시작업·안전조치 이행을 확인합니다. 조건이 바뀌면 위험을 다시 평가합니다. 급박한 위험 시 작업중지·대피·보고 후 재개 조건을 확인합니다.</dd></div>
-                <div><dt>종료·기록</dt><dd>인원과 현장 상태, 보완 결과를 확인하고 다음 공정에 인계합니다. <a href="#management">단계별 확인사항</a></dd></div>
-              </dl>
-              <ul class="checklist" aria-label="모든 공종 공통 안전관리 체크">
-                <li class="check-row"><label><input type="checkbox" id="project-plan"><span><strong><span class="check-phase">착공 전</span>안전관리계획과 위험성평가를 확인했습니다.</strong><small>사전조사, 담당자, 선임·자격·교육, 비상연락체계</small></span></label></li>
-                <li class="check-row"><label><input type="checkbox" id="plan"><span><strong><span class="check-phase">착수 전</span>작업통보·계획서와 현장이 일치합니다.</strong><small>작업 구간·공종·인원·장비·품목 대조</small></span></label></li>
-                <li class="check-row"><label><input type="checkbox" id="permit"><span><strong><span class="check-phase">착수 전</span>해당 허가·보호구·공구를 확인했습니다.</strong><small>현장 절차, 담당자, 장비·방호 상태</small></span></label></li>
-                <li class="check-row"><label><input type="checkbox" id="brief"><span><strong><span class="check-phase">착수 전</span>TBM에서 위험과 역할을 확인했습니다.</strong><small>작업순서, 통신 시험, 정지 신호, 출입통제</small></span></label></li>
-                <li class="check-row"><label><input type="checkbox" id="monitor-work"><span><strong><span class="check-phase">작업 중</span>안전조치 이행과 작업조건을 점검했습니다.</strong><small>동시 작업·장비 동선 통제, 변경 시 위험성 재평가</small></span></label></li>
-                <li class="check-row"><label><input type="checkbox" id="restart-work"><span><strong><span class="check-phase">재개 시</span>위험 원인 조치와 재개 조건을 확인했습니다.</strong><small>재개하는 경우에 적용 · 해당 허가, 통제 복구, 작업자 공유</small></span></label></li>
-                <li class="check-row"><label><input type="checkbox" id="close-work"><span><strong><span class="check-phase">종료 시</span>인원과 방호·복구 상태를 확인했습니다.</strong><small>남은 위험과 통제 상태를 다음 공정·담당자에게 인계</small></span></label></li>
-                <li class="check-row"><label><input type="checkbox" id="record"><span><strong><span class="check-phase">종료 시</span>확인 결과와 보완사항을 기록했습니다.</strong><small>미결 조치의 담당자, 조치 결과와 재확인</small></span></label></li>
-              </ul>
+              <div class="work-stage" data-stage-content="plan">
+                <h4>착공 전</h4>
+                <dl class="work-facts">
+                  <div><dt>서류·기록</dt><dd>안전관리계획, 사전조사, 위험성평가, 해당 선임·자격·교육 증빙.</dd></div>
+                  <div><dt>현장 조치</dt><dd>구간·공정·동시작업을 파악합니다. 근로자 참여로 위험을 확인하고 비상연락체계와 담당자를 정합니다. <a href="#stage-plan">착공 전 절차</a></dd></div>
+                </dl>
+                <ul class="checklist" aria-label="모든 공종 공통 착공 전 체크리스트">
+                  <li class="check-row"><label><input type="checkbox" id="project-plan"><span>안전관리계획과 위험성평가를 확인했습니다.</span></label></li>
+                </ul>
+              </div>
+              <div class="work-stage" data-stage-content="start">
+                <h4>작업 착수</h4>
+                <dl class="work-facts">
+                  <div><dt>서류·기록</dt><dd>작업통보, 해당 작업계획서·계획도·허가, 작업 전 안전점검회의(TBM) 기록.</dd></div>
+                  <div><dt>현장 조치</dt><dd>계획과 실제 구간·인원·장비를 맞추고 방호·보호구를 점검합니다. 작업순서·통신·정지 신호를 공유합니다.</dd></div>
+                </dl>
+                <ul class="checklist" aria-label="모든 공종 공통 작업 착수 체크리스트">
+                  <li class="check-row"><label><input type="checkbox" id="plan"><span>계획·통보와 실제 작업이 일치합니다.</span></label></li>
+                  <li class="check-row"><label><input type="checkbox" id="permit"><span>해당 허가와 보호구·공구를 확인했습니다.</span></label></li>
+                  <li class="check-row"><label><input type="checkbox" id="brief"><span>TBM에서 위험·역할·정지 신호를 확인했습니다.</span></label></li>
+                </ul>
+              </div>
+              <div class="work-stage" data-stage-content="monitor">
+                <h4>작업 중·변경</h4>
+                <dl class="work-facts">
+                  <div><dt>서류·기록</dt><dd>현장 점검·사진, 변경 전후 위험과 대책, 담당자와 조치 기록.</dd></div>
+                  <div><dt>현장 조치</dt><dd>출입과 동시작업을 통제합니다. 장비·공법·현장 조건이 바뀌면 위험을 다시 평가하고 필요한 계획·허가를 갱신해 공유합니다. <a href="#stage-monitor">변경 시 절차</a></dd></div>
+                </dl>
+                <ul class="checklist" aria-label="모든 공종 공통 작업 중·변경 체크리스트">
+                  <li class="check-row"><label><input type="checkbox" id="monitor-work"><span>안전조치 이행을 점검하고 변경 시 위험을 재평가했습니다.</span></label></li>
+                </ul>
+              </div>
+              <div class="work-stage" data-stage-content="restart">
+                <h4>중지·재개</h4>
+                <dl class="work-facts">
+                  <div><dt>서류·기록</dt><dd>중지 사유, 조치 결과, 해당 재개 승인·허가와 작업자 공유 기록.</dd></div>
+                  <div><dt>현장 조치</dt><dd>급박한 위험 시 중지·대피·인원 확인·보고를 합니다. 원인을 조치하고 재평가한 뒤 해당 재개 요건을 확인합니다. <a href="#stage-restart">중지·재개 절차</a></dd></div>
+                </dl>
+                <ul class="checklist" aria-label="모든 공종 공통 중지·재개 체크리스트">
+                  <li class="check-row"><label><input type="checkbox" id="restart-work"><span>원인을 조치하고 통제·해당 승인 등 재개 요건을 확인했습니다.</span></label></li>
+                </ul>
+              </div>
+              <div class="work-stage" data-stage-content="close">
+                <h4>종료·준공</h4>
+                <dl class="work-facts">
+                  <div><dt>서류·기록</dt><dd>종료점검과 인계 기록, 재해 발생·보고 여부, 안전 서류 및 해당 준공 증빙.</dd></div>
+                  <div><dt>현장 조치</dt><dd>인원과 방호·복구 상태를 확인해 남은 위험을 인계합니다. 준공 전에는 해당 작업안전 실적·안전보건관리비 정산을 확인합니다. <a href="#stage-close">준공 전 확인사항</a></dd></div>
+                </dl>
+                <ul class="checklist" aria-label="모든 공종 공통 종료·준공 체크리스트">
+                  <li class="check-row"><label><input type="checkbox" id="close-work"><span>인원과 방호·복구 상태를 확인했습니다.</span></label></li>
+                  <li class="check-row"><label><input type="checkbox" id="record"><span>미결 조치·담당자와 인계 결과를 기록했습니다.</span></label></li>
+                  <li class="check-row"><label><input type="checkbox" id="completion-record"><span>준공 시 해당 안전 서류와 재해 보고 여부를 확인했습니다.</span></label></li>
+                </ul>
+              </div>
             </article>
             <article class="work-result" id="prep-cable" aria-labelledby="prep-cable-title" data-work-content="pull">
               <h3 id="prep-cable-title">케이블 포설</h3>
-              <dl class="work-facts">
-                <div><dt>계획·착수</dt><dd>드럼 배치·이동 동선, 윈치·장력계·활차, 고정용구·허용장력과 여유장 보호 방법을 작업계획과 맞춥니다.</dd></div>
-                <div><dt>작업 중·이상 시</dt><dd>풀링 중 맨홀·전력구 내부를 비웁니다. 조정 전 윈치·캐터필러를 모두 멈추고 재가동을 통제합니다. 인원과 공구가 빠져나온 것을 확인하고 책임자 지시로 재개합니다.</dd></div>
-                <div><dt>종료·기록</dt><dd>작업 후 여유장 보호 상태를 확인합니다. 장비 배치·허용장력, 내부 무인, 해당 정지·퇴거·재개 결과를 남깁니다. <a href="#pulling">포설 순서</a></dd></div>
-              </dl>
-              <p class="work-case"><a href="#case-pull">포설 사례</a>에서 캐터필러 정지 뒤에도 윈치가 움직여 활차 고정부가 파단됐습니다.</p>
-              <ul class="checklist" aria-label="케이블 포설 안전관리 체크">
-                <li class="check-row"><label><input type="checkbox" id="pull-zone"><span><strong>풀링 구획과 내부 무인을 확인했습니다.</strong><small>맨홀·전력구, 장력방향·드럼 회전부, 고정용구</small></span></label></li>
-                <li class="check-row"><label><input type="checkbox" id="pull-stop"><span><strong>포설장비 전체 정지·퇴거·재개 절차를 확인했습니다.</strong><small>윈치·캐터필러 역할과 장력·통신 이상 시 정지</small></span></label></li>
-                <li class="check-row"><label><input type="checkbox" id="pull-close"><span><strong><span class="check-phase">종료 시</span>여유장 보호 상태를 확인했습니다.</strong><small>해당 장비 정지·인원 퇴거 확인과 작업 결과 기록</small></span></label></li>
-              </ul>
+              <div class="work-stage" data-stage-content="plan">
+                <h4>착공 전</h4>
+                <dl class="work-facts">
+                  <div><dt>서류·기록</dt><dd>포설계획, 드럼·장비 배치도, 허용장력과 이동 동선 검토.</dd></div>
+                  <div><dt>현장 조치</dt><dd>드럼 반입·이동 경로, 장비 위치, 장력 방향의 작업구획과 여유장 보호 방법을 계획합니다.</dd></div>
+                </dl>
+                <ul class="checklist" aria-label="케이블 포설 착공 전 체크리스트">
+                  <li class="check-row"><label><input type="checkbox" id="pull-plan"><span>드럼·장비 배치와 이동 경로, 허용장력을 검토했습니다.</span></label></li>
+                </ul>
+              </div>
+              <div class="work-stage" data-stage-content="start">
+                <h4>작업 착수</h4>
+                <dl class="work-facts">
+                  <div><dt>서류·기록</dt><dd>장비 배치·허용장력 확인, 고정용구·장력계·활차 점검 기록.</dd></div>
+                  <div><dt>현장 조치</dt><dd>윈치·캐터필러·장력계·활차를 계획과 대조하고 풀링 구획, 내부 무인, 통신을 확인합니다. <a href="#pulling">포설 순서</a></dd></div>
+                </dl>
+                <ul class="checklist" aria-label="케이블 포설 작업 착수 체크리스트">
+                  <li class="check-row"><label><input type="checkbox" id="pull-zone"><span>장비·고정용구와 풀링 구획·내부 무인을 확인했습니다.</span></label></li>
+                </ul>
+              </div>
+              <div class="work-stage" data-stage-content="monitor">
+                <h4>작업 중·변경</h4>
+                <dl class="work-facts">
+                  <div><dt>서류·기록</dt><dd>장력·작업구획·내부 무인과 변경사항 점검 기록.</dd></div>
+                  <div><dt>현장 조치</dt><dd>풀링 중 맨홀·전력구 내부를 비우고 회전부·장력 방향을 통제합니다. 장력 또는 통신에 이상이 생기면 멈춥니다.</dd></div>
+                </dl>
+                <ul class="checklist" aria-label="케이블 포설 작업 중·변경 체크리스트">
+                  <li class="check-row"><label><input type="checkbox" id="pull-monitor"><span>장력·통신을 확인하고 내부 무인과 작업구획을 유지했습니다.</span></label></li>
+                </ul>
+              </div>
+              <div class="work-stage" data-stage-content="restart">
+                <h4>중지·재개</h4>
+                <dl class="work-facts">
+                  <div><dt>서류·기록</dt><dd>장비 정지, 진입·퇴거, 재가동 통제와 재개 확인 기록.</dd></div>
+                  <div><dt>현장 조치</dt><dd>조정 전 윈치·캐터필러를 모두 정지하고 재가동을 통제합니다. 조정 후 인원·공구가 빠져나온 것을 확인하고 책임자 지시로 재개합니다. <a href="#case-pull">포설 재해 사례</a></dd></div>
+                </dl>
+                <ul class="checklist" aria-label="케이블 포설 중지·재개 체크리스트">
+                  <li class="check-row"><label><input type="checkbox" id="pull-stop"><span>장비 전체 정지와 재가동 통제, 퇴거·재개 조건을 확인했습니다.</span></label></li>
+                </ul>
+              </div>
+              <div class="work-stage" data-stage-content="close">
+                <h4>종료·준공</h4>
+                <dl class="work-facts">
+                  <div><dt>서류·기록</dt><dd>포설 결과, 장비 배치·허용장력, 해당 중지·재개와 여유장 보호 확인 기록.</dd></div>
+                  <div><dt>현장 조치</dt><dd>작업 종료 후 인원·공구와 여유장 보호 상태를 확인합니다. 남은 구획·보호 상태를 다음 공정에 인계합니다.</dd></div>
+                </dl>
+                <ul class="checklist" aria-label="케이블 포설 종료·준공 체크리스트">
+                  <li class="check-row"><label><input type="checkbox" id="pull-close"><span>여유장 보호와 인계 상태를 확인했습니다.</span></label></li>
+                </ul>
+              </div>
             </article>
             <article class="work-result" id="prep-dig" aria-labelledby="prep-dig-title" data-work-content="dig">
               <h3 id="prep-dig-title">관로 굴착</h3>
-              <dl class="work-facts">
-                <div><dt>계획·착수</dt><dd>토질·깊이·지하수·매설물과 허가조건을 조사합니다. 구배·폭·흙막이와 배수·출입로를 확인합니다.</dd></div>
-                <div><dt>작업 중·이상 시</dt><dd>굴착기 안전핀·후방경보와 유도자를 확인하고 사람·장비 동선을 구분합니다. 굴착면 균열·용수·흙막이 변형 시 중지·대피합니다.</dd></div>
-                <div><dt>종료·기록</dt><dd>작업을 마치거나 중단할 때 굴착부 방호를 확인합니다. 매설물 조사, 배수 점검, 되메우기·다짐·복구 결과를 남깁니다. <a href="#digging">굴착 수칙</a></dd></div>
-              </dl>
-              <p class="work-case"><a href="#case-equipment">기동팀 사례</a>에서 버킷 안전핀이 체결되지 않은 상태가 확인됐습니다.</p>
-              <ul class="checklist" aria-label="관로 굴착 안전관리 체크">
-                <li class="check-row"><label><input type="checkbox" id="ground"><span><strong>굴착 단면·흙막이·매설물 보호를 확인했습니다.</strong><small>깊이·토질·허가조건, 대피로와 단부 적치 방지</small></span></label></li>
-                <li class="check-row"><label><input type="checkbox" id="excavator"><span><strong>굴착기 안전장치와 사람·장비 동선을 확인했습니다.</strong><small>안전핀·후방경보, 유도자·보행통로</small></span></label></li>
-                <li class="check-row"><label><input type="checkbox" id="dig-close"><span><strong><span class="check-phase">종료 시</span>굴착부 방호와 해당 복구 상태를 확인했습니다.</strong><small>굴착부를 남겨두면 방호·표시 상태를 인계</small></span></label></li>
-              </ul>
+              <div class="work-stage" data-stage-content="plan">
+                <h4>착공 전</h4>
+                <dl class="work-facts">
+                  <div><dt>서류·기록</dt><dd>토질·깊이·지하수·매설물 사전조사, 굴착 단면도와 해당 허가조건.</dd></div>
+                  <div><dt>현장 조치</dt><dd>굴착 구간의 구배·폭·흙막이·배수·출입로와 차량·보행 동선을 계획합니다.</dd></div>
+                </dl>
+                <ul class="checklist" aria-label="관로 굴착 착공 전 체크리스트">
+                  <li class="check-row"><label><input type="checkbox" id="dig-plan"><span>지반·매설물과 굴착 단면·방호 계획을 확인했습니다.</span></label></li>
+                </ul>
+              </div>
+              <div class="work-stage" data-stage-content="start">
+                <h4>작업 착수</h4>
+                <dl class="work-facts">
+                  <div><dt>서류·기록</dt><dd>굴착 단면·흙막이 계획, 해당 허가, 굴착기 점검과 유도자 배치 기록.</dd></div>
+                  <div><dt>현장 조치</dt><dd>매설물 보호·배수·출입로를 확인하고 버킷 안전핀·후방경보와 보행 통로를 점검합니다. <a href="#case-equipment">장비 점검 사례</a></dd></div>
+                </dl>
+                <ul class="checklist" aria-label="관로 굴착 작업 착수 체크리스트">
+                  <li class="check-row"><label><input type="checkbox" id="ground"><span>단면·흙막이와 매설물 보호·출입로를 확인했습니다.</span></label></li>
+                  <li class="check-row"><label><input type="checkbox" id="excavator"><span>굴착기 안전장치와 유도자 배치를 확인했습니다.</span></label></li>
+                </ul>
+              </div>
+              <div class="work-stage" data-stage-content="monitor">
+                <h4>작업 중·변경</h4>
+                <dl class="work-facts">
+                  <div><dt>서류·기록</dt><dd>굴착면·흙막이·배수·방호 점검과 작업조건 변경 기록.</dd></div>
+                  <div><dt>현장 조치</dt><dd>단부 적치를 막고 장비와 보행자 동선을 구분합니다. 균열·용수·흙막이 변형을 살피고 이상 시 중지·대피합니다. <a href="#digging">굴착 수칙</a></dd></div>
+                </dl>
+                <ul class="checklist" aria-label="관로 굴착 작업 중·변경 체크리스트">
+                  <li class="check-row"><label><input type="checkbox" id="dig-monitor"><span>굴착면·흙막이·배수와 작업 동선을 점검했습니다.</span></label></li>
+                </ul>
+              </div>
+              <div class="work-stage" data-stage-content="restart">
+                <h4>중지·재개</h4>
+                <dl class="work-facts">
+                  <div><dt>서류·기록</dt><dd>균열·용수·변형 등 중지 사유, 원인 조치와 방호 재확인 기록.</dd></div>
+                  <div><dt>현장 조치</dt><dd>위험 구역 출입을 막고, 원인 조치 뒤 굴착면·가시설·배수·출입로를 다시 확인합니다.</dd></div>
+                </dl>
+                <ul class="checklist" aria-label="관로 굴착 중지·재개 체크리스트">
+                  <li class="check-row"><label><input type="checkbox" id="dig-restart"><span>원인 조치와 굴착면·가시설·방호를 재확인했습니다.</span></label></li>
+                </ul>
+              </div>
+              <div class="work-stage" data-stage-content="close">
+                <h4>종료·준공</h4>
+                <dl class="work-facts">
+                  <div><dt>서류·기록</dt><dd>굴착부 방호, 되메우기·다짐·포장복구 확인과 인계 기록.</dd></div>
+                  <div><dt>현장 조치</dt><dd>남은 굴착부의 방호·표지를 확인해 인계합니다. 복구 구간은 통행 재개 전 상태를 확인합니다.</dd></div>
+                </dl>
+                <ul class="checklist" aria-label="관로 굴착 종료·준공 체크리스트">
+                  <li class="check-row"><label><input type="checkbox" id="dig-close"><span>굴착부 방호와 해당 복구 상태를 확인했습니다.</span></label></li>
+                </ul>
+              </div>
             </article>
             <article class="work-result" id="prep-lift" aria-labelledby="prep-lift-title" data-work-content="lift">
               <h3 id="prep-lift-title">중량물 취급·인양</h3>
-              <dl class="work-facts">
-                <div><dt>계획·착수</dt><dd>취급계획서에서 드럼 자중을 포함한 품목별 중량과 1회 최대하중을 확인합니다. 실제 장비 작업반경·제원, 줄걸이·샤클 허용하중을 대조합니다.</dd></div>
-                <div><dt>작업 중·이상 시</dt><dd>훅 안전걸쇠와 달기구, 아웃트리거 조건, 양중 신호수를 확인합니다. 인양물 아래와 장비 선회반경 출입을 통제합니다.</dd></div>
-                <div><dt>종료·기록</dt><dd>품목·장비, 줄걸이 방식, 작업구획과 실제 배치 확인을 남깁니다. <a href="#lifting">하중 검토 순서</a> · <a href="#case-figure">훅 그림</a></dd></div>
-              </dl>
-              <p class="work-case"><a href="#case-lift">기동팀 사례</a>에서 계획서·계획도와 실제 중량물·양중장비가 일치하지 않았습니다.</p>
-              <ul class="checklist" aria-label="중량물 취급·인양 안전관리 체크">
-                <li class="check-row"><label><input type="checkbox" id="load"><span><strong>실제 품목과 1회 최대하중을 비교했습니다.</strong><small>드럼 자중 포함, 장비 제원·줄걸이·샤클 검토</small></span></label></li>
-                <li class="check-row"><label><input type="checkbox" id="hook"><span><strong>훅·달기구와 인양물 하부 통제를 확인했습니다.</strong><small>훅 안전걸쇠, 손상 용구 격리, 양중 신호수</small></span></label></li>
-              </ul>
+              <div class="work-stage" data-stage-content="plan">
+                <h4>착공 전</h4>
+                <dl class="work-facts">
+                  <div><dt>서류·기록</dt><dd>중량물 취급계획서, 품목별 중량, 1회 최대하중과 장비 제원 검토.</dd></div>
+                  <div><dt>현장 조치</dt><dd>드럼 자중을 포함해 하중을 산정하고 작업반경, 줄걸이·샤클 사용조건과 통제구역을 검토합니다. <a href="#lifting">하중 검토 순서</a></dd></div>
+                </dl>
+                <ul class="checklist" aria-label="중량물 취급·인양 착공 전 체크리스트">
+                  <li class="check-row"><label><input type="checkbox" id="lift-plan"><span>품목별 중량과 인양 장비·줄걸이 조건을 검토했습니다.</span></label></li>
+                </ul>
+              </div>
+              <div class="work-stage" data-stage-content="start">
+                <h4>작업 착수</h4>
+                <dl class="work-facts">
+                  <div><dt>서류·기록</dt><dd>계획서와 실제 품목·장비·줄걸이 대조, 신호수 배치 및 점검 기록.</dd></div>
+                  <div><dt>현장 조치</dt><dd>실제 작업반경, 아웃트리거, 훅 안전걸쇠, 줄걸이·샤클을 확인합니다. <a href="#case-lift">계획 불일치 사례</a> · <a href="#case-figure">훅 그림</a></dd></div>
+                </dl>
+                <ul class="checklist" aria-label="중량물 취급·인양 작업 착수 체크리스트">
+                  <li class="check-row"><label><input type="checkbox" id="load"><span>실제 품목과 1회 최대하중을 비교했습니다.</span></label></li>
+                  <li class="check-row"><label><input type="checkbox" id="hook"><span>훅·달기구와 신호·작업구획을 확인했습니다.</span></label></li>
+                </ul>
+              </div>
+              <div class="work-stage" data-stage-content="monitor">
+                <h4>작업 중·변경</h4>
+                <dl class="work-facts">
+                  <div><dt>서류·기록</dt><dd>인양 구획, 신호, 실제 장비·줄걸이 사용조건 점검 기록.</dd></div>
+                  <div><dt>현장 조치</dt><dd>인양물 아래와 선회반경의 출입을 통제합니다. 장비·작업반경·줄걸이 조건이 바뀌면 작업을 멈추고 계획과 대조합니다.</dd></div>
+                </dl>
+                <ul class="checklist" aria-label="중량물 취급·인양 작업 중·변경 체크리스트">
+                  <li class="check-row"><label><input type="checkbox" id="lift-monitor"><span>인양물 하부·선회반경 통제와 신호를 유지했습니다.</span></label></li>
+                </ul>
+              </div>
+              <div class="work-stage" data-stage-content="restart">
+                <h4>중지·재개</h4>
+                <dl class="work-facts">
+                  <div><dt>서류·기록</dt><dd>변경 장비·줄걸이, 하중 재검토, 보완조치 이력.</dd></div>
+                  <div><dt>현장 조치</dt><dd>변경 조건을 반영한 장비·줄걸이·샤클과 출입통제·신호를 재확인한 뒤 재개 요건을 확인합니다.</dd></div>
+                </dl>
+                <ul class="checklist" aria-label="중량물 취급·인양 중지·재개 체크리스트">
+                  <li class="check-row"><label><input type="checkbox" id="lift-restart"><span>변경 조건과 하중·줄걸이·통제 상태를 재확인했습니다.</span></label></li>
+                </ul>
+              </div>
+              <div class="work-stage" data-stage-content="close">
+                <h4>종료·준공</h4>
+                <dl class="work-facts">
+                  <div><dt>서류·기록</dt><dd>실제 품목·장비, 줄걸이, 통제 상태와 조치 기록.</dd></div>
+                  <div><dt>현장 조치</dt><dd>작업구획과 현장 상태를 확인하고 남은 위험이나 보완사항을 다음 공정에 인계합니다.</dd></div>
+                </dl>
+                <ul class="checklist" aria-label="중량물 취급·인양 종료·준공 체크리스트">
+                  <li class="check-row"><label><input type="checkbox" id="lift-close"><span>현장 상태와 인양 관련 미결 사항을 인계했습니다.</span></label></li>
+                </ul>
+              </div>
             </article>
             <article class="work-result" id="prep-space" aria-labelledby="prep-space-title" data-work-content="space">
               <h3 id="prep-space-title">맨홀·전력구 출입</h3>
-              <dl class="work-facts">
-                <div><dt>계획·착수</dt><dd>작업절차서·허가와 측정자·외부 감시인, CO₂를 포함한 가스측정기, 환기·통신·구조장비를 확인합니다.</dd></div>
-                <div><dt>작업 중·이상 시</dt><dd>개구부 방호와 출입로를 확보합니다. 허가 전·진입 직전·중단 후 재개 전에 측정·평가하고 환기와 외부 감시를 유지합니다. 경보·환기 이상 시 퇴거합니다.</dd></div>
-                <div><dt>종료·기록</dt><dd>종료 시 출입 인원을 대조합니다. 측정자·시각·지점별 값과 판정, 출입 인원, 비상훈련 결과를 남깁니다. <a href="#confined-details">측정·배치 그림</a></dd></div>
-              </dl>
-              <p class="work-case"><a href="#case-space">기동팀 사례</a>에서 가스 측정 항목 또는 측정값 기록이 빠졌습니다.</p>
-              <ul class="checklist" aria-label="맨홀·전력구 출입 안전관리 체크">
-                <li class="check-row"><label><input type="checkbox" id="gas"><span><strong>허가·가스 측정·환기를 확인했습니다.</strong><small>CO₂ 등 필요한 센서, 측정자·지점·값·시각, 중단 후 재개 전 재측정</small></span></label></li>
-                <li class="check-row"><label><input type="checkbox" id="watch"><span><strong>개구부 방호·감시인·구조 준비를 확인했습니다.</strong><small>개방기·출입로·인원 기록, 비상연락·구조장비·훈련</small></span></label></li>
-                <li class="check-row"><label><input type="checkbox" id="space-close"><span><strong><span class="check-phase">종료 시</span>출입 인원과 퇴거 상태를 대조했습니다.</strong><small>출입 기록과 개구부 방호·덮개 상태 확인</small></span></label></li>
-              </ul>
+              <div class="work-stage" data-stage-content="plan">
+                <h4>착공 전</h4>
+                <dl class="work-facts">
+                  <div><dt>서류·기록</dt><dd>밀폐공간 해당 여부, 해당 작업 프로그램·절차서, 구조·훈련 계획.</dd></div>
+                  <div><dt>현장 조치</dt><dd>측정자·외부 감시와 비상연락체계를 확인하고 환기·측정·구조장비와 개구부 방호를 계획합니다.</dd></div>
+                </dl>
+                <ul class="checklist" aria-label="맨홀·전력구 출입 착공 전 체크리스트">
+                  <li class="check-row"><label><input type="checkbox" id="space-plan"><span>밀폐공간 절차와 감시·구조 준비를 검토했습니다.</span></label></li>
+                </ul>
+              </div>
+              <div class="work-stage" data-stage-content="start">
+                <h4>작업 착수</h4>
+                <dl class="work-facts">
+                  <div><dt>서류·기록</dt><dd>해당 허가, 가스 측정·평가 기록, 감시인과 출입 인원 정보.</dd></div>
+                  <div><dt>현장 조치</dt><dd>개구부 방호와 출입로를 확인합니다. CO₂ 등 필요한 항목을 허가 전·진입 직전에 측정하고, 환기·통신·구조 준비를 확인합니다. <a href="#confined-details">측정·배치 그림</a></dd></div>
+                </dl>
+                <ul class="checklist" aria-label="맨홀·전력구 출입 작업 착수 체크리스트">
+                  <li class="check-row"><label><input type="checkbox" id="gas"><span>해당 허가와 가스 측정·환기를 확인했습니다.</span></label></li>
+                  <li class="check-row"><label><input type="checkbox" id="watch"><span>개구부 방호·외부 감시·구조 준비를 확인했습니다.</span></label></li>
+                </ul>
+              </div>
+              <div class="work-stage" data-stage-content="monitor">
+                <h4>작업 중·변경</h4>
+                <dl class="work-facts">
+                  <div><dt>서류·기록</dt><dd>출입 인원·시각, 해당 재측정 값과 판정, 환기·통신 점검 기록.</dd></div>
+                  <div><dt>현장 조치</dt><dd>환기와 외부 감시·통신을 유지합니다. 가스 경보나 환기·통신 이상 시 즉시 퇴거합니다. <a href="#case-space">가스 측정 사례</a></dd></div>
+                </dl>
+                <ul class="checklist" aria-label="맨홀·전력구 출입 작업 중·변경 체크리스트">
+                  <li class="check-row"><label><input type="checkbox" id="space-monitor"><span>출입을 기록하고 환기·감시·통신을 유지했습니다.</span></label></li>
+                </ul>
+              </div>
+              <div class="work-stage" data-stage-content="restart">
+                <h4>중지·재개</h4>
+                <dl class="work-facts">
+                  <div><dt>서류·기록</dt><dd>중지·퇴거 기록, 재측정·평가와 해당 재진입 허가 확인.</dd></div>
+                  <div><dt>현장 조치</dt><dd>퇴거한 인원을 확인합니다. 원인 조치 후 재측정·평가하고 환기와 감시·통신 상태를 다시 확인한 뒤 재진입 조건을 확인합니다.</dd></div>
+                </dl>
+                <ul class="checklist" aria-label="맨홀·전력구 출입 중지·재개 체크리스트">
+                  <li class="check-row"><label><input type="checkbox" id="space-restart"><span>재측정·평가와 환기·감시·재진입 요건을 재확인했습니다.</span></label></li>
+                </ul>
+              </div>
+              <div class="work-stage" data-stage-content="close">
+                <h4>종료·준공</h4>
+                <dl class="work-facts">
+                  <div><dt>서류·기록</dt><dd>출입·측정·평가 기록, 현장 방호 및 관련 훈련 기록.</dd></div>
+                  <div><dt>현장 조치</dt><dd>출입 인원을 대조하고 전원 퇴거와 개구부 방호·덮개 상태를 확인합니다.</dd></div>
+                </dl>
+                <ul class="checklist" aria-label="맨홀·전력구 출입 종료·준공 체크리스트">
+                  <li class="check-row"><label><input type="checkbox" id="space-close"><span>퇴거 인원과 개구부 방호·덮개 상태를 대조했습니다.</span></label></li>
+                </ul>
+              </div>
             </article>
             <article class="work-result" id="prep-electric" aria-labelledby="prep-electric-title" data-work-content="electric">
               <h3 id="prep-electric-title">전기작업·휴전</h3>
-              <dl class="work-facts">
-                <div><dt>계획·착수</dt><dd>휴전·활선 구분, 작업 대상·범위, 허가, 작업자 자격과 해당 보호구·절연장구를 확인합니다.</dd></div>
-                <div><dt>작업 중·이상 시</dt><dd>절단·접속·기기 조작에 앞서 승인 절차에 따라 검전·접지·충전부 방호 등 해당 조치를 확인합니다.</dd></div>
-                <div><dt>종료·기록</dt><dd>조작·허가, 검전·접지·방호 여부, 책임자 확인과 변경 이력을 남깁니다. <a href="#electric">전기작업 세부 확인</a></dd></div>
-              </dl>
-              <ul class="checklist" aria-label="전기작업·휴전 안전관리 체크">
-                <li class="check-row"><label><input type="checkbox" id="electric-check"><span><strong>전기작업 대상·범위와 해당 안전조치를 확인했습니다.</strong><small>승인된 절차, 검전·접지·방호, 자격과 보호구</small></span></label></li>
-              </ul>
+              <div class="work-stage" data-stage-content="plan">
+                <h4>착공 전</h4>
+                <dl class="work-facts">
+                  <div><dt>서류·기록</dt><dd>휴전·활선 구분, 작업 대상·범위·절차와 자격 확인 기록.</dd></div>
+                  <div><dt>현장 조치</dt><dd>대상 설비와 작업 구간을 대조하고 해당 작업의 보호구·절연장구·방호를 계획합니다.</dd></div>
+                </dl>
+                <ul class="checklist" aria-label="전기작업·휴전 착공 전 체크리스트">
+                  <li class="check-row"><label><input type="checkbox" id="electric-plan"><span>전기작업 대상·범위, 절차와 자격을 확인했습니다.</span></label></li>
+                </ul>
+              </div>
+              <div class="work-stage" data-stage-content="start">
+                <h4>작업 착수</h4>
+                <dl class="work-facts">
+                  <div><dt>서류·기록</dt><dd>해당 작업허가, 조작 계획, 장구 점검과 안전조치 확인 기록.</dd></div>
+                  <div><dt>현장 조치</dt><dd>절단·접속·조작 전 승인 절차에 따라 작업 대상과 해당 검전·접지·충전부 방호를 확인합니다. <a href="#electric">전기작업 세부 확인</a></dd></div>
+                </dl>
+                <ul class="checklist" aria-label="전기작업·휴전 작업 착수 체크리스트">
+                  <li class="check-row"><label><input type="checkbox" id="electric-check"><span>허가·대상 설비와 해당 안전조치·보호구를 확인했습니다.</span></label></li>
+                </ul>
+              </div>
+              <div class="work-stage" data-stage-content="monitor">
+                <h4>작업 중·변경</h4>
+                <dl class="work-facts">
+                  <div><dt>서류·기록</dt><dd>조작·안전조치 확인과 작업범위 변경·공유 기록.</dd></div>
+                  <div><dt>현장 조치</dt><dd>승인된 범위와 방호를 유지합니다. 대상·범위·안전조치가 계획과 맞지 않으면 중지·보고합니다.</dd></div>
+                </dl>
+                <ul class="checklist" aria-label="전기작업·휴전 작업 중·변경 체크리스트">
+                  <li class="check-row"><label><input type="checkbox" id="electric-monitor"><span>승인된 작업범위와 해당 방호 상태를 확인했습니다.</span></label></li>
+                </ul>
+              </div>
+              <div class="work-stage" data-stage-content="restart">
+                <h4>중지·재개</h4>
+                <dl class="work-facts">
+                  <div><dt>서류·기록</dt><dd>변경·중지 사유, 안전조치 재확인 및 해당 승인 이력.</dd></div>
+                  <div><dt>현장 조치</dt><dd>대상 설비·작업범위·안전조치를 다시 대조하고 해당 승인·허가를 확인한 뒤 재개합니다.</dd></div>
+                </dl>
+                <ul class="checklist" aria-label="전기작업·휴전 중지·재개 체크리스트">
+                  <li class="check-row"><label><input type="checkbox" id="electric-restart"><span>작업 대상·범위·안전조치와 해당 승인을 재확인했습니다.</span></label></li>
+                </ul>
+              </div>
+              <div class="work-stage" data-stage-content="close">
+                <h4>종료·준공</h4>
+                <dl class="work-facts">
+                  <div><dt>서류·기록</dt><dd>허가·조작·안전조치·변경 이력, 책임자 확인 및 인계 기록.</dd></div>
+                  <div><dt>현장 조치</dt><dd>해당 종료 절차에 따른 확인 결과와 남은 통제·미결 조치를 인계합니다.</dd></div>
+                </dl>
+                <ul class="checklist" aria-label="전기작업·휴전 종료·준공 체크리스트">
+                  <li class="check-row"><label><input type="checkbox" id="electric-close"><span>조작·안전조치 기록을 정리하고 남은 통제 상태를 인계했습니다.</span></label></li>
+                </ul>
+              </div>
             </article>
             <article class="work-result" id="prep-traffic" aria-labelledby="prep-traffic-title" data-work-content="traffic">
               <h3 id="prep-traffic-title">교통통제·포장복구</h3>
-              <dl class="work-facts">
-                <div><dt>계획·착수</dt><dd>차량과 보행자 동선을 구분하고 우회로·안내표지·야간 표시와 유도·교통신호 담당을 정합니다.</dd></div>
-                <div><dt>작업 중·이상 시</dt><dd>개구부를 난간·덮개로 방호하고 후진 유도를 확인합니다. 포장복구 상태를 확인한 뒤 통행을 재개합니다.</dd></div>
-                <div><dt>종료·기록</dt><dd>통제계획, 보행동선·신호수 배치, 표지·방호 상태, 포장복구 결과를 남깁니다.</dd></div>
-              </dl>
-              <ul class="checklist" aria-label="교통통제·포장복구 안전관리 체크">
-                <li class="check-row"><label><input type="checkbox" id="traffic-check"><span><strong>차량·보행자 동선 분리와 통제를 확인했습니다.</strong><small>보행 우회로, 안내표지·야간 표시, 유도·신호 담당</small></span></label></li>
-                <li class="check-row"><label><input type="checkbox" id="traffic-close"><span><strong><span class="check-phase">통행 재개 전</span>포장복구와 통행로 상태를 확인했습니다.</strong><small>복구 확인 결과와 남은 통제 사항을 기록</small></span></label></li>
-              </ul>
+              <div class="work-stage" data-stage-content="plan">
+                <h4>착공 전</h4>
+                <dl class="work-facts">
+                  <div><dt>서류·기록</dt><dd>해당 통제계획·허가조건, 보행 우회로, 유도·신호 담당 배치.</dd></div>
+                  <div><dt>현장 조치</dt><dd>작업구간과 차량·보행자 동선을 나누고 안내표지·야간 표시·개구부 방호를 계획합니다.</dd></div>
+                </dl>
+                <ul class="checklist" aria-label="교통통제·포장복구 착공 전 체크리스트">
+                  <li class="check-row"><label><input type="checkbox" id="traffic-plan"><span>통제구간·우회로·유도 역할과 해당 허가조건을 확인했습니다.</span></label></li>
+                </ul>
+              </div>
+              <div class="work-stage" data-stage-content="start">
+                <h4>작업 착수</h4>
+                <dl class="work-facts">
+                  <div><dt>서류·기록</dt><dd>보행동선·신호수 배치, 안내표지와 개구부 방호 점검 기록.</dd></div>
+                  <div><dt>현장 조치</dt><dd>표지·야간 표시·우회로를 설치하고 개구부 방호와 후진 유도 위치를 확인합니다.</dd></div>
+                </dl>
+                <ul class="checklist" aria-label="교통통제·포장복구 작업 착수 체크리스트">
+                  <li class="check-row"><label><input type="checkbox" id="traffic-check"><span>차량·보행자 동선 분리와 현장 통제를 확인했습니다.</span></label></li>
+                </ul>
+              </div>
+              <div class="work-stage" data-stage-content="monitor">
+                <h4>작업 중·변경</h4>
+                <dl class="work-facts">
+                  <div><dt>서류·기록</dt><dd>차량·보행자 통제, 방호·표지 점검과 통제 변경 기록.</dd></div>
+                  <div><dt>현장 조치</dt><dd>우회로와 개구부 방호를 유지하고 후진 유도를 확인합니다. 통제가 무너지면 관련 작업을 멈추고 바로잡습니다.</dd></div>
+                </dl>
+                <ul class="checklist" aria-label="교통통제·포장복구 작업 중·변경 체크리스트">
+                  <li class="check-row"><label><input type="checkbox" id="traffic-monitor"><span>보행 우회로·표지·방호와 후진 유도를 점검했습니다.</span></label></li>
+                </ul>
+              </div>
+              <div class="work-stage" data-stage-content="restart">
+                <h4>중지·재개</h4>
+                <dl class="work-facts">
+                  <div><dt>서류·기록</dt><dd>통제 중지 사유, 변경된 동선·표지와 복구 확인 기록.</dd></div>
+                  <div><dt>현장 조치</dt><dd>안전한 보행·차량 동선과 표지를 복구하고 유도·신호 담당에 변경사항을 공유한 뒤 재개 요건을 확인합니다.</dd></div>
+                </dl>
+                <ul class="checklist" aria-label="교통통제·포장복구 중지·재개 체크리스트">
+                  <li class="check-row"><label><input type="checkbox" id="traffic-restart"><span>통제·우회로를 복구하고 유도·신호 역할을 다시 확인했습니다.</span></label></li>
+                </ul>
+              </div>
+              <div class="work-stage" data-stage-content="close">
+                <h4>종료·준공</h4>
+                <dl class="work-facts">
+                  <div><dt>서류·기록</dt><dd>포장복구와 통행로 확인, 남은 통제·인계 기록.</dd></div>
+                  <div><dt>현장 조치</dt><dd>포장과 통행로 상태를 확인한 뒤 통행을 재개합니다. 남은 통제 시설과 구간을 인계합니다.</dd></div>
+                </dl>
+                <ul class="checklist" aria-label="교통통제·포장복구 종료·준공 체크리스트">
+                  <li class="check-row"><label><input type="checkbox" id="traffic-close"><span>통행 재개 전 포장복구와 통행로 상태를 확인했습니다.</span></label></li>
+                </ul>
+              </div>
             </article>
           </div>
           <div class="toolbar check-actions" id="check-actions" hidden><button class="button secondary" type="button" id="reset-checks">체크 해제</button><button class="button primary" type="button" id="print-site">인쇄 / PDF 저장</button></div>
           <p class="section-note">해당 단계에서 적용되는 항목을 확인합니다. 화면 체크는 현재 페이지에서만 유지됩니다. 점검·승인·조치 결과는 해당 공사의 현장 서식에 기록합니다.</p>
         </div>
-        <details class="detail-card" id="tbm"><summary>작업 전 안전점검회의(TBM) 확인 항목</summary><ul><li>해당 작업의 장비와 품목을 계획서와 맞춥니다. 통신 이상이나 위험을 발견하면 곧바로 멈추고 알립니다.</li><li data-work-content="lift">인양물 아래와 장비 회전반경에 들어가지 않습니다.</li><li data-work-content="pull">풀링 중에는 맨홀·전력구 안을 비웁니다. 조정할 때는 포설장비를 모두 멈추고, 재가동 전에 퇴거를 확인합니다.</li><li data-work-content="space">가스 경보나 환기 이상이 생기면 즉시 퇴거하고 인원을 확인합니다.</li><li data-work-content="dig">굴착면·가시설에 이상이 생기면 작업을 멈추고 대피합니다.</li><li data-work-content="electric">작업 대상과 허가를 맞추고, 승인된 절차에 따라 필요한 전기 안전조치를 확인합니다.</li><li data-work-content="traffic">차량과 보행자 동선을 구분하고 유도·신호 위치를 확인합니다.</li></ul></details>
+        <details class="detail-card" id="tbm" data-stage-content="start"><summary>작업 전 안전점검회의(TBM) 확인 항목</summary><ul><li>해당 작업의 장비와 품목을 계획서와 맞춥니다. 통신 이상이나 위험을 발견하면 곧바로 멈추고 알립니다.</li><li data-work-content="lift">인양물 아래와 장비 회전반경에 들어가지 않습니다.</li><li data-work-content="pull">풀링 중에는 맨홀·전력구 안을 비웁니다. 조정할 때는 포설장비를 모두 멈추고, 재가동 전에 퇴거를 확인합니다.</li><li data-work-content="space">가스 경보나 환기 이상이 생기면 즉시 퇴거하고 인원을 확인합니다.</li><li data-work-content="dig">굴착면·가시설에 이상이 생기면 작업을 멈추고 대피합니다.</li><li data-work-content="electric">작업 대상과 허가를 맞추고, 승인된 절차에 따라 필요한 전기 안전조치를 확인합니다.</li><li data-work-content="traffic">차량과 보행자 동선을 구분하고 유도·신호 위치를 확인합니다.</li></ul></details>
       </div>
     </section>
 
