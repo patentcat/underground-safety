@@ -53,6 +53,14 @@ resetButton.addEventListener('click', () => {
   updateChecklist();
 });
 document.querySelector('#print-site').addEventListener('click', () => window.print());
+
+function openLinkedDetail() {
+  const target = document.getElementById(window.location.hash.slice(1));
+  if (target instanceof HTMLDetailsElement) target.open = true;
+}
+
+window.addEventListener('hashchange', openLinkedDetail);
+openLinkedDetail();
 document.querySelector('#check-controls').hidden = false;
 document.querySelector('#check-actions').hidden = false;
 updateChecklist();
