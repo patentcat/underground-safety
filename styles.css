@@ -122,6 +122,8 @@ small { font-size: .84em; }
 .share-controls .button { min-height: 36px; }
 .share-feedback { margin: 0; color: var(--muted); font-size: .82rem; }
 .share-url { width: min(100%, 40rem); min-height: 36px; padding: 4px 7px; border: 1px solid #b9c9dc; border-radius: 4px; color: var(--navy); font-size: .87rem; }
+.work-date-control { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; color: var(--navy); font-size: .86rem; font-weight: 750; }
+.work-date-control input { min-height: 36px; padding: 3px 6px; border: 1px solid #b9c9dc; border-radius: 4px; background: #fff; color: var(--navy); }
 
 .coverage-strip { border-bottom: 1px solid var(--line); background: #ffffff; }
 .coverage-strip > .shell, .coverage-strip.shell, .coverage-strip > .coverage-grid, .coverage-strip > .grid-4 {
@@ -222,6 +224,29 @@ details > :last-child:not(summary) { margin-bottom: 6px; }
 .case-action { padding-top: 4px; border-top: 1px solid #d9e2ed; }
 
 .work-results { padding-block: 7px; }
+.schedule { margin: 7px 0 9px; border: 1px solid var(--line); border-radius: var(--radius); }
+.schedule-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 10px; padding: 5px 7px; background: var(--soft-blue); color: var(--blue); }
+.schedule-head h3, .schedule-head strong { margin: 0; }
+.schedule-head strong { font-size: .85rem; }
+.schedule-head strong:empty { display: none; }
+.schedule-head .work-shortcuts button { min-height: 27px; }
+.schedule > .section-note { margin: 4px 7px 5px; }
+.schedule-date-rules { margin: 0 7px 5px; background: #f8faff; }
+.schedule-date-rules summary { font-size: .83rem; }
+.schedule-date-rules li { font-size: .86rem; }
+.schedule-row { display: grid; grid-template-columns: minmax(6.5rem, 9rem) minmax(0, 1fr); gap: 4px 7px; padding: 5px 7px; border-top: 1px solid var(--line); }
+.schedule-row h4 { margin: 0; }
+.schedule-row h4 span { display: block; color: var(--blue); font-size: .81rem; }
+.schedule-row time { display: block; color: var(--muted); font-size: .78rem; }
+.schedule-items { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px 5px; }
+.schedule-item { min-width: 0; border: 1px solid var(--line); border-inline-start: 3px solid var(--work-ink, #7899c2); border-radius: 4px; }
+.schedule-item .check-row label { min-height: 34px; align-items: center; }
+.schedule-item .check-row input { margin-top: 0; }
+.schedule-item > details { margin: 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; }
+.schedule-item summary { min-height: 28px; padding-block: 2px; font-size: .78rem; }
+.schedule-item details p { font-size: .83rem; }
+.schedule-kind { display: inline-block; margin-inline-end: 4px; padding-inline: 3px; border-radius: 3px; background: var(--work-tint, var(--soft-blue)); color: var(--work-ink, var(--blue)); font-size: .74rem; font-weight: 800; }
+.check-subtitle { margin: 0 0 4px; }
 .check-panel { padding: 6px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
 .work-result + .work-result { margin-top: 5px; }
 .work-result { padding: 0 6px 5px; border: 1px solid var(--line); border-inline-start: 4px solid var(--work-ink, #3e5068); border-radius: var(--radius); }
@@ -288,6 +313,8 @@ details > :last-child:not(summary) { margin-bottom: 6px; }
   .share-url { flex-basis: 100%; }
   .work-filter legend { float: none; padding: 2px 0; }
   .work-stage .work-facts { grid-template-columns: minmax(0, 1fr); gap: 3px; }
+  .schedule-row, .schedule-items { grid-template-columns: minmax(0, 1fr); }
+  .schedule-row h4 span { display: inline; margin-inline-end: 4px; }
   .card, .role-card, .case-card, .management-card { padding: 6px 7px; }
   .measurement { padding-inline: 4px; }
   .measurement li { padding-inline: 3px; }
@@ -314,6 +341,7 @@ details > :last-child:not(summary) { margin-bottom: 6px; }
   .role-card, .case-card, .management-card, .timeline-step, .check-row, .stop-band, .detail-card { break-inside: avoid; }
   .stage-row { break-inside: avoid; }
   .work-stage { break-inside: avoid; }
+  .schedule-item { break-inside: avoid; }
   .confined-panel { background: #fff; }
   .grid-3, #role-cards:has(.role-card[hidden]) { grid-template-columns: repeat(3,minmax(0,1fr)); }
   .role-card[hidden] { display: block !important; }

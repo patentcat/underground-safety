@@ -28,7 +28,7 @@ const workContent = [...document.querySelectorAll('[data-work-content]')].map(el
   element,
   work: workTypes(element.dataset.workContent),
 }));
-const checks = [...document.querySelectorAll('#check-items input[type="checkbox"]')];
+const checks = [...document.querySelectorAll('#library input[type="checkbox"]')];
 const scope = document.querySelector('#check-scope');
 const status = document.querySelector('#check-status');
 const progress = document.querySelector('#check-progress');
@@ -38,6 +38,18 @@ const shareFeedback = document.querySelector('#share-feedback');
 const shareField = document.querySelector('#share-url');
 const shareBase = document.querySelector('link[rel="canonical"]').href;
 const resultsTitle = document.querySelector('#checklist');
+const workDate = document.querySelector('#work-date');
+const schedule = document.querySelector('#schedule');
+const scheduleActions = document.querySelector('#schedule-actions');
+const milestoneDates = [...schedule.querySelectorAll('[data-date-offset]')];
+const dateLabel = document.querySelector('#schedule-date');
+const dateFormatter = new Intl.DateTimeFormat('ko-KR', {
+  year: 'numeric',
+  month: 'short',
+  day: 'numeric',
+  weekday: 'short',
+  timeZone: 'UTC',
+});
 
 function workTypes(value) {
   return value.split(' ').filter(Boolean);
@@ -51,7 +63,7 @@ function showSelection() {
     element.hidden = !work.some(type => selected.has(type));
   }
   for (const element of stageContent) {
-    element.hidden = stage.value !== 'all' && element.dataset.stageContent !== stage.value;
+    element.hidden = stage.value !== 'all' && !workTypes(element.dataset.stageContent).includes(stage.value);
   }
   document.body.toggleAttribute('data-stage-filtered', stage.value !== 'all');
   const names = options.map(input => input.labels[0].textContent.trim());
@@ -62,13 +74,28 @@ function showSelection() {
   updateChecklist();
 }
 
+function showScheduleDates() {
+  const date = workDate.valueAsDate;
+  dateLabel.textContent = date ? `작업예정일 ${dateFormatter.format(date)}` : '';
+  for (const time of milestoneDates) {
+    time.hidden = !date;
+    if (!date) continue;
+    const milestone = new Date(date.getTime());
+    milestone.setUTCDate(date.getUTCDate() + Number(time.dataset.dateOffset));
+    time.dateTime = milestone.toISOString().slice(0, 10);
+    time.textContent = dateFormatter.format(milestone);
+  }
+}
+
 function restoreSelection() {
   const params = new URLSearchParams(window.location.search);
-  if (!params.has('stage') && !params.has('work')) return false;
+  if (!params.has('stage') && !params.has('work') && !params.has('date')) return false;
   const stage = stageOptions.find(input => input.value === params.get('stage'));
   (stage ?? stageOptions[0]).checked = true;
   const selectedWork = new Set(params.getAll('work'));
   for (const input of workOptions) input.checked = selectedWork.has(input.value);
+  const date = params.get('date') ?? '';
+  if (/^\d{4}-\d{2}-\d{2}$/.test(date)) workDate.value = date;
   return true;
 }
 
@@ -78,6 +105,7 @@ function selectionLink() {
   for (const input of workOptions) {
     if (input.checked) url.searchParams.append('work', input.value);
   }
+  if (workDate.valueAsDate && /^\d{4}-\d{2}-\d{2}$/.test(workDate.value)) url.searchParams.set('date', workDate.value);
   url.hash = resultsTitle.id;
   return url.href;
 }
@@ -117,6 +145,18 @@ function selectAllWork(checked) {
 selectAll.addEventListener('click', () => selectAllWork(true));
 clearSelection.addEventListener('click', () => selectAllWork(false));
 for (const input of [...workOptions, ...stageOptions]) input.addEventListener('change', showSelection);
+for (const button of scheduleActions.querySelectorAll('[data-schedule-open]')) {
+  button.addEventListener('click', () => {
+    for (const detail of schedule.querySelectorAll('details')) {
+      if (!detail.closest('[hidden]')) detail.open = button.dataset.scheduleOpen === 'true';
+    }
+  });
+}
+workDate.addEventListener('input', () => {
+  showScheduleDates();
+  shareField.hidden = true;
+  shareFeedback.textContent = '';
+});
 for (const input of checks) input.addEventListener('change', updateChecklist);
 resetButton.addEventListener('click', () => {
   for (const input of checks) input.checked = false;
@@ -149,7 +189,7 @@ function openLinkedSection() {
     reveal = true;
   }
   if (phase?.hidden) {
-    const input = stageOptions.find(option => option.value === phase.dataset.stageContent);
+    const input = stageOptions.find(option => workTypes(phase.dataset.stageContent).includes(option.value));
     input.checked = true;
     reveal = true;
   }
@@ -177,7 +217,9 @@ document.addEventListener('click', event => {
 workPicker.hidden = false;
 document.querySelector('#check-controls').hidden = false;
 document.querySelector('#check-actions').hidden = false;
+scheduleActions.hidden = false;
 const restored = restoreSelection();
+showScheduleDates();
 showSelection();
 openLinkedSection();
 if (restored && window.location.hash === '#checklist') {

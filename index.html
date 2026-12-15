@@ -7,8 +7,8 @@
   <meta name="theme-color" content="#ffffff">
   <title>지중공사 안전관리 | 공사 단계별·공종별 안내</title>
   <link rel="canonical" href="https://patentcat.github.io/underground-safety/">
-  <link rel="stylesheet" href="./styles.css?v=8">
-  <script src="./site.js?v=6" defer></script>
+  <link rel="stylesheet" href="./styles.css?v=9">
+  <script src="./site.js?v=7" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">본문으로 이동</a>
@@ -16,7 +16,7 @@
     <div class="shell">
       <a class="brand" href="#top"><span class="site-mark" aria-hidden="true">+</span> 지중공사 안전관리</a>
       <nav class="nav" aria-label="페이지 목차">
-        <a href="#work-picker">단계·공종 선택</a><a href="#management">단계별 절차</a><a href="#roles">역할별 확인</a><a href="#update">점검·교육</a>
+        <a href="#work-picker">단계·공종 선택</a><a href="#schedule">작업일 역산표</a><a href="#management">단계별 절차</a><a href="#roles">역할별 확인</a>
       </nav>
     </div>
   </header>
@@ -26,7 +26,7 @@
         <div class="hero-copy">
           <p class="eyebrow">시공사 · 감리 · 공사담당자</p>
           <h1>지중공사 <span>안전관리</span></h1>
-          <p class="deck">착공 준비부터 준공까지, 공사 단계별 관리사항과 공종별 위험·조치·기록을 확인합니다.</p>
+          <p class="deck">작업예정일에서 준비 일정을 역산하고, 착공부터 준공까지 공종별 서류·현장 조치·체크리스트를 확인합니다.</p>
           <div class="hero-actions"><a class="button primary" href="#work-picker">단계·공종 선택 <span aria-hidden="true">↓</span></a><a class="button secondary" href="#management">단계별 절차</a></div>
         </div>
         <nav class="hero-art" aria-label="공사 단계 바로가기">
@@ -71,6 +71,7 @@
           </div>
         </fieldset>
         <div class="share-controls">
+          <label class="work-date-control" for="work-date">작업예정일 <input type="date" id="work-date" aria-describedby="schedule-help"></label>
           <button class="button primary" type="button" id="copy-selection">선택 링크 복사</button>
           <p class="share-feedback" id="share-feedback" role="status"></p>
           <input class="share-url" type="url" id="share-url" aria-label="공유 링크" aria-describedby="share-feedback" readonly hidden>
@@ -80,13 +81,262 @@
 
     <section class="section work-results" id="library" aria-labelledby="checklist">
       <div class="shell">
-        <div class="section-head"><h2 id="checklist">단계별 안전관리 체크리스트</h2></div>
+        <div class="section-head"><h2 id="checklist">작업 일정·안전관리 체크리스트</h2></div>
         <div class="check-panel">
           <div class="toolbar" id="check-controls" hidden>
             <p class="check-scope"><strong id="check-scope">전체 단계 / 공통</strong> <a class="no-print" href="#work-picker-title">선택 변경 ↑</a></p>
             <p class="check-status" id="check-status" role="status"></p>
             <progress class="progress" id="check-progress" value="0" aria-label="표시된 항목 중 체크한 수"></progress>
           </div>
+          <section class="schedule" id="schedule" aria-labelledby="schedule-title">
+            <div class="schedule-head">
+              <h3 id="schedule-title">작업일 기준 역산표</h3>
+              <strong id="schedule-date"></strong>
+              <div class="work-shortcuts no-print" id="schedule-actions" role="group" aria-label="역산표 상세 보기" hidden>
+                <button type="button" data-schedule-open="true">상세 펼치기</button>
+                <button type="button" data-schedule-open="false">상세 접기</button>
+              </div>
+            </div>
+            <p class="section-note" id="schedule-help">D는 공종 작업일입니다. D−10, D−5, D−3, D−1은 L3의 준비 일정 예시이며 달력일로 계산합니다. 실제 제출·허가 기한은 계약과 적용 절차를 확인하세요.</p>
+            <details class="schedule-date-rules" data-stage-content="plan start">
+              <summary>12월 Guide의 제출·신고 기한을 확인하세요</summary>
+              <ul>
+                <li><strong>안전관리계획서</strong> 적용 공사는 <strong>실착공 5일 전까지</strong> 제출하고 검토·보완 및 승인을 거쳐 착공합니다. 감리 대상과 연간계약은 해당 제출 절차를 확인합니다. <small>Guide PDF 123~124쪽</small></li>
+                <li><strong>공사·용역 사전신고</strong> 해당 작업의 <strong>시행 전일까지</strong> 등록하고 실제 작업 내용과 대조합니다. 휴전·계통조작의 별도 통보는 적용 절차를 확인합니다. <small>Guide PDF 149~151쪽</small></li>
+              </ul>
+            </details>
+            <div class="schedule-row" data-stage-content="plan">
+              <div><h4><span>D−10</span> 일정·사전협의</h4><time data-date-offset="-10" hidden></time></div>
+              <div class="schedule-items">
+                <div class="schedule-item">
+                  <div class="check-row"><label><input type="checkbox" id="schedule-1-1"><span><span class="schedule-kind">서류</span>작업 일시·구간과 공정 분담 확정</span></label></div>
+                  <details><summary>확인 내용·근거</summary><p>작업 일자·시각, 일자별 구간, 선행·후속 공정과 겹치는 구간을 맞춥니다. 시공사·감리·공사담당자가 동시작업의 통제·연락 책임을 공유합니다.</p><p class="resource-notes">L3 JNT-001·002</p></details>
+                </div>
+                <div class="schedule-item" data-work-content="space">
+                  <div class="check-row"><label><input type="checkbox" id="schedule-1-2"><span><span class="schedule-kind">현장+기록</span>공용 전력구 관리부서와 사전협의</span></label></div>
+                  <details><summary>확인 내용·근거</summary><p>송·배전 공용 전력구인 경우 관리부서에 작업 범위·인원·장비를 전달합니다. 협의한 안전조치·담당자·완료 여부를 기록합니다.</p><p class="resource-notes">L3 KEP-007</p></details>
+                </div>
+                <div class="schedule-item" data-work-content="pull">
+                  <div class="check-row"><label><input type="checkbox" id="schedule-1-3"><span><span class="schedule-kind">서류</span>케이블·드럼 반입과 인계 일정 확정</span></label></div>
+                  <details><summary>확인 내용·근거</summary><p>반입 장소, 차량 진입·하차 방법, 드럼 거치 위치와 인수 담당자를 공정에 반영합니다.</p><p class="resource-notes">L3 JNT-003</p></details>
+                </div>
+              </div>
+            </div>
+            <div class="schedule-row" data-stage-content="plan">
+              <div><h4><span>D−5</span> 계획·교육·자격 준비</h4><time data-date-offset="-5" hidden></time></div>
+              <div class="schedule-items">
+                <div class="schedule-item">
+                  <div class="check-row"><label><input type="checkbox" id="schedule-2-1"><span><span class="schedule-kind">서류</span>안전관리계획·위험성평가 준비</span></label></div>
+                  <details><summary>확인 내용·근거</summary><p>계획서에서 공정표, 공종별 위험, 안전조직·교육, 방호·비상조치와 해당 증빙을 확인합니다. 12월 Guide 적용 공사의 안전관리계획서 제출 시점은 별도 실착공일 기준 5일 전까지입니다. 감리 대상은 감리 검토 후 제출하고 승인본을 공사부서·현장에 보관합니다.</p><p><strong>확인 역할</strong> 시공사는 계획과 증빙을 작성하고, 감리·공사담당자는 적용 범위에서 검토와 보완 결과를 확인합니다.</p><p class="resource-notes">Guide PDF 121~124쪽 · 관리감독자·안전담당자 체크리스트 2쪽</p></details>
+                </div>
+                <div class="schedule-item">
+                  <div class="check-row"><label><input type="checkbox" id="schedule-2-2"><span><span class="schedule-kind">서류</span>인력·역할·교육 계획 확정</span></label></div>
+                  <details><summary>확인 내용·근거</summary><p>시공관리책임자·작업지휘자 등 해당 역할과 실제 투입 인력의 자격·교육을 대조합니다. 감리 대상이면 공정과 감리 배치·확인 시점을 맞춥니다.</p><p class="resource-notes">L3 SUB-003·004 및 감리 배치 항목</p></details>
+                </div>
+                <div class="schedule-item" data-work-content="pull">
+                  <div class="check-row"><label><input type="checkbox" id="schedule-2-3"><span><span class="schedule-kind">서류</span>포설계획·드럼 배치·허용장력 검토</span></label></div>
+                  <details><summary>확인 내용·근거</summary><p>구간별 공법, 장비 위치, 이동 경로, 케이블별 허용장력과 여유장 보호 계획을 함께 검토합니다.</p><p class="resource-notes">L3 EQP-013~018 · CAB-002</p></details>
+                </div>
+                <div class="schedule-item" data-work-content="dig">
+                  <div class="check-row"><label><input type="checkbox" id="schedule-2-4"><span><span class="schedule-kind">서류</span>굴착 계획·현장 조건 확인</span></label></div>
+                  <details><summary>확인 내용·근거</summary><p>최대 깊이와 지반·지하수·매설물·통행을 조사하고, 해당 단면·흙막이·배수·허가와 밀폐공간 해당 여부를 확인합니다.</p><p class="resource-notes">L3 EXC-000~006 · Guide PDF 113~114쪽</p></details>
+                </div>
+                <div class="schedule-item" data-work-content="lift">
+                  <div class="check-row"><label><input type="checkbox" id="schedule-2-5"><span><span class="schedule-kind">서류</span>중량물 계획서와 장비·줄걸이 검토</span></label></div>
+                  <details><summary>확인 내용·근거</summary><p>드럼 자중을 포함한 최대하중을 실제 작업반경의 장비 제원, 줄걸이 각도·허용하중, 샤클 허용하중과 대조합니다. 작업구획·신호 방식과 해당 계획도를 확인합니다.</p><p><strong>기록 예시</strong> 품목별 중량과 1회 최대하중, 실제 작업반경, 장비 제원표, 줄걸이·샤클 검토 근거, 확인 담당자.</p><p class="resource-notes">L3 SUB-011·013·014 · Guide PDF 113~114쪽</p></details>
+                </div>
+                <div class="schedule-item" data-work-content="space">
+                  <div class="check-row"><label><input type="checkbox" id="schedule-2-6"><span><span class="schedule-kind">서류</span>업체 밀폐공간 절차서와 교육 준비</span></label></div>
+                  <details><summary>확인 내용·근거</summary><p>해당 공사 안전관리계획에 자체 작업절차서를 반영합니다. 공간별 위험, 측정자·감시인, 환기·구조, 특별교육·훈련을 확인합니다.</p><p class="resource-notes">L3 SUB-001 · Guide PDF 66~74쪽</p></details>
+                </div>
+                <div class="schedule-item" data-work-content="electric">
+                  <div class="check-row"><label><input type="checkbox" id="schedule-2-7"><span><span class="schedule-kind">서류</span>전기작업 범위·자격·협의 확인</span></label></div>
+                  <details><summary>확인 내용·근거</summary><p>휴전·활선 구분, 대상 설비·자격·보호구와 해당 조작·입회 및 통보 절차를 담당자와 맞춥니다.</p><p class="resource-notes">L3 MAN-004·DAY-026 · Guide PDF 113쪽</p></details>
+                </div>
+                <div class="schedule-item" data-work-content="traffic">
+                  <div class="check-row"><label><input type="checkbox" id="schedule-2-8"><span><span class="schedule-kind">서류</span>차량·보행자 통제 계획 작성</span></label></div>
+                  <details><summary>확인 내용·근거</summary><p>공사 구간, 보행 우회로, 표지·야간 표시·개구부 방호와 유도·신호 담당을 정합니다.</p><p class="resource-notes">L3 MAN-007·DAY-024</p></details>
+                </div>
+              </div>
+            </div>
+            <div class="schedule-row" data-stage-content="plan">
+              <div><h4><span>D−3 ①</span> 서류·보완 확인</h4><time data-date-offset="-3" hidden></time></div>
+              <div class="schedule-items">
+                <div class="schedule-item">
+                  <div class="check-row"><label><input type="checkbox" id="schedule-3-1"><span><span class="schedule-kind">서류</span>제출 서류·담당자 회신·보완 확인</span></label></div>
+                  <details><summary>확인 내용·근거</summary><p>해당 인력신고·교육 증빙·감리 배치계획과 검토 회신을 확인합니다. 미결 항목에는 담당자와 완료 시점을 적고 보완 뒤 재확인합니다.</p><p class="resource-notes">L3 SUB-003·004·006 · Guide PDF 121~124쪽</p></details>
+                </div>
+                <div class="schedule-item" data-work-content="space">
+                  <div class="check-row"><label><input type="checkbox" id="schedule-3-2"><span><span class="schedule-kind">서류</span>밀폐공간 허가·점검 서식 준비</span></label></div>
+                  <details><summary>확인 내용·근거</summary><p>적용 절차에 따라 작업 전 현장 점검표와 절차 이행 점검표, 가스측정기 검교정 자료를 준비합니다. 측정값·판정·미흡 조치를 적을 칸을 확인합니다.</p><p class="resource-notes">L3 SUB-005·007·008 · Guide PDF 69~71쪽</p></details>
+                </div>
+                <div class="schedule-item" data-work-content="dig">
+                  <div class="check-row"><label><input type="checkbox" id="schedule-3-3"><span><span class="schedule-kind">서류</span>매설물·허가조건·굴착 단면 대조</span></label></div>
+                  <details><summary>확인 내용·근거</summary><p>매설물 현황과 구간별 지반·깊이, 해당 굴착 허가와 계획도·방호·배수 조건을 대조합니다.</p><p class="resource-notes">L3 EXC-000~006</p></details>
+                </div>
+                <div class="schedule-item" data-work-content="lift">
+                  <div class="check-row"><label><input type="checkbox" id="schedule-3-4"><span><span class="schedule-kind">서류</span>인양 계획의 검토 근거와 점검표 준비</span></label></div>
+                  <details><summary>확인 내용·근거</summary><p>품목·장비 제원표, 줄걸이·샤클 근거, 계획도, 작업지휘자·신호수 지정 정보를 확인합니다.</p><p class="resource-notes">L3 SUB-011·013·014</p></details>
+                </div>
+              </div>
+            </div>
+            <div class="schedule-row" data-stage-content="plan">
+              <div><h4><span>D−3 ②</span> 장비·장구 점검</h4><time data-date-offset="-3" hidden></time></div>
+              <div class="schedule-items">
+                <div class="schedule-item">
+                  <div class="check-row"><label><input type="checkbox" id="schedule-4-1"><span><span class="schedule-kind">현장+기록</span>공구·보호구·통신 점검</span></label></div>
+                  <details><summary>확인 내용·근거</summary><p>작업에 맞는 보호구, 무전·통신, 안전장치 및 비상장비를 점검합니다. 이상 장비의 교체·조치 결과를 남깁니다.</p><p class="resource-notes">L3 장비·자재·보호구 · 관리감독자 체크리스트</p></details>
+                </div>
+                <div class="schedule-item" data-work-content="pull">
+                  <div class="check-row"><label><input type="checkbox" id="schedule-4-2"><span><span class="schedule-kind">현장+기록</span>윈치·장력계·활차·고정용구 확인</span></label></div>
+                  <details><summary>확인 내용·근거</summary><p>드럼·윈치·롤러·활차와 고정 상태를 점검합니다. 크리트·윤활·받침 등 적용 시공기준과 반입 확인을 준비합니다.</p><p class="resource-notes">L3 EQP-013~018</p></details>
+                </div>
+                <div class="schedule-item" data-work-content="dig">
+                  <div class="check-row"><label><input type="checkbox" id="schedule-4-3"><span><span class="schedule-kind">현장+기록</span>굴착기 안전장치·방호·배수 자재 준비</span></label></div>
+                  <details><summary>확인 내용·근거</summary><p>버킷 안전핀과 후방경보, 유도자·보행통로, 방호물·표지·배수 장비가 현장 조건에 맞는지 확인합니다.</p><p class="resource-notes">L3 EXC-005~006 · DAY-024·025</p></details>
+                </div>
+                <div class="schedule-item" data-work-content="lift">
+                  <div class="check-row"><label><input type="checkbox" id="schedule-4-4"><span><span class="schedule-kind">현장+기록</span>줄걸이·훅·아웃트리거 점검</span></label></div>
+                  <details><summary>확인 내용·근거</summary><p>슬링과 샤클의 식별·손상 여부, 훅 닫힘·작동, 아웃트리거·받침과 장비 상태를 확인합니다.</p><p class="resource-notes">L3 EQP-012·022~024</p></details>
+                </div>
+                <div class="schedule-item" data-work-content="space">
+                  <div class="check-row"><label><input type="checkbox" id="schedule-4-5"><span><span class="schedule-kind">현장+기록</span>측정·환기·구조 장비 준비</span></label></div>
+                  <details><summary>확인 내용·근거</summary><p>5종 측정기 또는 4종 측정기와 별도 CO₂ 측정기를 준비합니다. 검교정, 환기팬·호스, 보호·구조장비와 연락 수단을 확인합니다.</p><p class="resource-notes">L3 EQP-001 등 · Guide PDF 69~71쪽</p></details>
+                </div>
+                <div class="schedule-item" data-work-content="electric">
+                  <div class="check-row"><label><input type="checkbox" id="schedule-4-6"><span><span class="schedule-kind">현장+기록</span>전기 보호구·절연장구 확인</span></label></div>
+                  <details><summary>확인 내용·근거</summary><p>승인 절차에 해당하는 검전·접지·방호 장구와 보호구 상태 및 점검 기록을 확인합니다.</p><p class="resource-notes">L3 PPE-004·DAY-026</p></details>
+                </div>
+                <div class="schedule-item" data-work-content="traffic">
+                  <div class="check-row"><label><input type="checkbox" id="schedule-4-7"><span><span class="schedule-kind">현장+기록</span>표지·야간 경고·보행 방호물 준비</span></label></div>
+                  <details><summary>확인 내용·근거</summary><p>우회 동선에 맞는 안내표지, 구획과 야간 표시, 난간·덮개 등 필요한 방호물을 점검합니다.</p><p class="resource-notes">L3 DAY-024 · EXC-005</p></details>
+                </div>
+              </div>
+            </div>
+            <div class="schedule-row" data-stage-content="plan start">
+              <div><h4><span>D−1</span> 작업통보·사전신고 대조</h4><time data-date-offset="-1" hidden></time></div>
+              <div class="schedule-items">
+                <div class="schedule-item">
+                  <div class="check-row"><label><input type="checkbox" id="schedule-5-1"><span><span class="schedule-kind">서류</span>실제 공종·구간과 작업통보·신고 대조</span></label></div>
+                  <details><summary>확인 내용·근거</summary><p>공종·구간·장비·인원을 작업통보와 맞춥니다. 12월 Guide 적용 공사·용역은 시행 전일까지 사전신고 등록 상태를 확인합니다. 변경은 해당 통보·보완 절차로 처리합니다.</p><p><strong>확인 역할</strong> 시공사는 작업통보·신고 내용을 맞추고, 공사담당자는 신고 상태와 사전 안전조치의 적정성을 확인합니다.</p><p class="resource-notes">L3 SUB-012 · Guide PDF 149~151쪽 · 관리감독자 체크리스트 2쪽</p></details>
+                </div>
+                <div class="schedule-item" data-work-content="electric">
+                  <div class="check-row"><label><input type="checkbox" id="schedule-5-2"><span><span class="schedule-kind">서류</span>변경된 휴전·계통조작 통보 확인</span></label></div>
+                  <details><summary>확인 내용·근거</summary><p>휴전·계통조작이 수반되면 별도 승인·통보 시점과 실제 작업 범위를 담당자에게 확인합니다.</p><p class="resource-notes">L3 JNT-001·SUB-012</p></details>
+                </div>
+              </div>
+            </div>
+            <div class="schedule-row" data-stage-content="start">
+              <div><h4><span>D ①</span> 착수·진입 직전</h4><time data-date-offset="0" hidden></time></div>
+              <div class="schedule-items">
+                <div class="schedule-item">
+                  <div class="check-row"><label><input type="checkbox" id="schedule-6-1"><span><span class="schedule-kind">현장+기록</span>계획·허가·현장 일치와 TBM 확인</span></label></div>
+                  <details><summary>확인 내용·근거</summary><p>실제 공종·인원·장비를 계획서·계획도와 대조합니다. 적용 위험작업은 안전조치와 서면 승인·게시를 확인하고, 작업 위험·역할·정지 신호를 TBM으로 공유합니다.</p><p class="resource-notes">L3 DAY-001·003·004·021·023 · Guide PDF 134~135·145~147쪽</p></details>
+                </div>
+                <div class="schedule-item" data-work-content="space">
+                  <div class="check-row"><label><input type="checkbox" id="schedule-6-2"><span><span class="schedule-kind">현장+기록</span>허가 전·진입 직전 가스 측정과 방호</span></label></div>
+                  <details><summary>확인 내용·근거</summary><p>지정 측정자의 측정·평가와 허가를 확인합니다. 진입 직전 재확인하고 개구부 방호·출입로, 환기·감시·통신·구조 준비를 함께 확인합니다.</p><p class="resource-notes">L3 DAY-001·013·022 · Guide PDF 69~74쪽</p></details>
+                </div>
+                <div class="schedule-item" data-work-content="pull">
+                  <div class="check-row"><label><input type="checkbox" id="schedule-6-3"><span><span class="schedule-kind">현장준수</span>포설 위험구역 물리적 분리·내부 무인 확인</span></label></div>
+                  <details><summary>확인 내용·근거</summary><p>풀링 전 장력 방향과 회전부를 구획하고 맨홀·전력구가 비었는지 확인합니다. 적용 절차에서 정한 증빙 시점·대상을 확인합니다.</p><p class="resource-notes">L3 DAY-011·012·015</p></details>
+                </div>
+                <div class="schedule-item" data-work-content="lift">
+                  <div class="check-row"><label><input type="checkbox" id="schedule-6-4"><span><span class="schedule-kind">현장준수</span>인양 실물·신호·하부 통제 확인</span></label></div>
+                  <details><summary>확인 내용·근거</summary><p>계획과 실제 품목·장비·달기구를 대조하고, 훅·아웃트리거와 인양물 아래·선회반경의 통제 상태를 확인합니다.</p><p class="resource-notes">L3 DAY-021·023·025</p></details>
+                </div>
+                <div class="schedule-item" data-work-content="dig traffic">
+                  <div class="check-row"><label><input type="checkbox" id="schedule-6-5"><span><span class="schedule-kind">현장준수</span>장비 유도·차량과 보행자 동선 확인</span></label></div>
+                  <details><summary>확인 내용·근거</summary><p>유도자와 교통신호 담당을 구분하고, 작업자 출입로, 보행 우회, 개구부 방호·표지를 확인합니다.</p><p class="resource-notes">L3 MAN-007 · DAY-024~025 · EXC-005</p></details>
+                </div>
+                <div class="schedule-item" data-work-content="electric">
+                  <div class="check-row"><label><input type="checkbox" id="schedule-6-6"><span><span class="schedule-kind">현장+기록</span>작업대상·해당 검전·접지·방호 확인</span></label></div>
+                  <details><summary>확인 내용·근거</summary><p>승인된 대상·작업 범위와 절차에 따른 조치를 확인하고 참여자에게 완료 상태를 공유합니다.</p><p class="resource-notes">L3 DAY-026</p></details>
+                </div>
+              </div>
+            </div>
+            <div class="schedule-row" data-stage-content="monitor">
+              <div><h4><span>D ②</span> 작업 중 점검</h4><time data-date-offset="0" hidden></time></div>
+              <div class="schedule-items">
+                <div class="schedule-item">
+                  <div class="check-row"><label><input type="checkbox" id="schedule-7-1"><span><span class="schedule-kind">현장+기록</span>변경·미흡사항 조치와 재확인</span></label></div>
+                  <details><summary>확인 내용·근거</summary><p>현장 통제와 동시작업을 점검합니다. 장비·공법·여건이 바뀌면 위험을 다시 평가하고 조치 담당자·결과를 남깁니다. 폭염 등 기상 요인이 있는 때는 해당 현장에 적용하는 대책도 확인합니다.</p><p><strong>확인 역할</strong> 관리감독자가 조치 이행을 점검하고, 안전담당자는 평가·개선 기록을 지원합니다. 안전보건관리책임자가 해당 개선 이행을 확인합니다.</p><p class="resource-notes">Guide PDF 75~77·145~147쪽 · 역할별 체크리스트</p></details>
+                </div>
+                <div class="schedule-item" data-work-content="pull">
+                  <div class="check-row"><label><input type="checkbox" id="schedule-7-2"><span><span class="schedule-kind">현장+기록</span>무인·구획·장력 유지 확인</span></label></div>
+                  <details><summary>확인 내용·근거</summary><p>내부 무인과 물리적 구획, 장력·통신을 유지합니다. 해당 증빙을 남기고 장력·통신 이상 시 멈춥니다.</p><p class="resource-notes">L3 DAY-011·012·015·020</p></details>
+                </div>
+                <div class="schedule-item" data-work-content="space">
+                  <div class="check-row"><label><input type="checkbox" id="schedule-7-3"><span><span class="schedule-kind">현장+기록</span>환기·감시·출입과 재측정 확인</span></label></div>
+                  <details><summary>확인 내용·근거</summary><p>환기·외부 감시·통신을 유지하고 출입 인원 및 시각을 기록합니다. 필요한 재측정 값과 판정을 남깁니다.</p><p class="resource-notes">L3 DAY-013·014·016 · Guide PDF 69~71쪽</p></details>
+                </div>
+                <div class="schedule-item" data-work-content="dig">
+                  <div class="check-row"><label><input type="checkbox" id="schedule-7-4"><span><span class="schedule-kind">현장준수</span>굴착면·흙막이·배수·단부 점검</span></label></div>
+                  <details><summary>확인 내용·근거</summary><p>균열·용수·변형, 단부 적치와 사람·장비 동선을 확인합니다. 이상 시 중지하고 대피합니다.</p><p class="resource-notes">L3 EXC-005·007~010</p></details>
+                </div>
+                <div class="schedule-item" data-work-content="lift">
+                  <div class="check-row"><label><input type="checkbox" id="schedule-7-5"><span><span class="schedule-kind">현장준수</span>인양 하부·선회반경·신호 유지</span></label></div>
+                  <details><summary>확인 내용·근거</summary><p>인양물 하부와 선회반경 출입을 통제하고 신호를 유지합니다. 계획과 다른 장비·줄걸이가 쓰이면 멈추고 대조합니다.</p><p class="resource-notes">L3 DAY-021·023·025</p></details>
+                </div>
+                <div class="schedule-item" data-work-content="electric">
+                  <div class="check-row"><label><input type="checkbox" id="schedule-7-6"><span><span class="schedule-kind">현장준수</span>전기작업 범위와 방호 유지</span></label></div>
+                  <details><summary>확인 내용·근거</summary><p>승인된 범위와 방호 상태를 유지하고 대상·조치가 다르면 즉시 중지·보고합니다.</p><p class="resource-notes">L3 DAY-026 · Guide PDF 83~84쪽</p></details>
+                </div>
+                <div class="schedule-item" data-work-content="traffic">
+                  <div class="check-row"><label><input type="checkbox" id="schedule-7-7"><span><span class="schedule-kind">현장준수</span>보행 통로·후진 유도와 표지 유지</span></label></div>
+                  <details><summary>확인 내용·근거</summary><p>차량과 보행자를 분리하고 안내표지·야간 표시·방호·유도 상태를 점검합니다.</p><p class="resource-notes">L3 MAN-007·DAY-024</p></details>
+                </div>
+              </div>
+            </div>
+            <div class="schedule-row" data-stage-content="restart">
+              <div><h4><span>발생 시</span> 중지·재개</h4></div>
+              <div class="schedule-items">
+                <div class="schedule-item">
+                  <div class="check-row"><label><input type="checkbox" id="schedule-8-1"><span><span class="schedule-kind">현장+기록</span>정지·대피·보고와 재개 승인 이력 확인</span></label></div>
+                  <details><summary>확인 내용·근거</summary><p>위험 원인과 대책, 조치 결과를 남깁니다. 해당 승인·허가·통보 및 현장 통제를 확인하고 공유한 뒤 재개합니다. 외부 중지 명령은 해당 해제 절차를 따릅니다.</p><p class="resource-notes">Guide PDF 83~84쪽</p></details>
+                </div>
+                <div class="schedule-item" data-work-content="pull">
+                  <div class="check-row"><label><input type="checkbox" id="schedule-8-2"><span><span class="schedule-kind">현장+기록</span>포설장비 전체 정지와 재가동 통제</span></label></div>
+                  <details><summary>확인 내용·근거</summary><p>조정 전 윈치·캐터필러를 모두 멈추고, 인원·공구 퇴거를 확인한 뒤 책임자 지시로 재개합니다.</p><p class="resource-notes">L3 포설 중 현장조치 · 포설 재해예방 사례</p></details>
+                </div>
+                <div class="schedule-item" data-work-content="space">
+                  <div class="check-row"><label><input type="checkbox" id="schedule-8-3"><span><span class="schedule-kind">현장+기록</span>퇴거 인원 확인 후 재측정·재평가</span></label></div>
+                  <details><summary>확인 내용·근거</summary><p>환기·감시·통신을 복구하고 다시 측정·평가합니다. 재진입 전 해당 허가·판정을 확인합니다.</p><p class="resource-notes">Guide PDF 69~71쪽</p></details>
+                </div>
+              </div>
+            </div>
+            <div class="schedule-row" data-stage-content="close">
+              <div><h4><span>D ③</span> 작업 종료 후</h4><time data-date-offset="0" hidden></time></div>
+              <div class="schedule-items">
+                <div class="schedule-item">
+                  <div class="check-row"><label><input type="checkbox" id="schedule-9-1"><span><span class="schedule-kind">현장+기록</span>종료 점검·증빙·실적 상태 확인</span></label></div>
+                  <details><summary>확인 내용·근거</summary><p>해당 종료 확인은 실제 작업 후 기록합니다. 계약상 적용되는 종료 후 TBM, 사진·점검 보완을 확인합니다. 적용 실적은 종료와 취소를 실제 상태대로 구분합니다.</p><p class="resource-notes">L3 DAY-019 · Guide PDF 145~151쪽</p></details>
+                </div>
+                <div class="schedule-item" data-work-content="pull">
+                  <div class="check-row"><label><input type="checkbox" id="schedule-9-2"><span><span class="schedule-kind">현장+기록</span>포설 종료·여유장 보호 상태 인계</span></label></div>
+                  <details><summary>확인 내용·근거</summary><p>인원·공구와 여유장 보호, 남은 통제 구역을 확인하고 해당 작업 결과를 인계합니다.</p><p class="resource-notes">L3 CAB-002·DAY-019</p></details>
+                </div>
+                <div class="schedule-item" data-work-content="space">
+                  <div class="check-row"><label><input type="checkbox" id="schedule-9-3"><span><span class="schedule-kind">현장+기록</span>인원 대조·덮개와 종료 기록 확인</span></label></div>
+                  <details><summary>확인 내용·근거</summary><p>입·퇴장 인원과 시각을 대조하고 개구부 덮개·방호를 확인합니다. 해당 허가·측정·이행점검 기록을 정리합니다.</p><p class="resource-notes">L3 DAY-016·SUB-007·008 · Guide PDF 69~74쪽</p></details>
+                </div>
+                <div class="schedule-item" data-work-content="dig traffic">
+                  <div class="check-row"><label><input type="checkbox" id="schedule-9-4"><span><span class="schedule-kind">현장+기록</span>잔토·되메우기·포장복구와 방호 인계</span></label></div>
+                  <details><summary>확인 내용·근거</summary><p>해당 잔토 처리·다짐·포장복구 결과를 확인하고, 남은 굴착부 방호·표지 및 통행 통제를 인계합니다.</p><p class="resource-notes">L3 EXC-005·007~010</p></details>
+                </div>
+              </div>
+            </div>
+            <div class="schedule-row" data-stage-content="close">
+              <div><h4><span>준공 전</span> 공사 단위 최종 확인</h4></div>
+              <div class="schedule-items">
+                <div class="schedule-item">
+                  <div class="check-row"><label><input type="checkbox" id="schedule-10-1"><span><span class="schedule-kind">서류</span>재해·안전서류·미결 조치 확인</span></label></div>
+                  <details><summary>확인 내용·근거</summary><p>재해 발생 및 보고 누락, 해당 작업안전 실적과 안전서류를 확인합니다. 해당 안전관리비 정산·안전수준평가 이행 결과와 미결 조치를 점검합니다.</p><p class="resource-notes">Guide PDF 126~129·149~152쪽</p></details>
+                </div>
+              </div>
+            </div>
+          </section>
+          <h3 class="check-subtitle">공종별 서류·현장 조치·확인</h3>
           <div class="work-result-list" id="check-items">
             <article class="work-result" id="prep-common" aria-labelledby="prep-common-title">
               <h3 id="prep-common-title">모든 공종 공통</h3>
@@ -98,6 +348,7 @@
                 </dl>
                 <ul class="checklist" aria-label="모든 공종 공통 착공 전 체크리스트">
                   <li class="check-row"><label><input type="checkbox" id="project-plan"><span>안전관리계획과 위험성평가를 확인했습니다.</span></label></li>
+                  <li class="check-row"><label><input type="checkbox" id="project-duty"><span>해당 안전관리계획서·위험성평가의 검토 회신과 보완 결과를 확인했습니다.</span></label></li>
                 </ul>
               </div>
               <div class="work-stage" data-stage-content="start">
@@ -108,6 +359,8 @@
                 </dl>
                 <ul class="checklist" aria-label="모든 공종 공통 작업 착수 체크리스트">
                   <li class="check-row"><label><input type="checkbox" id="plan"><span>계획·통보와 실제 작업이 일치합니다.</span></label></li>
+                  <li class="check-row"><label><input type="checkbox" id="plan-diagram"><span>해당 작업계획도에 장비·인력 이동경로, 위험지점, 유도자 위치를 표시했습니다.</span></label></li>
+                  <li class="check-row"><label><input type="checkbox" id="pre-report"><span>적용되는 사전신고의 공종·일시·구간이 실제 작업과 일치합니다.</span></label></li>
                   <li class="check-row"><label><input type="checkbox" id="permit"><span>해당 허가와 보호구·공구를 확인했습니다.</span></label></li>
                   <li class="check-row"><label><input type="checkbox" id="brief"><span>TBM에서 위험·역할·정지 신호를 확인했습니다.</span></label></li>
                 </ul>
@@ -120,6 +373,7 @@
                 </dl>
                 <ul class="checklist" aria-label="모든 공종 공통 작업 중·변경 체크리스트">
                   <li class="check-row"><label><input type="checkbox" id="monitor-work"><span>안전조치 이행을 점검하고 변경 시 위험을 재평가했습니다.</span></label></li>
+                  <li class="check-row"><label><input type="checkbox" id="site-evidence"><span>해당 사진·점검 증빙과 미흡사항의 조치·재확인 결과를 남겼습니다.</span></label></li>
                 </ul>
               </div>
               <div class="work-stage" data-stage-content="restart">
@@ -130,6 +384,7 @@
                 </dl>
                 <ul class="checklist" aria-label="모든 공종 공통 중지·재개 체크리스트">
                   <li class="check-row"><label><input type="checkbox" id="restart-work"><span>원인을 조치하고 통제·해당 승인 등 재개 요건을 확인했습니다.</span></label></li>
+                  <li class="check-row"><label><input type="checkbox" id="restart-brief"><span>재평가 결과와 새 통제·역할을 작업자에게 공유했습니다.</span></label></li>
                 </ul>
               </div>
               <div class="work-stage" data-stage-content="close">
@@ -141,6 +396,7 @@
                 <ul class="checklist" aria-label="모든 공종 공통 종료·준공 체크리스트">
                   <li class="check-row"><label><input type="checkbox" id="close-work"><span>인원과 방호·복구 상태를 확인했습니다.</span></label></li>
                   <li class="check-row"><label><input type="checkbox" id="record"><span>미결 조치·담당자와 인계 결과를 기록했습니다.</span></label></li>
+                  <li class="check-row"><label><input type="checkbox" id="work-result-record"><span>적용 실적에서 작업종료와 작업취소를 실제 상태에 맞게 처리했습니다.</span></label></li>
                   <li class="check-row"><label><input type="checkbox" id="completion-record"><span>준공 시 해당 안전 서류와 재해 보고 여부를 확인했습니다.</span></label></li>
                 </ul>
               </div>
@@ -155,6 +411,7 @@
                 </dl>
                 <ul class="checklist" aria-label="케이블 포설 착공 전 체크리스트">
                   <li class="check-row"><label><input type="checkbox" id="pull-plan"><span>드럼·장비 배치와 이동 경로, 허용장력을 검토했습니다.</span></label></li>
+                  <li class="check-row"><label><input type="checkbox" id="pull-layout"><span>반입·하차·거치 위치와 인수 담당자, 여유장 보호 방법을 확인했습니다.</span></label></li>
                 </ul>
               </div>
               <div class="work-stage" data-stage-content="start">
@@ -165,6 +422,7 @@
                 </dl>
                 <ul class="checklist" aria-label="케이블 포설 작업 착수 체크리스트">
                   <li class="check-row"><label><input type="checkbox" id="pull-zone"><span>장비·고정용구와 풀링 구획·내부 무인을 확인했습니다.</span></label></li>
+                  <li class="check-row"><label><input type="checkbox" id="pull-kit"><span>윈치·장력계·활차·롤러·고정용구 상태와 장비 배치를 대조했습니다.</span></label></li>
                 </ul>
               </div>
               <div class="work-stage" data-stage-content="monitor">
@@ -175,6 +433,7 @@
                 </dl>
                 <ul class="checklist" aria-label="케이블 포설 작업 중·변경 체크리스트">
                   <li class="check-row"><label><input type="checkbox" id="pull-monitor"><span>장력·통신을 확인하고 내부 무인과 작업구획을 유지했습니다.</span></label></li>
+                  <li class="check-row"><label><input type="checkbox" id="pull-evidence"><span>해당 절차에 맞춰 위험구획과 내부 무인 상태의 확인 결과를 남겼습니다.</span></label></li>
                 </ul>
               </div>
               <div class="work-stage" data-stage-content="restart">
@@ -208,6 +467,7 @@
                 </dl>
                 <ul class="checklist" aria-label="관로 굴착 착공 전 체크리스트">
                   <li class="check-row"><label><input type="checkbox" id="dig-plan"><span>지반·매설물과 굴착 단면·방호 계획을 확인했습니다.</span></label></li>
+                  <li class="check-row"><label><input type="checkbox" id="dig-conditions"><span>해당 허가·설계의 구배·폭·흙막이 조건과 밀폐공간 해당 여부를 확인했습니다.</span></label></li>
                 </ul>
               </div>
               <div class="work-stage" data-stage-content="start">
@@ -229,6 +489,7 @@
                 </dl>
                 <ul class="checklist" aria-label="관로 굴착 작업 중·변경 체크리스트">
                   <li class="check-row"><label><input type="checkbox" id="dig-monitor"><span>굴착면·흙막이·배수와 작업 동선을 점검했습니다.</span></label></li>
+                  <li class="check-row"><label><input type="checkbox" id="dig-edge"><span>굴착 단부 적치·배수·지하수 변화와 안전한 출입로를 확인했습니다.</span></label></li>
                 </ul>
               </div>
               <div class="work-stage" data-stage-content="restart">
@@ -249,6 +510,7 @@
                 </dl>
                 <ul class="checklist" aria-label="관로 굴착 종료·준공 체크리스트">
                   <li class="check-row"><label><input type="checkbox" id="dig-close"><span>굴착부 방호와 해당 복구 상태를 확인했습니다.</span></label></li>
+                  <li class="check-row"><label><input type="checkbox" id="dig-restore"><span>해당 잔토 처리·되메우기·다짐·복구 결과와 남은 방호를 기록했습니다.</span></label></li>
                 </ul>
               </div>
             </article>
@@ -262,6 +524,7 @@
                 </dl>
                 <ul class="checklist" aria-label="중량물 취급·인양 착공 전 체크리스트">
                   <li class="check-row"><label><input type="checkbox" id="lift-plan"><span>품목별 중량과 인양 장비·줄걸이 조건을 검토했습니다.</span></label></li>
+                  <li class="check-row"><label><input type="checkbox" id="lift-method"><span>추락·낙하·전도·협착·붕괴 대책과 작업순서·운반경로를 검토했습니다.</span></label></li>
                 </ul>
               </div>
               <div class="work-stage" data-stage-content="start">
@@ -273,6 +536,7 @@
                 <ul class="checklist" aria-label="중량물 취급·인양 작업 착수 체크리스트">
                   <li class="check-row"><label><input type="checkbox" id="load"><span>실제 품목과 1회 최대하중을 비교했습니다.</span></label></li>
                   <li class="check-row"><label><input type="checkbox" id="hook"><span>훅·달기구와 신호·작업구획을 확인했습니다.</span></label></li>
+                  <li class="check-row"><label><input type="checkbox" id="lift-control"><span>신호수·작업지휘자와 교통 유도 역할을 나누고, 받침·아웃트리거를 점검했습니다.</span></label></li>
                 </ul>
               </div>
               <div class="work-stage" data-stage-content="monitor">
@@ -316,6 +580,7 @@
                 </dl>
                 <ul class="checklist" aria-label="맨홀·전력구 출입 착공 전 체크리스트">
                   <li class="check-row"><label><input type="checkbox" id="space-plan"><span>밀폐공간 절차와 감시·구조 준비를 검토했습니다.</span></label></li>
+                  <li class="check-row"><label><input type="checkbox" id="space-procedure"><span>공용 전력구 해당 여부와 관리부서 협의, 자체 작업절차서·훈련 계획을 확인했습니다.</span></label></li>
                 </ul>
               </div>
               <div class="work-stage" data-stage-content="start">
@@ -327,6 +592,7 @@
                 <ul class="checklist" aria-label="맨홀·전력구 출입 작업 착수 체크리스트">
                   <li class="check-row"><label><input type="checkbox" id="gas"><span>해당 허가와 가스 측정·환기를 확인했습니다.</span></label></li>
                   <li class="check-row"><label><input type="checkbox" id="watch"><span>개구부 방호·외부 감시·구조 준비를 확인했습니다.</span></label></li>
+                  <li class="check-row"><label><input type="checkbox" id="space-instrument"><span>측정기 검교정과 5종 또는 4종+별도 CO₂ 구성을 확인했습니다.</span></label></li>
                 </ul>
               </div>
               <div class="work-stage" data-stage-content="monitor">
@@ -337,6 +603,7 @@
                 </dl>
                 <ul class="checklist" aria-label="맨홀·전력구 출입 작업 중·변경 체크리스트">
                   <li class="check-row"><label><input type="checkbox" id="space-monitor"><span>출입을 기록하고 환기·감시·통신을 유지했습니다.</span></label></li>
+                  <li class="check-row"><label><input type="checkbox" id="space-register"><span>출입 시각과 인원, 해당 재측정 값과 판정을 기록했습니다.</span></label></li>
                 </ul>
               </div>
               <div class="work-stage" data-stage-content="restart">
@@ -357,6 +624,7 @@
                 </dl>
                 <ul class="checklist" aria-label="맨홀·전력구 출입 종료·준공 체크리스트">
                   <li class="check-row"><label><input type="checkbox" id="space-close"><span>퇴거 인원과 개구부 방호·덮개 상태를 대조했습니다.</span></label></li>
+                  <li class="check-row"><label><input type="checkbox" id="space-records"><span>가스 측정·평가와 해당 허가·이행점검의 종료 기록을 정리했습니다.</span></label></li>
                 </ul>
               </div>
             </article>
@@ -380,6 +648,7 @@
                 </dl>
                 <ul class="checklist" aria-label="전기작업·휴전 작업 착수 체크리스트">
                   <li class="check-row"><label><input type="checkbox" id="electric-check"><span>허가·대상 설비와 해당 안전조치·보호구를 확인했습니다.</span></label></li>
+                  <li class="check-row"><label><input type="checkbox" id="electric-ppe"><span>유자격 인원과 해당 보호구·절연장구, 작업 구역의 방호를 확인했습니다.</span></label></li>
                 </ul>
               </div>
               <div class="work-stage" data-stage-content="monitor">
@@ -433,6 +702,7 @@
                 </dl>
                 <ul class="checklist" aria-label="교통통제·포장복구 작업 착수 체크리스트">
                   <li class="check-row"><label><input type="checkbox" id="traffic-check"><span>차량·보행자 동선 분리와 현장 통제를 확인했습니다.</span></label></li>
+                  <li class="check-row"><label><input type="checkbox" id="traffic-way"><span>보행 우회로·야간 표시·표지·개구부 방호와 신호 담당 위치를 확인했습니다.</span></label></li>
                 </ul>
               </div>
               <div class="work-stage" data-stage-content="monitor">
@@ -468,7 +738,7 @@
             </article>
           </div>
           <div class="toolbar check-actions" id="check-actions" hidden><button class="button secondary" type="button" id="reset-checks">체크 해제</button><button class="button primary" type="button" id="print-site">인쇄 / PDF 저장</button></div>
-          <p class="section-note">해당 단계에서 적용되는 항목을 확인합니다. 화면 체크는 현재 페이지에서만 유지됩니다. 점검·승인·조치 결과는 해당 공사의 현장 서식에 기록합니다.</p>
+          <p class="section-note">역산표는 준비 진행을, 공종별 체크리스트는 서류와 현장 이행을 확인하는 데 씁니다. 화면 체크는 현재 페이지에서만 유지되며 공유 링크에는 선택한 단계·공종·작업예정일이 담깁니다. 점검·승인·조치 결과는 현장 서식에 기록합니다.</p>
         </div>
         <details class="detail-card" id="tbm" data-stage-content="start"><summary>작업 전 안전점검회의(TBM) 확인 항목</summary><ul><li>해당 작업의 장비와 품목을 계획서와 맞춥니다. 통신 이상이나 위험을 발견하면 곧바로 멈추고 알립니다.</li><li data-work-content="lift">인양물 아래와 장비 회전반경에 들어가지 않습니다.</li><li data-work-content="pull">풀링 중에는 맨홀·전력구 안을 비웁니다. 조정할 때는 포설장비를 모두 멈추고, 재가동 전에 퇴거를 확인합니다.</li><li data-work-content="space">가스 경보나 환기 이상이 생기면 즉시 퇴거하고 인원을 확인합니다.</li><li data-work-content="dig">굴착면·가시설에 이상이 생기면 작업을 멈추고 대피합니다.</li><li data-work-content="electric">작업 대상과 허가를 맞추고, 승인된 절차에 따라 필요한 전기 안전조치를 확인합니다.</li><li data-work-content="traffic">차량과 보행자 동선을 구분하고 유도·신호 위치를 확인합니다.</li></ul></details>
       </div>
@@ -563,10 +833,10 @@
       <div class="shell">
         <div class="section-head"><h2>현장점검·교육 중점</h2><p class="deck">계획과 실제 작업을 대조하고, 발견한 미흡사항은 조치 결과까지 확인합니다.</p></div>
         <div class="grid-4">
-          <article class="card update-card"><h3>계획서와 작업허가</h3><p>현장 사전조사 결과로 작업계획서를 작성합니다. 허가 대상 작업은 착수 전에 위험과 대책을 설명하고 별도 허가를 확인합니다.</p></article>
-          <article class="card update-card" data-work-content="space"><h3>가스측정기와 재측정</h3><p>5종 측정기 또는 4종 측정기와 별도 CO₂ 측정기를 확인합니다. 허가 전·진입 직전·중단 후 재개 전에 측정·평가합니다.</p></article>
-          <article class="card update-card"><h3>TBM·사진 확인 뒤 보완</h3><p>당일 위험과 역할을 작업자에게 알립니다. 해당 작업의 현장 확인·사진 기록을 검토하고, 미흡하면 조치 결과를 다시 확인합니다.</p></article>
-          <article class="card update-card"><h3>위험 변화와 작업중지</h3><p>장비·공법·현장 조건이 바뀌면 위험을 다시 평가합니다. 급박한 위험 시 작업중지·대피·보고하고 조치 확인 뒤 재개합니다.</p></article>
+          <article class="card update-card"><h3>계획·계획도·허가를 각각 확인</h3><p>해당 작업계획서에 사전조사 결과를 반영합니다. 장비·인력이 움직이는 구간은 해당 작업계획도에 표시합니다. 허가 대상은 현장과 대조한 뒤 해당 승인·게시를 확인합니다.</p><p class="resource-notes">Guide PDF 113~114·134~135쪽</p></article>
+          <article class="card update-card" data-work-content="space"><h3>측정기 구성과 세 시점</h3><p>5종 또는 4종과 별도 CO₂ 측정기를 확인합니다. 허가 전, 진입 직전, 중단 후 재개 전에 측정·평가를 구분합니다.</p><p class="resource-notes">Guide PDF 69~71쪽</p></article>
+          <article class="card update-card"><h3>TBM·사진·실적 처리</h3><p>공사와 공종에 맞는 TBM 양식을 적용하고, 해당 계약의 시작 전·종료 후 절차를 확인합니다. 지정 증빙을 검토해 보완하고 종료·취소 상태를 구분합니다.</p><p class="resource-notes">Guide PDF 145~151쪽</p></article>
+          <article class="card update-card"><h3>변경 평가와 재개 확인</h3><p>장비·공법·현장 조건이 바뀌면 위험을 다시 평가합니다. 중지 이후 조치가 이행됐는지와 해당 재개 승인·통보를 확인합니다.</p><p class="resource-notes">Guide PDF 76~77·83~84쪽</p></article>
         </div>
         <details class="detail-card" id="december-notes"><summary>서류·현장 증빙 확인 항목</summary><ul><li><strong>작업계획서·계획도</strong> 사전조사, 장비 제원·작업반경, 가설·통제구역, 작업지휘·신호 방법과 실제 공정을 대조합니다. 해당 시 작업허가서도 준비합니다.</li><li data-work-content="space"><strong>밀폐공간</strong> 작업절차서, 허가·측정·환기 기록, 감시인·통신, 구조훈련 기록을 확인합니다. 구조훈련에는 비상연락, 장비·호흡용 보호구 사용, 응급처치를 포함합니다.</li><li><strong>위험성평가·조치 기록</strong> 장비·공법·여건 변경과 아차사고 등으로 새 위험이 확인되면 대책을 갱신합니다. 작업 전 회의와 점검 증빙에는 확인한 위험과 조치 결과를 남깁니다.</li></ul><p class="resource-notes">출처 · 안전보건관계자별 업무 Guide PDF의 위험성평가·작업중지 76·83~84쪽, 계획·허가 113~114·134쪽, TBM·체크리스트 145~147쪽<span data-work-content="space">, 밀폐공간 66·69~70·74쪽</span></p></details>
       </div>
@@ -610,7 +880,7 @@
         <ul class="source-list">
           <li>2026년 12월 15일 반입 안전보건관계자별 업무 Guide와 역할별 체크리스트 → <a href="#december-notes">서류·현장 증빙</a> · <a href="#roles">역할별 확인</a></li>
           <li>업무 주체별 안전관리업무 Guide-Book PDF 124쪽, 안전보건관계자별 업무 Guide PDF 152쪽 → <a href="#stage-close">준공 전 확인</a></li>
-          <li>공통 안전업무·감독자 교육·지중공사 작업준비 L1/L3 → <a href="#management">공사 단계별 관리</a> · <a href="#library">공종별 안전관리</a></li>
+          <li>지중공사 작업준비 L3와 공통 안전업무·감독자 교육 → <a href="#schedule">작업일 기준 역산표</a> · <a href="#library">공종별 안전관리</a></li>
           <li>2026년 9월 기동팀 일일보고·지중케이블 포설 재해예방 → <a href="#cases">지적·재해 사례</a> · <a href="#confined-details">맨홀 배치 그림</a></li>
         </ul>
       </div>
