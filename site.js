@@ -33,6 +33,11 @@ const scope = document.querySelector('#check-scope');
 const status = document.querySelector('#check-status');
 const progress = document.querySelector('#check-progress');
 const resetButton = document.querySelector('#reset-checks');
+const copyButton = document.querySelector('#copy-selection');
+const shareFeedback = document.querySelector('#share-feedback');
+const shareField = document.querySelector('#share-url');
+const shareBase = document.querySelector('link[rel="canonical"]').href;
+const resultsTitle = document.querySelector('#checklist');
 
 function workTypes(value) {
   return value.split(' ').filter(Boolean);
@@ -52,8 +57,48 @@ function showSelection() {
   const names = options.map(input => input.labels[0].textContent.trim());
   const workScope = selected.size === workOptions.length ? '공통 + 전체 공종' : ['공통', ...names].join(' · ');
   scope.textContent = `${stage.labels[0].textContent.trim()} / ${workScope}`;
+  shareField.hidden = true;
+  shareFeedback.textContent = '';
   updateChecklist();
 }
+
+function restoreSelection() {
+  const params = new URLSearchParams(window.location.search);
+  if (!params.has('stage') && !params.has('work')) return false;
+  const stage = stageOptions.find(input => input.value === params.get('stage'));
+  (stage ?? stageOptions[0]).checked = true;
+  const selectedWork = new Set(params.getAll('work'));
+  for (const input of workOptions) input.checked = selectedWork.has(input.value);
+  return true;
+}
+
+function selectionLink() {
+  const url = new URL(shareBase);
+  url.searchParams.set('stage', stageOptions.find(input => input.checked).value);
+  for (const input of workOptions) {
+    if (input.checked) url.searchParams.append('work', input.value);
+  }
+  url.hash = resultsTitle.id;
+  return url.href;
+}
+
+copyButton.addEventListener('click', async () => {
+  const link = selectionLink();
+  try {
+    await navigator.clipboard.writeText(link);
+    shareField.hidden = true;
+    shareFeedback.textContent = link === selectionLink()
+      ? '공유 링크를 복사했습니다.'
+      : '이전 선택이 복사되었습니다. 현재 선택을 공유하려면 다시 복사하세요.';
+  } catch {
+    if (link !== selectionLink()) return;
+    shareField.value = link;
+    shareField.hidden = false;
+    shareFeedback.textContent = '아래 링크를 직접 복사하세요.';
+    shareField.focus();
+    shareField.select();
+  }
+});
 
 function updateChecklist() {
   const visible = checks.filter(input => !input.closest('[hidden]'));
@@ -132,5 +177,9 @@ document.addEventListener('click', event => {
 workPicker.hidden = false;
 document.querySelector('#check-controls').hidden = false;
 document.querySelector('#check-actions').hidden = false;
+const restored = restoreSelection();
 showSelection();
 openLinkedSection();
+if (restored && window.location.hash === '#checklist') {
+  requestAnimationFrame(() => resultsTitle.scrollIntoView({ block: 'start', behavior: 'instant' }));
+}
