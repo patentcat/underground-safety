@@ -37,7 +37,7 @@ const combinations = [
     '쏠림·침하가 생기면 위험구역을 통제합니다. 지휘 아래 하중을 안전하게 지지하고 지반·받침·걸이 위치와 인양 경로를 재검토한 뒤 재개합니다.',
     '관이나 부재가 안정적으로 안착하고 구름·이탈이 방지된 뒤에 줄걸이를 풉니다. 굴착부 방호와 잔여 관 고정 상태를 인계합니다.'],
   ['lift pull', '인양 + 포설', '드럼 하차에서 포설로 전환', '드럼이 매달려 있거나 받침이 불안하면 풀링 금지',
-    '케이블을 감은 드럼과 별도 케이블 묶음을 나눕니다. 드럼 자중 포함 총중량과 전용 축·빔 제원, 하차 반경, 포설대의 용량·위치를 대조합니다.',
+    '케이블 드럼은 세워서 한 통씩 옮깁니다. 드럼 자중 포함 총중량과 전용 축·빔 제원, 하차 반경, 포설대의 용량·위치를 대조합니다.',
     '축 양단의 이탈방지와 플랜지 간격을 확인합니다. 드럼 하부와 포설대 사이를 비우고 안착·고정과 인양구 해체를 확인한 뒤 포설을 준비합니다.',
     '풀링 중 드럼 지지부의 이동, 축 이탈, 편회전과 제동 이상을 감시합니다. 회전부와 케이블이 감겨 들어가는 곳에 접근하지 않습니다.',
     '드럼·윈치·캐터필러를 모두 정지하고 재가동과 잔류장력을 통제합니다. 지지·고정과 제동을 재확인하고 포설 담당자와 재개 신호를 맞춥니다.',
@@ -524,7 +524,7 @@ function selectionLink() {
     else if (!lesson.hidden && lesson.open) url.hash = lesson.id;
     else if (!mathPane.hidden && mathPane.open) url.hash = mathPane.id;
   }
-  return url.href;
+  return fieldDesk.link(url);
 }
 
 let lastLesson;
@@ -550,7 +550,7 @@ copyButton.addEventListener('click', async () => {
     shareField.hidden = true;
     feedbackTimer = setTimeout(() => { shareFeedback.textContent = ''; }, 3500);
     shareFeedback.textContent = link === selectionLink()
-      ? '선택 링크를 복사했습니다. 연습용 계산값과 체크 결과는 공유되지 않습니다.'
+      ? '선택 링크를 복사했습니다. 입력한 계획서·검측값과 체크 결과는 공유되지 않습니다.'
       : '이전 선택이 복사되었습니다. 현재 선택을 공유하려면 다시 복사하세요.';
   } catch {
     if (link !== selectionLink()) return;
@@ -606,12 +606,13 @@ resetButton.addEventListener('click', () => {
   updateChecklist();
 });
 for (const button of document.querySelectorAll('#print-site, #print-top')) {
-  button.addEventListener('click', () => window.print());
+  button.addEventListener('click', () => {if(!fieldDesk.print())window.print();});
 }
 document.querySelector('.head-actions').hidden = false;
 
 let openedForPrint = [];
 window.addEventListener('beforeprint', () => {
+  if (fieldDesk.print(true)) return;
   if (openedForPrint.length) return;
   openedForPrint = [...document.querySelectorAll('details:not([open])')].filter(detail => !detail.closest('[hidden]'));
   for (const detail of openedForPrint) detail.open = true;
@@ -621,7 +622,861 @@ window.addEventListener('afterprint', () => {
   openedForPrint = [];
 });
 
+// Field records stay in this document. Only the active tab and public filters go in links.
+const fieldDesk = (() => {
+  const el = id => document.getElementById(id);
+  const safe = value => String(value ?? '').replace(/[&<>"']/g, ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  const fmt = v => Number.isFinite(v) ? v.toLocaleString('ko-KR',{maximumFractionDigits:3}) : '—';
+  const inputNum = (s,zero=false) => {
+    const v=Number(s);
+    return /^\d+(?:\.\d{1,4})?$/.test(s ?? '') && (zero?v>=0:v>0) && v<=1e8 ? v : null;
+  };
+  const options = (obj,current) => Object.entries(obj).map(([k,label])=>'<option value="'+safe(k)+'"'+(current===k?' selected':'')+'>'+safe(label)+'</option>').join('');
+  const switches = (map,current,attr) => Object.entries(map).map(([key,label])=>'<button type="button" '+attr+'="'+key+'" aria-pressed="'+(current===key)+'">'+label+'</button>').join('');
+  const jobs={pipe:'관로',drum:'케이블 드럼',body:'맨홀 본체'};
+  const modes={ '':'치구 선택',beam:'중앙 1점 인양빔',spread:'상부 2줄 스프레더',other:'그 외 · 별도 검토' };
+  const methodText={
+    pipe:'단관은 제조사가 허용한 두 위치에 같은 길이의 벨트를 겁니다. 관의 구름·밀림, 조임부와 모서리를 확인하세요. 묶음이나 장척·접합관은 지지계획을 따로 검토합니다.',
+    drum:'드럼은 세워서 한 통씩 운반합니다. 지정 와이어 걸이 또는 정격 인양축을 사용하고 측판 압박·축 이탈·권선 손상·편권을 확인합니다. 고임목과 안착·제동을 확인한 뒤 인양구를 풉니다.',
+    body:'제작도상 지정 4점과 호환 클러치를 모두 확인합니다. 인양 시 강도, 균열, 앵커 허용 방향과 편심을 검토합니다. 하부와 굴착부를 비우고 안정된 안착 뒤 해체합니다.'
+  };
+  let current='pipe', view='safety', printing=false;
+  const plans={pipe:{},drum:{},body:{}};
+  const form=el('lp-body');
+  let fields=[];
+  const state=()=>plans[current];
+  function f(key,label,unit='',type='n',hint='',wide=1) {
+    const v=state()[key]??'';
+    fields.push({key,label,unit,type});
+    const a=' id="lp-'+key+'" data-lp="'+key+'" autocomplete="off"';
+    const box=typeof type==='object' ? '<select'+a+'>'+options(type,v)+'</select>'
+      : type==='memo'? '<textarea'+a+' maxlength="800" rows="2" placeholder="'+safe(hint)+'">'+safe(v)+'</textarea>'
+      : '<input'+a+' type="'+(type==='date'?'date':'text')+'" '+(type==='n'||type==='z'?'inputmode="decimal" maxlength="14"':'maxlength="160"')+' value="'+safe(v)+'" placeholder="'+safe(hint || (type==='z'?'없으면 0':''))+'">';
+    return '<label class="df span-'+wide+'"><span>'+label+(unit?'<small>'+unit+'</small>':'')+'</span>'+box+'</label>';
+  }
+  const tx=(key,label,hint='',wide=1)=>f(key,label,'','text',hint,wide);
+  const memo=(key,label,hint)=>f(key,label,'','memo',hint,2);
+  const sel=(key,label,list,wide=1)=>f(key,label,'',list,'',wide);
+  const kg=(key,label,zero=false)=>f(key,label,'kg',zero?'z':'n');
+  const cap=(key,label)=>f(key,label,'t');
+  const chunk=(number,title,body,note='')=>'<section class="df-sec"><h3><small>'+number+'</small>'+title+'</h3><div class="df-grid">'+body+'</div>'+(note?'<p>'+note+'</p>':'')+'</section>';
+  const statusChoices={'':'미확인',yes:'일치 확인',no:'불일치 · 보류'};
+  function renderPlan() {
+    const d=state(),dr=current==='drum',mh=current==='body',sp=dr&&d.mode==='spread';
+    fields=[];
+    el('lp-types').innerHTML=switches(jobs,current,'data-job');
+    let object = tx('name','공사명','현장명',2)+tx('place','작업 구간·시간','위치, 시각')+f('date','작업일','','date')+
+      tx('sku',dr?'드럼 번호·규격':mh?'맨홀 형식·부재 번호':'관종·외경·길이','현물 식별',2)+tx('proof','중량 근거','명판·자재표·제작도 번호',2);
+    if(dr) {
+      object+=sel('weightMode','한 통 중량 기준',{'':'산정 방식 선택',gross:'실측·명판 총중량',sum:'케이블 + 빈 드럼'},2);
+      if(d.weightMode==='sum')object+=kg('cable','케이블 중량')+kg('tare','빈 드럼 자중');
+      if(d.weightMode==='gross')object+=f('gross','케이블 포함 총중량','kg','n','자중 포함',2);
+      object+=sel('mode','드럼 운반용 치구',modes,2)+sel('point','드럼 연결부',{'':'체결부 선택',shaft:'전용 관통축',lug:'제작사 지정 걸이',other:'기타 · 미확인'},2);
+      object+=kg('axle','축·걸이 추가 자중',true)+kg('beam','빔 자체 중량')+f('width','드럼 외폭','mm')+f('span','하부 두 줄 중심 간격','mm');
+    } else if(mh) object+=kg('part','본체 1개 중량')+tx('anchorId','앵커·클러치 규격','시스템명·등급')+tx('report','4점 인양 검토서','제작사 문서·도면 번호',2);
+    else object+=kg('unit','본당 중량')+f('qty','동시 인양 수량','본','n','정수')+sel('hitch','벨트 결속 방법',{'':'걸이법 선택',choke:'초크 2개',straight:'전용 지지구 직선 2줄',other:'그 외 · 별도 검토'},2);
+    object+=kg('lower','하부 줄·연결구',true)+kg('upper','상부 줄·집합구',true)+kg('hook','훅블록 자중',true)+kg('extra','기타 장비 공제량',true);
+    let crane=tx('crane','크레인·장비 번호','형식과 장비 번호',2)+f('boom','붐 길이','m')+tx('support','지지·인출 조건','전개량·방향')+
+      f('radius','검토 작업반경','m')+f('chartRadius','제원표 적용 반경','m')+kg('capacity','해당 정격총하중')+sel('chartOk','총하중 기준·경로',{'':'미확인',yes:'전 경로 대조',no:'다름·순하중표'})+
+      tx('chart','해당 제원표 근거','쪽·행, 붐 각도, 카운터웨이트, 지지 조건',2)+tx('ground','지반·지지 검토','지내력·단부 이격·받침판',2);
+    let geometry=sel('balance',mh?'검토서와 현물':'중앙·대칭·정적 조건',{'':'미확인',yes:mh?'지정 4점 일치':'대칭 조건 확인',no:'다름 · 별도 검토'},2);
+    if(!dr||sp) {
+      const unitChoices=mh?{'':'기준 선택',h:'수평각 θ',v:'수직 이탈각 β'}:{'':'기준 선택',h:'수평각 θ',a:'두 줄 벌림각 α',v:'수직 이탈각 β'};
+      geometry+=sel('angleType',sp?'빔 위 각도 기준':'각도 기준',unitChoices)+f('angle',sp?'상부 2줄 각도':mh?'가장 기운 줄':'줄걸이 각도','°','z','기준 선택 후');
+    }
+    if(dr) geometry+=cap('shaftCap','축·지정 걸이 총 허용')+cap('beamCap','해당 스팬 빔 허용')+sel('fit','축·이탈방지·측판 간격',statusChoices,2);
+    if(mh) geometry+=f('maxLeg','검토서 최대 줄 장력','kgf')+f('maxTop','검토서 상부 합력','kgf')+cap('anchorCap','방향별 앵커 허용')+cap('clutchCap','해당 클러치 허용');
+    const side={'':'방향 선택',axial:'정렬·중앙하중',side:'제조사 허용 측하중',other:'미확인·금지 형식'};
+    let gear=tx('slingId',dr?'하부 와이어로프 규격':mh?'인양 줄 종류·규격':'슬링벨트 규격·ID','종류·길이·규격·태그 번호',2)+cap('sling','줄 1개 직선 WLL')+cap('effective','걸이법 반영 1개 허용')+
+       tx('shackleId','줄별 샤클 형식·규격','형식·핀·각인',2)+cap('shackle','줄별 샤클 WLL')+sel('direction','줄별 샤클 하중 방향',side);
+    if(d.direction==='side')gear+=f('sideAngle','샤클 축 이탈각 δ','°')+f('remaining','제조사 잔존율','%')+tx('sideDoc','감하표·허용 근거','해당 모델·표·각도 범위',2);
+    if(sp)gear+=cap('topWire','상부 줄당 유효 허용')+cap('topSide','상부 각 샤클 유효 허용')+tx('topId','상부 2줄·샤클 제원','규격·각도·감하표 번호',2);
+    gear+=cap('master','집합구·상부 1점 허용')+cap('assembly','구성 전체 유효 허용')+tx('gearRef','용구·조립체 허용 근거','하중표·성적서·조립체 검토서',2)+
+      sel('cert','걸이법·표시·핀·조건',statusChoices,2)+sel('dynamic','편심·동하중·현장 한계 검토',{'':'별도 검토 전',yes:'검토 근거 있음',no:'미충족'},2)+tx('conditions','추가 검토 근거와 제한','검토서·편심 및 충격 조건·제조사 제한',4);
+    const roles=tx('manager','작업지휘자')+tx('driver','운전원')+tx('signal','양중 신호수')+tx('guide','유도·통제 담당')+
+      memo('route','인양 위치 → 안착 위치·반경 변화','계획도 번호, 전선·굴착부·선회 경로, 지반')+memo('order','작업 순서·신호 체계','체결, 시험 인양, 이동, 고정, 해체')+
+      memo('protect','추락·낙하·전도·협착·붕괴 예방','방호, 하부 출입 금지, 지지 확인, 손 끼임 방지')+memo('stop','작업중지·비상조치·재개 조건','적용 풍속 근거와 한계, 이상 신호, 대피·연락, 재승인')+
+      tx('attachments','첨부·현장 확인 기록','제원표·작업계획도·표시·체결 사진',2)+tx('writer','작성자')+tx('reviewer','검토자');
+    form.innerHTML='<div class="desk-layout"><div class="desk-input">'+
+      chunk('01','작업 정보 · '+jobs[current],object,methodText[current]+' 하부는 줄에 매달리는 쪽, 상부는 집합부입니다. 중복 합산하지 마세요.')+
+      chunk('02','작업반경과 크레인 제원',crane,'제원표 적용 반경은 실제 반경 이상으로 잡고 해당 조건의 표에서 직접 읽으세요. 보간하지 않습니다. 정격총하중은 훅·달기구 포함 기준입니다.')+
+      chunk('03',dr?'운반 치구와 하중 분담':'인양점과 줄걸이 각도',geometry,dr?'하부 두 줄은 수직인 경우만 계산합니다. 스프레더는 상부 두 줄의 각도를 별도로 입력합니다.':mh?'4줄을 균등 분담으로 보지 않습니다. 대각 2줄의 정적 비교값과 검토서 최대 장력 중 큰 값으로 비교합니다.':'대칭 두 줄의 수평각은 30° 이상 90° 미만입니다. 벌림각과 초크 조임각을 구분하세요.')+
+      chunk('04','줄걸이·샤클 선정',gear,'WLL은 제품 표시 사용하중입니다. 1개 허용값은 실제 걸이·단말·접촉 조건을 반영하세요. 상부와 조립체에는 각도·측하중 등 모든 감하를 반영한 유효값을 씁니다. 각 줄의 용구가 다르면 가장 작은 허용값을 기입하세요.')+
+      chunk('05','담당자와 현장 예방대책',roles)+'</div><aside id="lp-output"></aside></div>';
+    evaluate();
+  }
+  const positive=n=>Number.isFinite(n)&&n>0;
+  const sum=(...args)=>args.every(Number.isFinite)?args.reduce((a,b)=>a+b,0):null;
+  const scale=(v,factor)=>Number.isFinite(v)&&Number.isFinite(factor)?v*factor:null;
+  function evaluate() {
+    const d=state(),mh=current==='body',dr=current==='drum',sp=dr&&d.mode==='spread';
+    const n=k=>inputNum(d[k]),z=k=>inputNum(d[k],true);
+    const tons=k=>scale(n(k),1000);
+    const stops=[],pending=[],rows=[];
+    const need=(yes,text)=>{if(!yes)pending.push(text);};
+    const stop=(yes,text)=>{if(yes)stops.push(text);};
+    const text=k=>!!d[k]?.trim();
+    for (const field of fields) {
+      if (!['n','z'].includes(field.type)) continue;
+      const box=el('lp-'+field.key);
+      const invalid=box.value!=='' && inputNum(box.value,field.type==='z')===null;
+      box.setAttribute('aria-invalid',String(invalid));
+      if(invalid)pending.push(field.label+'의 숫자·단위를 확인하세요.');
+    }
+    const qty=n('qty'),validQty=Number.isInteger(qty)&&qty>0;
+    const mass=dr?(d.weightMode==='gross'?n('gross'):d.weightMode==='sum'?sum(n('cable'),n('tare')):null):mh?n('part'):validQty?scale(n('unit'),qty):null;
+    const lower=sum(mass,dr?z('axle'):0,z('lower'));
+    const top=sum(lower,dr?n('beam'):0,z('upper'));
+    const gross=sum(top,z('hook'),z('extra'));
+    const angled=!dr||sp;
+    const a=z('angle');
+    const theta=!angled?90:a==null?null:d.angleType==='h'?a:d.angleType==='v'?90-a:d.angleType==='a'&&!mh?90-a/2:null;
+    const validAngle=theta!==null && theta>=30 && (theta<90 || (mh&&theta===90));
+    const supported=dr?(sp||d.mode==='beam')&&['shaft','lug'].includes(d.point):mh||['choke','straight'].includes(d.hitch);
+    const sin=validAngle?Math.sin(theta*Math.PI/180):null;
+    const half=v=>scale(v,.5);
+    const inclined=v=>validAngle?scale(v,1/(2*sin)):null;
+    const staticT=dr?half(lower):inclined(lower);
+    const leg=mh&&positive(staticT)&&n('maxLeg')?Math.max(staticT,n('maxLeg')):staticT;
+    const combined=mh&&positive(top)&&n('maxTop')?Math.max(top,n('maxTop')):top;
+    const topLeg=sp?inclined(top):null;
+    const designGross=mh?sum(combined,z('hook'),z('extra')):gross;
+    const op=n('radius'),ref=n('chartRadius');
+    const validChart=!!op&&!!ref&&op<=ref&&d.chartOk==='yes'&&!!n('boom')&&text('chart')&&text('crane')&&text('support');
+    const rate=n('remaining'),delta=n('sideAngle');
+    const sideValid=d.direction==='side'&&delta&&delta<=90&&rate&&rate<=100&&text('sideDoc');
+    const adjusted=d.direction==='axial'?tons('shackle'):sideValid?scale(tons('shackle'),rate/100):null;
+    const sling=n('effective')&&n('sling')?Math.min(tons('effective'),tons('sling')):null;
+    const cut=dr&&(!n('width')||!n('span')||n('span')<=n('width'));
+    const validForce=supported&&(!angled||validAngle)&&d.balance==='yes'&&!cut&&(!dr||d.fit==='yes')&&(!mh||(text('report')&&n('maxLeg')&&n('maxTop')))&&(dr||mh||qty===1);
+    const validGear=!!validForce&&d.cert==='yes'&&text('gearRef');
+    need(positive(gross),'인양물과 용구·훅·공제량을 모두 입력하세요. 없는 자중은 0을 입력합니다.');
+    need(text('proof')&&text('sku'),'인양물 식별 정보와 중량 근거가 필요합니다.');
+    if(!mh&&!dr) {
+      need(validQty,'동시 인양 수량은 양의 정수로 적으세요.');
+      need(qty===1,'여러 본을 함께 들 때는 결속·하중 분담을 별도 검토하세요.');
+    }
+    need(supported,'현장 체결 방식과 지정 인양점을 확인하세요. 지원하지 않는 방식은 별도 검토하세요.');
+    if(angled)need(validAngle,mh?'검토서상 수평각 30~90° 범위인지 확인하세요.':'수평각 30° 이상 90° 미만의 범위에서 각도 기준을 확인하세요.');
+    if(dr) {
+      need(!cut,'드럼 외폭과 양측 수직 줄 간격을 확인하세요.');
+      stop(n('width')&&n('span')&&n('span')<=n('width'),'줄 간격이 외폭 이하입니다. 측판 간섭과 치구 도면을 재검토하세요.');
+      need(d.fit==='yes','정격 치구·지정점·측판 여유와 이탈 방지 확인이 필요합니다.');
+    }
+    if(mh){
+      need(text('report')&&text('anchorId')&&n('maxLeg')&&n('maxTop'),'맨홀 제작도·4점 검토서의 최대 줄 장력과 상부 합력이 필요합니다.');
+      stop(n('maxTop')&&positive(top)&&n('maxTop')<top,'상부 검토하중이 정적 합계보다 작습니다. 자중 포함 기준을 재확인하세요.');
+    }
+    need(validChart,'장비 번호·붐·지지 조건과 실제 반경에 맞는 정격총하중표를 대조하세요.');
+    stop(op&&ref&&op>ref,'제원표 반경이 실제 작업반경보다 작습니다. 해당 허용값을 적용할 수 없습니다.');
+    stop(positive(sling)&&n('effective')>n('sling'),'한 줄 유효 허용이 직선 정격보다 큽니다. 조립체 또는 바구니 정격 혼입을 확인하세요.');
+    need(d.balance==='yes'&&d.cert==='yes','하중 분담과 실제 결속·장구 조건을 확인하세요.');
+    need(d.dynamic==='yes'&&text('conditions')&&text('ground'),'편심·충격·현장 한계와 지반 검토 근거를 기록하세요.');
+    stop([d.balance,d.cert,d.chartOk,d.dynamic,dr?d.fit:''].includes('no'),'현물·제원 또는 적용 조건이 불일치합니다.');
+    need(text('gearRef')&&text('slingId')&&text('shackleId')&&(!sp||text('topId')),'슬링·샤클 규격 및 하중표 근거를 입력하세요.');
+    need(d.direction==='axial'||sideValid,'샤클 정렬을 확인하세요. 측하중은 해당 제품 허용각과 감하표의 잔존율이 필요합니다.');
+    stop(d.direction==='side'&&(delta>90||rate>100),'측하중 입력 범위나 제품 허용 조건을 재검토하세요.');
+    const match=(name,required,allowed,verified=true,unit='kgf')=>{
+      const filled=positive(required)&&positive(allowed);
+      const pct=filled?required/allowed*100:null;
+      const over=filled&&required>allowed*(1+1e-12);
+      const limit=filled&&!over&&required>=allowed*(1-1e-12);
+      const kind=over?'bad':limit||!filled||!verified?'wait':'ok';
+      const label=over?'용량 부족':limit?'정격 경계':!filled?'입력 필요':!verified?'근거 확인':'수치 충족';
+      if(over)stops.push(name+'의 허용값을 초과합니다. 규격 또는 인양 방법을 재검토하세요.');
+      if(limit)pending.push(name+'에 여유가 없습니다. 적용 기준과 실제 조건을 재검토하세요.');
+      if(!filled)pending.push(name+'의 하중·유효 허용값을 확인하세요.');
+      rows.push({name,required,allowed,unit,kind,label,pct});
+    };
+    match('크레인 총하중',designGross,n('capacity'),validChart&&(!mh||(!!n('maxTop')&&text('report'))),'kg');
+    if(dr) {
+      match('축·걸이 전체',mass,tons('shaftCap'),validGear);
+      match('빔 하부 하중',lower,tons('beamCap'),validGear);
+    }
+    match(dr?'하부 와이어 1줄':mh?'인양 줄 1개':'벨트 1개',leg,sling,validGear&&text('slingId'));
+    match('줄별 샤클 1개',leg,adjusted,validGear&&text('shackleId'));
+    if(sp){
+      match('상부 줄 1개',topLeg,tons('topWire'),validGear&&text('topId'));
+      match('상부 줄별 샤클',topLeg,tons('topSide'),validGear&&text('topId'));
+    }
+    if(mh) {
+      match('앵커 1개',leg,tons('anchorCap'),validGear&&text('anchorId'));
+      match('클러치 1개',leg,tons('clutchCap'),validGear&&text('anchorId'));
+    }
+    match('상부 집합부',combined,tons('master'),validGear);
+    match('전체 조립체',combined,tons('assembly'),validGear);
+    const missing=fields.filter(x=>!text(x.key)).map(x=>x.label);
+    if(missing.length)pending.push('미작성　'+missing.join(' · '));
+    const kind=stops.length?'bad':pending.length?'wait':'ok';
+    const status=kind==='bad'?'인양 보류 · 재검토':kind==='wait'?'확인 필요 · 검토 중':'입력 정격 범위 내 · 현장 승인 별도';
+    const opText=op&&ref?'작업반경 '+fmt(op)+' m / 적용표 '+fmt(ref)+' m':'작업반경·제원표 입력 전';
+    const forceLabel=dr?'하부 한 줄':mh?'한 줄 비교값':'한 줄 장력';
+    const output='<div class="dv-status '+kind+'" role="status"><b>'+status+'</b><span>'+opText+'</span></div>'+
+      '<div class="dv-stats"><span>인양물<b>'+fmt(mass)+' kg</b></span><span>장비 정적 총량<b>'+fmt(gross)+' kg</b></span><span>'+forceLabel+'<b>'+fmt(leg)+' kgf</b></span></div>';
+    const lowerFormula=dr?'하부 수직 2줄　'+fmt(lower)+' ÷ 2 = '+fmt(staticT)+' kgf':(mh?'대각 2줄 비교　':'대칭 2줄　')+fmt(lower)+' ÷ (2 × sin '+fmt(theta)+'°) = '+fmt(staticT)+' kgf';
+    const parts=[lowerFormula];
+    if(!supported||d.balance!=='yes'||(dr&&(cut||d.fit!=='yes'))||(!dr&&!mh&&qty!==1))parts.unshift('가정에 따른 참고값 · 현장 조건 확인 전 적용 금지');
+    if(dr&&sp)parts.push('빔 상부 합계　'+fmt(lower)+' + '+fmt(n('beam'))+' + '+fmt(z('upper'))+' = '+fmt(top)+' kgf');
+    if(sp)parts.push('상부 한 줄　'+fmt(top)+' ÷ (2 × sin '+fmt(theta)+'°) = '+fmt(topLeg)+' kgf');
+    if(mh)parts.push('4점 균등분담 금지 · 검토서와 정적 비교 중 큰 값 사용. 검토서 미입력 시 정적 참고값만 표시합니다.');
+    if(dr&&!sp)parts.push(d.mode==='beam'?'중앙 상부 1점　'+fmt(top)+' kgf':'상부 구성 미확인 · 하부 수직 가정만 표시');
+    if(d.direction==='side')parts.push('샤클 허용　'+fmt(tons('shackle'))+' × '+fmt(rate)+'% = '+fmt(adjusted)+' kgf');
+    const result='<div class="dv-table"><div class="dv-row dv-head"><span>검토 위치</span><span>요구 하중</span><span>유효 허용</span><span>사용률</span><span>비교</span></div>'+
+      rows.map(r=>'<div class="dv-row '+r.kind+'"><b>'+r.name+'</b><span>'+fmt(r.required)+'</span><span>'+fmt(r.allowed)+'</span><span>'+(r.pct===null?'—':fmt(r.pct)+'%')+'</span><strong>'+r.label+'</strong></div>').join('')+'</div>';
+    const figure=diagram(current,d,theta,sp,leg,topLeg);
+    const math='<div class="dv-math">'+parts.map(t=>'<div>'+t+'</div>').join('')+'</div>';
+    const alerts=[...stops,...pending];
+    const note='<p class="dv-note">장비는 kg, 나머지는 kgf 기준입니다. 1 t 정격을 1,000 kgf로 비교합니다. 표시값은 소수 셋째 자리까지 반올림하며 계산은 원값을 사용합니다. 입력 정격 비교만으로 인양을 승인하지 않습니다.</p>';
+    el('lp-output').innerHTML=output+figure+math+result+note+
+      '<div class="dv-alerts">'+alerts.map((x,i)=>'<p class="'+(i<stops.length?'bad':'wait')+'">'+safe(x)+'</p>').join('')+'</div>';
+    return {output,figure,math,result,note,alerts,kind,status,rows};
+  }
+  function diagram(job,d,theta,sp,leg,topLeg) {
+    const dr=job==='drum',mh=job==='body';
+    const p=(path,color='#225987',w=3)=>'<path d="'+path+'" stroke="'+color+'" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="'+w+'"/>';
+    const label=(x,y,s,c='#214368',align='start')=>'<text x="'+x+'" y="'+y+'" fill="'+c+'" text-anchor="'+align+'">'+safe(s)+'</text>';
+    const circle=(x,y)=>'<circle cx="'+x+'" cy="'+y+'" r="4" stroke="#714815" stroke-width="2" fill="#ffc150"/>';
+    const rect=(x,y,w,h,c='#fac161')=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="3" stroke="#284969" stroke-width="1.6" fill="'+c+'"/>';
+    const valid=theta!=null&&theta>=30&&(theta<90||mh&&theta===90);
+    let drawing='',title='',sub='';
+    if(dr) {
+      const shaft=d.point==='shaft';
+      const noMethod=!['beam','spread'].includes(d.mode);
+      title=noMethod?'드럼 운반 치구 선택':sp?'스프레더 · 상부 두 줄':'인양빔 · 중앙 한 점';
+      sub=noMethod?'치구 형식과 제조사 지정 인양점을 확인하세요.':'하부는 수직 2줄 · 축 이탈과 측판 간섭을 확인하세요.';
+      drawing=rect(156,116,116,45,'#385978');
+      for(let x=162;x<272;x+=6)drawing+=p('M'+x+' 119v39','#86afd0',2);
+      drawing+=rect(143,102,13,73,'#d39b62')+rect(272,102,13,73,'#d39b62');
+      if(!noMethod) {
+        if(sp) drawing+=p('M116 79L214 14L312 79','#1763ab',4)+circle(214,14)+label(12,30,'상부 θ '+(valid?fmt(theta)+'°':'—'))+label(417,29,'상부 한 줄','#225987','end')+label(417,47,fmt(topLeg)+' kgf','#225987','end');
+        else drawing+=p('M214 13V76','#225987',5)+circle(214,13)+label(230,37,'상부 1점');
+        drawing+=rect(106,73,216,12)+p('M116 85v53M312 85v53','#146e77',4)+circle(116,85)+circle(312,85);
+      }
+      if(shaft)drawing+=rect(95,135,238,7,'#efaf50')+rect(99,129,7,19)+rect(322,129,7,19);
+      if(d.point==='lug')drawing+=p('M117 138H142 M285 138H311','#d38d2b',6);
+      if(!noMethod&&(shaft||d.point==='lug'))drawing+=circle(116,138)+circle(312,138);
+      drawing+=label(6,109,'하부 수직','#05675b')+label(6,126,fmt(leg)+' kgf','#05675b')+label(418,160,shaft?'관통축':d.point==='lug'?'지정 걸이':'체결부 확인','#8d4213','end');
+    } else {
+      title=mh?'맨홀 · 지정 4점':'직관 · 양쪽 지지';
+      sub=mh?'4점의 배치 그림입니다. 검토서의 최대 줄 장력과 대조하세요.':'좌우 대칭인 두 줄의 수평각 θ를 사용합니다.';
+      const run=mh?94:valid?Math.min(127,100/Math.tan(theta*Math.PI/180)):90;
+      const tip=mh?17:valid?116-run*Math.tan(theta*Math.PI/180):16;
+      if(mh) {
+        drawing+=rect(104,122,191,45,'#c7d9e9')+p('M104 122l32 -29H327L295 122H104M327 93v44l-32 30','#2c506e',2);
+        drawing+='<polygon points="156,114 173,100 282,100 265,114" fill="#73879c"/>';
+        for(const [x,y] of [[120,122],[280,122],[148,93],[312,93]])drawing+=p('M214 17L'+x+' '+y)+circle(x,y);
+      } else {
+        drawing+=rect(59,116,310,36,'#a7c8e4')+p('M'+(214-run)+' 116L214 '+tip+'L'+(214+run)+' 116','#1763ab',4);
+        for(const x of [214-run,214+run])drawing+=p('M'+x+' 117v34','#d88014',6)+circle(x,116);
+        drawing+=p('M214 '+tip+'V116','#7797af',1);
+      }
+      drawing+=circle(214,tip)+label(9,26,'수평 θ '+(valid?fmt(theta)+'°':'—'))+label(418,26,mh?'수직 이탈 β '+(valid?fmt(90-theta)+'°':'—'):'벌림 α '+(valid?fmt(180-2*theta)+'°':'—'),'#753e9c','end');
+    }
+    return '<figure class="dv-figure"><figcaption>'+title+'　<span>검토용 개념도 · 축척 없음</span></figcaption><svg viewBox="0 0 428 181" role="img" aria-label="'+title+'">'+drawing+'</svg><small>'+sub+'</small></figure>';
+  }
+  const readPlan=()=>{ for(const box of form.querySelectorAll('[data-lp]'))state()[box.dataset.lp]=box.value.trim(); };
+  const selectJob=job=>{
+    current=job;
+    shareField.hidden=true;shareFeedback.textContent='';
+    el('lp-message').textContent='';
+    if(state().date===undefined)state().date=workDate.value;
+    renderPlan();
+  };
+  form.addEventListener('input',e=>{
+    if(!e.target.dataset.lp)return;
+    readPlan();
+    el('lp-message').textContent='';
+    const k=e.target.dataset.lp;
+    const reset=key=>{if(el('lp-'+key)){el('lp-'+key).value='';state()[key]='';}};
+    if(['radius','chartRadius','capacity','boom','crane','support'].includes(k))reset('chartOk');
+    if(['angle','sling','effective','shackle','sideAngle','remaining','slingId','shackleId','span','width','topWire','topSide','mode'].includes(k))reset('cert');
+    if(['width','span'].includes(k))reset('fit');
+    if(k==='sideAngle'){reset('remaining');reset('sideDoc');}
+    if(['unit','part','cable','gross','tare','qty','angle','upper','lower','axle','beam'].includes(k))reset('dynamic');
+    if(e.target.tagName!=='SELECT')evaluate();
+  });
+  form.addEventListener('change',e=>{
+    const key=e.target.dataset.lp;
+    if(!key)return;
+    readPlan();
+    if(['weightMode','mode','point','direction','angleType','hitch'].includes(key)){
+      const d=state();
+      if(key==='weightMode')for(const k of ['gross','cable','tare'])delete d[k];
+      if(key==='angleType')delete d.angle;
+      if(key==='direction')for(const k of ['sideAngle','remaining','sideDoc'])delete d[k];
+      if(key==='mode')for(const k of ['angle','angleType','topWire','topSide','topId','beamCap','beam','fit'])delete d[k];
+      if(key==='point')for(const k of ['shaftCap','axle','fit'])delete d[k];
+      if(key==='hitch')delete d.effective;
+      if(key!=='weightMode')delete d.cert;
+      renderPlan();
+      el('lp-'+key).focus({preventScroll:true});
+    }else evaluate();
+  });
+  el('lp-types').addEventListener('click',e=>{if(e.target.dataset.job)selectJob(e.target.dataset.job);});
+  el('lp-clear').onclick=()=>{
+    if(!window.confirm(jobs[current]+' 작성 내용을 초기화할까요? 다른 품목은 유지됩니다.'))return;
+    plans[current]={}; selectJob(current);
+  };
+  el('lp-store').onclick=()=>{
+    readPlan();
+    const payload={format:'lift-plan-v1',job:current,values:Object.fromEntries(fields.map(x=>[x.key,state()[x.key]||'']))};
+    const link=document.createElement('a');
+    link.href=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}));
+    link.download='중량물_작업계획서_'+jobs[current].replaceAll(' ','_')+'_'+(state().date||'작업일미정')+'.json';
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+    el('lp-message').textContent='작성본 저장 요청 · 이 파일로 다시 편집할 수 있습니다.';
+  };
+  el('lp-restore').onclick=()=>el('lp-file').click();
+  el('lp-file').onchange=async e=>{
+    const file=e.target.files[0];
+    if(!file)return;
+    e.target.value='';
+    const msg=el('lp-message');
+    try{
+      if(file.size>150000)throw Error();
+      const obj=JSON.parse(await file.text());
+      if(obj?.format!=='lift-plan-v1'||!Object.hasOwn(jobs,obj.job)||typeof obj.job!=='string'||!obj.values||Array.isArray(obj.values)||typeof obj.values!=='object')throw Error();
+      const job=obj.job,previous=plans[job],before=current;
+      const imported=Object.create(null);
+      for(const [key,val] of Object.entries(obj.values)){
+        if(!/^[a-zA-Z][a-zA-Z0-9]{0,31}$/.test(key)||typeof val!=='string'||val.length>800)throw Error();
+        imported[key]=val;
+      }
+      if(Object.entries(previous).some(([k,v])=>v&&k!=='date')&&!window.confirm(jobs[job]+'의 현재 입력을 저장본으로 바꿀까요?'))return;
+      try{
+        plans[job]=imported;
+        current=job;
+        renderPlan();
+        if(Object.keys(imported).length!==fields.length||fields.some(f=>!Object.hasOwn(imported,f.key)||el('lp-'+f.key).value!==imported[f.key]))throw Error();
+      }catch{
+        current=before;
+        plans[job]=previous; renderPlan(); throw Error();
+      }
+      msg.textContent=jobs[job]+' 작성본을 불러왔습니다. 현장 조건을 다시 대조하세요.';
+      el('planner').scrollIntoView();
+    }catch{msg.textContent='저장본의 형식이나 값이 맞지 않습니다. 이 화면에서 저장한 JSON 파일을 선택하세요.';}
+  };
+  function printOnly(markup,docTitle) {
+    const sheet=el('desk-print');
+    sheet.innerHTML=markup;
+    printing=true;
+    const priorTitle=document.title;
+    document.title=docTitle;
+    document.body.classList.add('desk-printing');
+    function finish(){
+      window.removeEventListener('afterprint',finish);
+      document.body.classList.remove('desk-printing');
+      printing=false;
+      document.title=priorTitle;
+      sheet.replaceChildren();
+    }
+    window.addEventListener('afterprint',finish);
+    try {if(!nativePrint)window.print();} catch(err) {finish();throw err;}
+  }
+  function printPlan(){
+    readPlan();
+    const report=evaluate(),d=state();
+    let at=0;
+    const tables=[...form.querySelectorAll('.df-sec')].map(section=>{
+      const count=section.querySelectorAll('[data-lp]').length;
+      const items=fields.slice(at,at+count);
+      at+=count;
+      return '<section class="record-section"><h3>'+safe(section.querySelector('h3').innerText)+'</h3><dl>'+items.map(field=>{
+        const val=d[field.key];
+        const shown=val&&typeof field.type==='object'?field.type[val]:val;
+        return '<div class="'+(field.type==='memo'||shown?.length>23?'record-wide':'')+'"><dt>'+field.label+'</dt><dd>'+safe(shown||'미기재')+(shown&&field.unit?' '+field.unit:'')+'</dd></div>';
+      }).join('')+'</dl></section>';
+    });
+    const title='중량물 취급 작업계획서 · '+jobs[current];
+    const top='<h1>'+title+'<small>현장 검토용　'+safe(d.date||'작업일 미기재')+'</small></h1>';
+    const signs='<div class="signs">작성　　　　　　　　 (서명)　　　 검토　　　　　　　　 (서명)　　　 승인　　　　　　　　 (서명)</div>';
+    printOnly(top+report.output+tables.slice(0,4).join('')+
+      '<div class="record-check"><h2>하중 검토 · '+jobs[current]+'　'+safe(d.sku||'식별 번호 미기재')+'</h2><div class="record-load">'+report.figure+'<div>'+report.result+report.math+'</div></div>'+report.note+'</div>'+
+      '<p class="record-note">'+methodText[current]+'</p>'+tables[4]+
+      (report.alerts.length?'<p class="record-hold"><b>미결 사항</b>　'+report.alerts.map(safe).join(' / ')+'</p>':'')+
+      '<p>정격총하중은 훅과 달기구를 포함합니다. 작업계획도·제원표·체결 자료를 별도 첨부하고 현장 상태를 확인한 후 승인 절차를 거칩니다.</p>'+signs,title);
+  }
+  el('lp-print').onclick=el('lp-print2').onclick=printPlan;
+  // The stage and trade dimensions are independent. Each inspection lot retains its own readings.
+  const phases={all:'전체 절차',plan:'착공 전',start:'작업 착수',monitor:'시공·검측',restart:'보완·재검측',close:'종료·준공'};
+  const process=[
+    ['plan','검측 시점 협의','설계도서·시방서와 검사·시험계획을 대조합니다. 매몰 전 확인점, 입회자, 계측기와 촬영 위치를 정합니다. 감리 대상은 D−4 감리활동 현장계획서 제출, D−3 회신 확인, D−1 배치계획서와 작업통보서 발행·승인을 확인합니다.'],
+    ['start','입회와 안전 확인','승인 배치도·실제 인원·QR과 TBM을 확인합니다. 계측기 번호·교정 상태, 접근로·사다리·방호를 대조합니다. 현장에서 직접 재기 전에는 장비와 작업을 멈추고 안전 상태를 확인합니다.'],
+    ['monitor','시공사 자체점검','시공관리책임자가 먼저 검사합니다. 시공품질 검사표의 시공자란을 작성하고 검측목록과 함께 검측요청서(2-6호)에 붙여 책임감리원에게 제출합니다.'],
+    ['monitor','감리 확인검측','책임감리원이 요청 내용을 검토하고 원칙적으로 시공관리책임자 입회하에 확인합니다. 시공자·감리자 칸에 각각 기록하고 검사표를 결과통보서(2-6호)에 붙입니다. 덮으면 볼 수 없는 부분은 다음 공정 전에 확인합니다.'],
+    ['restart','부적합 관리','△·×는 부적합사항 발행·관리대장에 번호, 장소, 지적일, 내용과 조치를 남겨 결과통보서에 첨부합니다. 불합격 사항은 감리일지·보고서에도 기록합니다. 보완 후 재검측 일자·항목·측정값·결과와 감리원 확인을 남깁니다.'],
+    ['close','기록과 인계','검측대장(2-5호)과 목록, 사진대장(2-7호), 검사 종합표·부적합대장을 정리합니다. 검측목록은 시공사와 감리업자가 각 1부 보관합니다. 매몰부 사진과 검측기록, 시험 성적, 변경도면을 기성·준공 자료와 대조합니다.']
+  ];
+  const inspections={
+    pipe:['관로','긍장 30 m마다 1회 + 관종·규격·배열·깊이·굴곡 등 조건 변경 지점마다','굴착 후, 관을 덮기 전, 각 층 다짐 후와 보호판 매설 전','검측봉 눈금·관 배열과 이격, 횡단부·매설물 보강, 접속부 방수, 전 공수 도통시험','120',
+      '굴착 깊이|m|★','굴착 폭·바닥 고르기|m|☆','관종·단수·좌우 간격|mm|','굽힘반경|m|☆','이음관·방수·고정|상태|☆','층별 다짐도|%|★','고압 보호판과 관 상단 이격|mm|★','저압 표지시트와 관 상단 이격|mm|★','보호판·표지시트 폭|mm|☆','도통시험 결과·공수|공|'],
+    body:['맨홀','맨홀마다 1회 · 개소 번호별로 구분','기초 타설 전, 하부 블록 안착 후, 접합·접지 매몰 전과 덮개 설치 후','기초와 수평, 인양점, 접합면과 관로구, 접지저항 계기와 측정 위치, 덮개 고정·돌출','122',
+      '굴착 깊이|m|★','굴착 저폭|m|☆','기초 재료·두께|mm|','하부 블록 수평·접합면|상태|','앵커·와이어로프 규격|mm|','접지저항|Ω|★','덮개 고정볼트 수·방향|개|★','뚜껑 높이차·수평|mm|☆','관로구 침하방지·굴곡|상태|☆'],
+    pull:['케이블 포설','관로는 포설 시점·구간별 1회, 전력구는 조장 단위 1회. 접속은 개소마다 1회','포설 전 배치와 무인 상태, 포설 중 장력계 기록, 정지·장력 제거와 출입허가 확인 후 실측','드럼·장력계·보호관·롤러, 여유장·곡률, 절단부 방수, 접속·접지와 시험 장면','123',
+      '인입·인출구 보호와 통신|상태|☆','포설 속도|m/min|','허용 포설장력·최대 계기값|kgf|☆','접속 여유장|m|','맨홀 오프셋|mm|☆','최소 굽힘반경|mm|☆','회선 간격·배열·크리트|mm|','접지저항·구간 길이 환산|Ω/km|★','잔재 절단면 방수|상태|'],
+    electric:['접속·기기','접속 개소마다 1회, 변압기·기기마다 1회','설치 전 기초, 압축·접지 은폐 전과 시험 완료 시','접속자 자격, 다이스·압축·중성선, 기초 수밀, 식별표·외함, 상확인·저항 및 시험 성적서','124',
+      '기초대 노출 높이|mm|★','관로 연결부 수밀|상태|☆','볼트·케이블 곡률·엘보 장력|상태|☆','개폐기 상 확인|결과|☆','변압기 권선저항·측정단자|Ω|★','기기 접지저항|Ω|★','다이스·접속 압축 횟수|회|☆','절연내력 시험 성적|문서|☆'],
+    low:['저압선로','설비·구간과 접속 개소를 구분해 해당 검측 단위 적용','접속함과 입상관 마감 전, 방수 및 전기시험 시','자재 규격, 방수·절연 처리, 접속함 높이와 접지·누설 측정 및 기기 식별','125',
+      '저압선 규격·중성선|㎟|☆','접속함 방수·절연처리|상태|☆','접속함 접지저항|Ω|★','누설전류|mA|★','대지 유기전압|V|★','입상관 접속과 접지저항|Ω|★'],
+    bore:['지향성 압입','관로의 검측 단위와 승인된 압입 시공·시험계획 확인','부지 조성, 경로·확공·세척, 융착과 보호관 인입 전후','노선 측량·장애물, 로드·확공기, 압력 기록, 융착 결과와 인입 완료','121',
+      '경로 측량·장비 지반|상태|☆','비트·로드·펌프 연결|상태|☆','확공 속도·수압·혼합액|계기|☆','확공기 마모·세척|상태|☆','보호관 융착·인입|기록|☆','폐기물 처리·정리|증빙|'],
+    traffic:['포장복구','1일 포장 단위(30 m 이내) 1회 · 구간이 길면 나누어 기록','복구 전 기층 확인, 층별 다짐 후, 포장 완료·통행 개방 전','복구 폭·두께와 층별 상태, 시험 결과, 맨홀 주변 단차, 잔여 방호와 최종 전경','95 · 설계 및 도로관리청 조건',
+      '복구 길이·폭|m|','기층·표층 두께|mm|','층별 다짐 시험|%|','맨홀부 단차·균열|mm|','차선·보행로·통제 해제|상태|']
+  };
+  const records={};
+  let trade='pipe',phase='all',lot=0;
+  const getSet=()=>records[trade]??=( [{date:workDate.value}] );
+  const qdata=()=>getSet()[lot];
+  const qbox=el('qi-data');
+  const qTabs=el('qi-types');
+  function flow(){
+    shareField.hidden=true;shareFeedback.textContent='';
+    el('qi-stages').innerHTML=switches(phases,phase,'data-phase');
+    el('qi-flow').innerHTML=process.map(([key,title,action],i)=>{
+      const num=String(i+1).padStart(2,'0');
+      return phase==='all'||phase===key?'<article><h3><small>'+num+'</small>'+title+'</h3><p>'+action+'</p></article>':'';
+    }).join('');
+    el('qi-flow').insertAdjacentHTML('beforeend','<div class="qi-safe"><b>직접 검측 전 작업 정지</b>　장비 가동 중에는 안전구역에서 계기·기록으로 확인합니다. 포설 중 맨홀 진입을 금지하며, 정지·잔류에너지 통제 후 출입절차를 다시 확인합니다. 감리업무일지(2-3호)와 일일 체크리스트(2-4호)는 작업 후 7영업일 이내 한전 파트너스에 입력합니다.</div>');
+  }
+  const verdict={'':'미확인',ok:'○ 적정',fix:'△ 사후보완',redo:'× 재시공',na:'비대상'};
+  const overall={'':'판정 대기',pass:'합격',fail:'불합격'};
+  function qInput(k,name,kind='text',hint='') {
+    const value=qdata()[k]??'';
+    const attr=' data-q="'+k+'" aria-label="'+safe(name)+'" autocomplete="off"';
+    if(typeof kind==='object')return '<select'+attr+'>'+options(kind,value)+'</select>';
+    if(kind==='memo')return '<textarea'+attr+' maxlength="800" rows="2" placeholder="'+hint+'">'+safe(value)+'</textarea>';
+    return '<input type="'+kind+'"'+attr+' maxlength="160" placeholder="'+hint+'" value="'+safe(value)+'">';
+  }
+  const qField=(key,label,type,hint)=>'<label class="df"><span>'+label+'</span>'+qInput(key,label,type,hint)+'</label>';
+  const qInfo=[['project','공사명'],['area','구간·개소·측점'],['serial','검측대장·요청 번호'],['drawing','기준 도면·시방'],['tool','계측기·교정일'],['builder','시공관리책임자'],['inspector','확인 감리원'],['sent','결과 통보일','date']];
+  const corrective=[['defect','부적합 번호·장소·지적일'],['action','시정 내용·조치일'],['retest','재검측일','date'],['confirm','재검측 항목·실측·결과·확인자']];
+  function recordRows(){
+    return [...inspections[trade].slice(5),...(qdata().custom||[])];
+  }
+  function reviewQi(){
+    const d=qdata();
+    const rows=recordRows();
+    const bad=[],need=[];
+    let answered=0;
+    rows.forEach((r,i)=>{
+      const a=d['a'+i],b=d['b'+i],s=d['site'+i],t=d['read'+i],c=d['spec'+i],p=d['photo'+i];
+      if(['fix','redo'].includes(a)||['fix','redo'].includes(b))bad.push(i+1);
+      const numeric=r.endsWith('|★')&&((a!=='na'&&!/[0-9]/.test(s||''))||(b!=='na'&&!/[0-9]/.test(t||'')));
+      const missing=numeric||!a||!b||!c||!p||(a!=='na'&&!s)||(b!=='na'&&!t)||((a==='na')!==(b==='na'));
+      if(missing)need.push(i+1);else answered++;
+    });
+    const issue=bad.length>0;
+    const headerMissing=qInfo.slice(0,7).filter(([k])=>!d[k]).length||!d.date;
+    const problems=[];
+    if(headerMissing)problems.push('기본 정보 미작성');
+    if(need.length)problems.push('미작성·수치 누락·불일치 '+need.join(', ')+'번');
+    if(issue)problems.push('보완·재시공 '+bad.join(', ')+'번');
+    if((issue||d.result==='fail')&&corrective.some(([k])=>!d[k]))problems.push('부적합대장·재검측 기록 확인');
+    const canPass=!headerMissing&&!issue&&!need.length&&rows.some((_,i)=>d['b'+i]==='ok');
+    if(d.result==='pass'&&!canPass){d.result='';qbox.querySelector('[data-q=result]').value='';}
+    qbox.querySelector('[data-q=result] option[value=pass]').disabled=!canPass;
+    el('qi-summary').textContent='기록 '+answered+' / '+rows.length+'건　'+(problems.join(' · ')||(!canPass?'검측 대상 확인':'기재사항 확인 · 최종 판정은 감리원 책임'));
+    el('qi-summary').className=issue?'qi-safe bad':'qi-safe';
+    for(const input of qbox.querySelectorAll('.qi-line select'))input.dataset.status=input.value;
+    return {problems,canPass};
+  }
+  const tradeNames=Object.fromEntries(Object.entries(inspections).map(([key,arr])=>[key,arr[0]]));
+  const legend='★ 측정치 기록　☆ 필수 확인　○ 적정　△ 사후보완　× 재시공';
+  const headings=['검사항목 · 단위','설계·시방 기준','시공자 실측·확인','자체점검','감리원 실측·계측','확인검측','사진·성적서 번호'];
+  function showQi(){
+    const [name,freq,when,photos,page]=inspections[trade],d=qdata();
+    el('qi-date').value=d.date||'';
+    shareField.hidden=true;shareFeedback.textContent='';
+    qTabs.innerHTML=switches(tradeNames,trade,'data-trade');
+    const controls='<div class="qi-control"><strong>'+name+' 검측</strong><select aria-label="검측 기록 선택" id="qi-lots">'+options(Object.fromEntries(getSet().map((entry,i)=>[String(i),(i+1)+'차 기록 · '+(entry.area||'위치 미입력')])),String(lot))+'</select><button class="button" id="qi-add">＋ 구간·개소 추가</button><small>현재 창에서만 유지됩니다. 새로고침 전에 인쇄하거나 PDF로 저장하세요.</small></div>';
+    const guide='<div class="qi-guide"><div><b>검측 단위</b>'+freq+'</div><div><b>확인 시점</b>'+when+'</div><div><b>사진·증빙</b>'+photos+'</div></div>';
+    const meta='<div class="df-grid">'+qInfo.map(x=>qField(...x)).join('')+'</div>';
+    const table=recordRows().map((row,i)=>{
+      const [item,unit,flag]=row.split('|');
+      const ref=flag==='★'?'측정치':'값·결과';
+      const cell=(k,j,type,hint)=>'<label><span>'+headings[j]+'</span>'+qInput(k+i,item+' '+headings[j],type,hint)+'</label>';
+      return '<div class="qi-line"><b><em>'+(i+1)+'</em> '+flag+safe(item)+' <small>'+safe(unit)+'</small></b>'+
+        cell('spec',1,'text','기준·근거')+cell('site',2,'text',ref)+cell('a',3,verdict)+cell('read',4,'text',ref)+cell('b',5,verdict)+cell('photo',6,'text','번호·제외 사유')+'</div>';
+    }).join('');
+    qbox.innerHTML=guide+controls+meta+
+      '<div class="qi-tools"><strong>'+legend+'</strong><span>비대상은 양쪽 모두 선택하고 기준과 제외 사유를 기록하세요. 기준서 '+page+'쪽 참조</span></div>'+
+      '<div class="qi-line qi-head">'+headings.map(s=>'<b>'+s+'</b>').join('')+'</div>'+table+
+      '<div class="qi-control"><input maxlength="60" aria-label="추가 검사항목과 단위" id="qi-extra" placeholder="추가 항목명 (단위)"><button class="button" id="qi-append">＋ 항목 추가</button>'+
+      '<button class="button" id="qi-repeat">재검측표 추가</button></div>'+
+      '<div class="df-sec"><h3>종합 판정 · 부적합 관리</h3><div id="qi-summary" role="status"></div>'+
+      '<div class="df-grid">'+qField('result','감리원 종합 판정',overall)+qField('remarks','특기사항·관련 대장')+qField('sentTo','통보 대상')+qField('ledger','사진대장·일지 번호')+
+      corrective.map(x=>qField(...x)).join('')+'</div><p>△·×는 최초 기록을 남기고 재검측표를 추가하세요. 재검측표에는 기본 정보와 검사 기준만 복사합니다. 종합 판정은 감리원이 별도로 결정합니다.</p></div>'+
+      '<div class="desk-bottom"><button class="button primary" id="qi-print2">이 검측표만 인쇄 · PDF</button></div>';
+    reviewQi();
+  }
+  function addLot(repeat){
+    const old=qdata(),next={};
+    for(const key of ['project','drawing','builder','inspector'])next[key]=old[key]||'';
+    if(repeat){
+      next.area=old.area||'';
+      next.custom=[...(old.custom||[])];
+      next.remarks='재검측 · 원 기록 '+(lot+1)+'번 '+(old.serial||'');
+      recordRows().forEach((_,i)=>next['spec'+i]=old['spec'+i]||'');
+    }else next.date=old.date;
+    lot=getSet().push(next)-1;
+    showQi();
+    el('qi-date').focus();
+  }
+  function updateQi(e) {
+    const k=e.target.dataset.q;
+    if(!k)return;
+    const d=qdata();
+    const value=e.target.value.trim();
+    if(k!=='result'&&d[k]!==value&&d.result==='pass'){
+      d.result='';qbox.querySelector('[data-q=result]').value='';
+    }
+    d[k]=value;
+    if(k==='area')el('qi-lots').options[lot].textContent=(lot+1)+'차 기록 · '+(d.area||'위치 미입력');
+    reviewQi();
+  }
+  qbox.addEventListener('input',updateQi);
+  qbox.addEventListener('change',e=>{
+    if(e.target.id==='qi-lots'){lot=Number(e.target.value);showQi();}
+    else updateQi(e);
+  });
+  el('qi-date').dataset.q='date';
+  el('qi-date').onchange=updateQi;
+  el('qi-date').oninput=updateQi;
+  qbox.addEventListener('click',e=>{
+    if(e.target.id==='qi-add')addLot(false);
+    if(e.target.id==='qi-repeat')addLot(true);
+    if(e.target.id==='qi-print2')printQi();
+    if(e.target.id==='qi-append'){
+      const extra=el('qi-extra');
+      const value=extra.value.trim().replaceAll('|','·');
+      if(!value){extra.focus();return;}
+      (qdata().custom??=[]).push(value+'||');
+      showQi();
+      qbox.querySelector('[data-q="spec'+(recordRows().length-1)+'"]').focus();
+    }
+  });
+  const lastLot={};
+  qTabs.addEventListener('click',e=>{
+    if(!e.target.dataset.trade)return;
+    lastLot[trade]=lot;
+    trade=e.target.dataset.trade;
+    lot=lastLot[trade]??0;
+    showQi();
+  });
+  el('qi-stages').addEventListener('click',e=>{if(e.target.dataset.phase){phase=e.target.dataset.phase;flow();}});
+  function printQi(){
+    reviewQi();
+    const d=qdata(), title='시공품질 검사표 · '+tradeNames[trade], fill=k=>safe(d[k]||'—');
+    const line=(array,tag='td')=>'<tr>'+array.map(val=>'<'+tag+'>'+val+'</'+tag+'>').join('')+'</tr>';
+    const meta=items=>'<section class="record-section"><dl>'+items.map(([key,label])=>'<div><dt>'+label+'</dt><dd>'+fill(key)+'</dd></div>').join('')+'</dl></section>';
+    const table='<table><thead>'+line(headings,'th')+'</thead><tbody>'+recordRows().map((r,i)=>{
+      const [name,unit,flag]=r.split('|');
+      return line([(i+1)+'. '+flag+safe(name)+' '+safe(unit),fill('spec'+i),fill('site'+i),verdict[d['a'+i]||''],fill('read'+i),verdict[d['b'+i]||''],fill('photo'+i)]);
+    }).join('')+'</tbody></table>';
+    printOnly('<h1>'+title+'<small>현장 기록 '+(lot+1)+'　작업일 '+fill('date')+'</small></h1>'+
+      meta(qInfo)+'<p>'+inspections[trade][1]+'　'+legend+'</p>'+table+
+      '<p class="record-hold"><b>감리원 종합 판정　'+overall[d.result||'']+'</b>　'+safe(el('qi-summary').textContent)+'</p>'+
+      meta([['remarks','특기사항'],['sentTo','통보 대상'],['ledger','사진대장·일지'],...corrective])+
+      '<p>감리업무 수행기준 22차 참조 · 현장 보조 기록용. 검측요청서와 결과통보서, 시공품질 검사표, 사진대장 및 해당 부적합 관리대장을 공식 서식에 반영합니다.</p>'+
+      '<div class="signs">시공관리책임자　　　　　　　　　 (서명)　　　　 감리원　　　　　　　　　　 (서명)</div>',title);
+  }
+  el('qi-print').onclick=printQi;
+  // Each callout is paired with one field observation and one evidence request.
+  const scenes={
+    space:['맨홀 앞','진입 전 · 개구부와 밀폐공간','#09675f','정오표 27~28쪽 · 12월 Guide 69~71·74쪽','허가·측정값·환기·감시인·구조체계 중 하나라도 불확실하면 들어가지 않습니다. 이상 시 즉시 대피하고 무보호 구조 진입을 금지합니다.','방호 전경, 서명한 허가서, 시각별 측정값, 환기와 구조장비','DAY-022',
+      [108,144,'방호부터 설치','전용 개방기로 열고 덮개는 움직이지 않게 거치합니다. 개구부 전체에 견고한 추락 방호를 유지하고 보행로를 분리합니다.'],
+      [255,33,'구조 준비와 고정 사다리','구조용 삼각대·회수장치, 구조용 호흡보호구와 연락체계를 확인합니다. 고정 사다리로 출입하고 케이블·행거를 밟지 않습니다.'],
+      [77,249,'깨끗한 외기 공급','배기원과 흡입구를 분리하고 사각지대까지 환기합니다. 12월 Guide의 작업 전 30분과 작업 중 연속 환기를 적용하고 실제 공기 상태를 검증합니다.'],
+      [413,72,'허가·공기 측정','승인·서명한 허가서와 점검표를 게시합니다. 지정 측정자가 허가 전·진입 직전·중단 후 재개 전에 산소·CO₂·H₂S·CO·가연성가스 등을 측정·평가하고 기록합니다.'],
+      [511,124,'지상 감시인 전담','출입자와 시각을 기록하고 무전 교신·경보와 비상연락을 확인합니다. 작업자는 측정기를 휴대합니다. 감시인은 자리를 비우지 않습니다.']],
+    truck:['작업차량','정차 · 지지와 후진 준비','#9c490e','정오표 5~6·10~11·26쪽 · 12월 Guide 64쪽','지반 침하, 받침판 들뜸, 인터록 무력화, 유도자 시야 단절 시 정지합니다. 지지장치를 편 상태로 이동하지 않습니다.','양측 전 바퀴와 고임목, 전개 폭, 받침판 접지, 장비번호와 안전장치 시험 기록','EQP-022',
+      [140,237,'주차 후 구름 방지','주차제동 후 모든 바퀴 앞뒤에 해당 규격 고임목을 밀착합니다. 이동 준비를 마친 뒤 연결줄이나 후크 공구로 회수합니다.'],
+      [412,242,'지반과 받침판','경계석·공동·굴착 단부를 피합니다. 지지력과 반력을 검토하고 받침판 전면이 지면에 닿는지, 장비가 수평인지 확인합니다.'],
+      [306,169,'아웃트리거 조작','2인 1조로 협착 구역을 비우고 실제 인출량을 제원표와 맞춥니다. 오토홀더 해제와 스위치 상태를 확인하고 인터록 우회를 금지합니다.'],
+      [209,74,'장비와 운전자','차량·조종자격과 검사 유효성, 권과·과부하 방지, 비상정지와 제동 기능을 확인합니다. 활선 근접 시 승인된 방호·접지 계획도 대조합니다.'],
+      [531,119,'후진은 별도 단계','후방센서·카메라·경보음을 확인합니다. 지지장치 회수와 이동 준비 후 후진 동선을 비우고 운전자가 볼 수 있는 안전한 측방에서 유도합니다.']],
+    lift:['중량물','관로 인양 · 체결과 통제','#6a3aab','정오표 10~11·14~15·29쪽 · 12월 Guide 113~114쪽','줄 쏠림·흔들림, 손상, 하중 불명, 통제선 침범, 신호 단절 시 즉시 중지하고 안전하게 내린 뒤 재검토합니다.','제원표 해당 행, 하중 근거, 태그·핀·걸쇠 근접 사진과 인양 경로 전경','SUB-013',
+      [82,81,'장비와 계획 일치','실제 인양물·장구 자중, 붐 길이, 작업경로상 반경·인출량, 지반을 확인합니다. 현장에서 장비·사람 이동 경로와 통제선을 계획도에 표시합니다.'],
+      [315,49,'훅과 집합부','해지장치가 닫히고 정상 복귀하는지 확인합니다. 집합구 정격과 훅 안착, 샤클 핀의 완전 체결·풀림 방지를 점검합니다.'],
+      [172,126,'두 지지점과 결속','그림은 직관 한 본의 개념도입니다. 지정 위치, 중심·미끄럼 방지, 각도별 장력과 실제 걸이법 허용값을 대조하고 찢김·마모·소선 파단을 점검합니다.'],
+      [442,205,'하부와 선회 구역 비움','작업지휘자와 양중 신호수를 정하고 하부·측방·선회 경로를 비웁니다. 시험 인양으로 균형과 지지 상태를 확인합니다.'],
+      [205,255,'안착 후 해체','받침대·고임목을 먼저 두고 안정된 안착과 구름 방지를 확인한 뒤 해체합니다. 손·발을 관 아래에 넣지 않습니다.']],
+    dig:['관로 굴착','터파기 · 매몰 전 검측','#a1450e','정오표 10·13·29쪽 · 12월 Guide 113~114·134~135쪽','예상하지 못한 매설물, 지반 균열·용수, 흙막이 변형, 작업반경 내 접근이 있으면 중지·대피하고 조치 후 재확인합니다.','매설물 표시, 흙막이·이격과 전경, 관 배열·눈금이 보이는 매몰 전 실측','EXC-002',
+      [428,222,'매설물 선확인','도면·관리자 협의와 탐사·시험굴착 결과를 현장 표시와 대조합니다. 기존 케이블·가스관 방호와 지지 상태를 확인합니다.'],
+      [134,69,'장비 회전반경 통제','장비와 굴착단 이격·지지를 검토하고 버킷 잠금과 후방장치를 확인합니다. 유도자는 운전자 시야 안, 회전·이동 범위 밖에 섭니다.'],
+      [330,150,'개구부와 우회로','견고한 방호와 경고 표시, 야간 시인성을 확보하고 보행자·차량 동선과 안전한 출입설비를 분리합니다.'],
+      [206,253,'붕괴와 침수 방지','지반과 깊이에 맞는 승인 구배 또는 흙막이·버팀을 적용합니다. 굴착토·자재를 가장자리에 쌓지 않고 배수와 변형을 점검합니다.'],
+      [353,267,'덮기 전에 확인','장비를 정지하고 안전을 확보한 뒤 관 간격·깊이·굽힘과 접합을 검측합니다. 층별 다짐과 보호판·표지시트 이격을 기록합니다.']],
+    pull:['케이블 포설','드럼 → 맨홀 → 윈치','#135eac','정오표 27~28쪽 · 포설 사례 DAY-011~015 · 감리기준 123쪽','내부 인원 미확인, 무전 두절, 이상 장력이나 이탈이 발생하면 구동을 멈춥니다. 정지·잔류장력 통제·허가 재확인 전 진입하지 않습니다.','드럼 고정, 인입부 보호, 구간별 퇴거 확인과 무전 시험, 장력계 최고값','DAY-011',
+      [51,69,'드럼 지지와 제동','드럼 한 통을 허용하중에 맞는 포설대에 안착하고 축 이탈 방지와 제동을 확인합니다. 운반 치구와 회전용 지지대를 구분합니다.'],
+      [163,180,'인입부 보호','롤러·활차·보호관 위치와 고정, 굽힘반경과 포설축을 대조합니다. 회전부와 팽팽한 선 안쪽을 비웁니다.'],
+      [267,257,'모든 구간 내부 무인','맨홀·전력구마다 작업자와 공구 철수를 확인합니다. 출입구를 지키고 확인 신호가 모두 모인 후 구동합니다.'],
+      [400,80,'한 신호로 구동','드럼 측·중간·윈치 측 무전을 시험하고 지휘자와 정지 신호를 통일합니다. 이상 신호는 즉시 정지로 처리합니다.'],
+      [500,189,'윈치와 장력 기록','윈치 고정, 장력계 상태와 허용 포설장력 근거를 확인합니다. 속도와 최대 실측값을 기록하고 장력선 주변 접근을 막습니다.']],
+    electric:['전기·휴전','지상기기 · 정전작업 확인','#ac2848','정오표 2~4·26·29쪽 · 안전보건규칙 제319조','설비번호 불일치, 역송 가능성, 검전 결과 불명확, 인접 충전부 방호 미흡 시 접근·조작을 중지합니다.','승인 범위, 대상 식별, 잠금·표지, 검전과 접지 기록 및 복전 전 인원 대조','DAY-026',
+      [109,73,'대상 설비 특정','유자격자가 승인된 조작표와 도면을 대조합니다. 회선·기기 번호, 양단과 분기, 발전기 등 모든 전원과 역송 가능성을 확인합니다.'],
+      [232,121,'전원 차단과 잠금','승인 절차에 따라 모든 해당 전원을 차단·개방하고 차단점에 잠금장치와 꼬리표를 설치합니다. 임의 조작을 막습니다.'],
+      [334,85,'잔류전하와 검전','축적 전하를 안전하게 방전하고 해당 전압에 맞는 검전기로 정전 상태를 확인합니다. 표시등이나 외관만으로 판단하지 않습니다.'],
+      [362,222,'접지와 인접부 방호','유도·역송 등 위험에 대한 단락접지와 인접 충전부 방호를 승인 절차대로 확인합니다. 기기 운반은 별도 인양계획과 지정 인상점을 확인합니다.'],
+      [510,100,'보호구와 복전 관리','방염복·안전모·절연안전화, 조작용 보안면과 전압에 맞는 보호구를 확인합니다. 작업 종료 후 인원·공구·접지·잠금 해제를 절차대로 확인하고 승인 후 복전합니다.']],
+    traffic:['교통·복구','접근부 · 작업 구획 · 보행로','#116687','정오표 12~13·29쪽 · 감리기준 95쪽','보행자와 차량 동선이 겹치거나 신호가 상충하고, 야간 경고가 보이지 않거나 단차가 남으면 개방을 보류합니다.','양방향 진입 시야, 보행 우회로 연속성, 신호수와 야간 등화, 최종 복구면','DAY-024',
+      [75,147,'전방 예고','승인 통제계획에 맞춰 차량이 접근하는 쪽부터 공사안내와 감속·우회 표지를 둡니다. 곡선·교차로에서는 운전자 시야를 확인합니다.'],
+      [185,72,'교통신호수 전담','완화구간 시작점과 일방향 차단 시 양 끝의 배치를 확인합니다. 안전모·안전화·반사 조끼, 신호봉·무전기·호각을 갖추고 다른 업무를 겸하지 않습니다.'],
+      [296,148,'작업 구역 분리','도류시설로 차량을 유도하고 견고한 칸막이와 추락 방호로 굴착 구역을 분리합니다. 야간에는 경고등과 점멸등을 확인합니다.'],
+      [398,251,'끊기지 않는 보행로','보행자가 차도나 작업구역으로 넘어가지 않고 이동하는지 양쪽에서 직접 걸어 봅니다. 자재와 차량 출입 동선을 분리합니다.'],
+      [479,143,'복구와 개방 승인','맨홀 덮개·고정 상태, 포장 단차, 다짐·표시와 잔재물 제거를 확인합니다. 인원과 장비 철수를 확인한 뒤 승인된 순서로 통제를 해제합니다.']]
+  };
+  function siteDrawing(key){
+    const [title,,color,,,,,...points]=scenes[key];
+    const ink='#233f58',amber='#ffba35',red='#b33128',blue='#2575bf',pale='#d7e5ed',white='#fff',steel='#748ca4';
+    const r=(x,y,w,h,fill,rx=3,stroke=ink)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+rx+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="1.7"/>';
+    const p=(d,stroke=ink,w=2,fill='none',dash='')=>'<path d="'+d+'" stroke="'+stroke+'" stroke-width="'+w+'" stroke-linejoin="round" stroke-linecap="round" fill="'+fill+'" stroke-dasharray="'+dash+'"/>';
+    const c=(x,y,r,fill=ink,stroke=ink,w=1.7)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+w+'"/>';
+    const t=(x,y,str,fill=ink,size=14)=>'<text x="'+x+'" y="'+y+'" fill="'+fill+'" font-size="'+size+'" text-anchor="middle" font-weight="750">'+str+'</text>';
+    const g=(x,y,art,scale=1)=>'<g transform="translate('+x+' '+y+') scale('+scale+')">'+art+'</g>';
+    const rep=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+    const wheel=(x,y,s=1)=>g(x,y,c(0,0,22,ink)+c(0,0,14,'#9eb3c5')+c(0,0,6,white)+rep(6,i=>c(9*Math.cos(i*Math.PI/3),9*Math.sin(i*Math.PI/3),1.3,ink)),s);
+    const cone=(x,y,s=1)=>g(x,y,p('M-10 0L-2 -28H2L10 0Z',ink,1.5,'#ed602c')+p('M-5 -10H5M-3 -18H3',white,4)+r(-13,0,26,4,ink),s);
+    const rail=(x,y,w,h=49)=>g(x,y,rep(Math.ceil(w/24),i=>p('M'+(i*24)+' 0v-'+h,steel,2))+p('M0 0h'+w+'v-'+h+'H0Z',ink,3)+p('M0 -'+(h-5)+'h'+w+'M0 -6h'+w,amber,8)+p('M0 -'+(h-5)+'h'+w+'M0 -6h'+w,ink,7,'none','12 12'));
+    const tag=(x,y,w,s,bg=ink)=>g(x,y,r(-w/2,-13,w,25,bg,4,bg)+t(0,5,s,white,14));
+    const radio=(x,y)=>g(x,y,p('M-5 -11v-12',ink,3)+r(-8,-11,16,26,ink)+r(-6,-7,12,8,'#7fdeb8')+p('M-4 5h7m-7 4h7',white,1.5)+p('M0 -22q13 2 10 12M4 -30q17 4 14 19',blue,2.5));
+    const worker=(x,y,s=1,flag=false)=>g(x,y,
+      p('M-8 -41L-10 -5h-8M7 -41L10 -5h7',ink,10)+p('M-10 -34l-1 21M8 -34l2 21',blue,6)+
+      p('M-8 -67l-16 17 8 14M10 -66l12 14 8 -17',ink,9)+
+      p('M-18 -39l3 5M30 -67l1 -5',amber,7)+r(-15,-73,30,37,'#f67a25',6)+
+      p('M-11 -69L-3 -51H3L11 -69M-14 -44H14','#fbf4a0',5)+
+      c(0,-85,12,'#f2c79d')+p('M-14 -87q0 -18 14 -18q14 0 14 18Z',ink,2,amber)+p('M-17 -86h34',ink,4)+p('M-10 -84l5 9h10l5 -9',ink,1.6)+
+      (flag?p('M31 -69l7 -30',red,7)+p('M35 -83l3 -14','#ff806a',4):radio(30,-75)),s);
+    const drum=(x,y,s=1)=>g(x,y,c(0,0,49,'#c58a4b')+c(0,0,41,'#ffcf94')+rep(8,i=>p('M0 0L'+(38*Math.cos(i*Math.PI/4))+' '+(38*Math.sin(i*Math.PI/4)),'#bd874f',2))+c(0,0,15,steel)+p('M-40 68L0 0L40 68M-49 68H49',ink,8)+c(0,0,7,white),s);
+    const ground=y=>p('M12 '+y+'H548',ink,2)+r(12,y+2,536,286-y,'#e7eef5',1,'none');
+    const chocks=(x,y)=>g(x,y,p('M-36 1h18v-11ZM36 1H18v-11Z',ink,2,amber));
+    const arrow=(x,y,w)=>g(x,y,p('M0 0H'+w+'m-10 -8l10 8 -10 8',blue,4));
+    let art='';
+    if(key==='space'){
+      art=ground(210)+r(179,210,116,77,'#30445c',1)+p('M179 287v-78h116v78','#9aabb8',5)+
+        r(44,151,65,58,amber,8)+c(76,180,24,white)+rep(6,i=>p('M76 180l'+(19*Math.sin(i*Math.PI/3))+' '+(19*Math.cos(i*Math.PI/3)),steel,5))+
+        p('M109 180H173Q199 180 199 203V270',ink,21)+p('M109 180H173Q199 180 199 203V270','#3a97dd',17)+p('M109 180H173Q199 180 199 203V270','#a9def9',16,'none','3 7')+
+        p('M195 266l4 7 4 -7',white,3)+arrow(16,180,20)+t(72,280,'외기 흡입')+
+        p('M247 123L269 286M269 123L291 286',ink,5)+rep(11,i=>p('M'+(249+i*1.86)+' '+(138+i*14)+'h21','#b8c7d2',4))+
+        p('M153 206L236 48L323 206M236 48L271 179',ink,8)+p('M153 206L236 48L323 206M236 48L271 179',amber,4)+
+        r(226,40,20,17,amber)+c(236,59,6,steel)+p('M236 64V247',ink,2)+c(236,245,5,amber)+r(181,103,25,31,steel)+p('M187 114h-15v10',ink,3)+
+        rail(134,208,207,55)+r(203,171,73,24,white)+t(239,188,'출입 통제',red,13)+
+        p('M382 177V206',ink,5)+r(352,85,62,94,white)+r(356,89,54,23,blue,2,blue)+t(383,105,'허가서',white,13)+p('M358 119h48m-48 8h29m-29 27h43m-43 10h34',steel,2)+
+        worker(464,208,1.03)+r(350,225,64,44,amber,6)+r(357,232,49,21,'#ccf0f0')+t(381,247,'5종',ink,14)+t(463,65,'지상 감시인')+t(383,285,'농도 측정')+cone(517,233);
+    }
+    if(key==='truck'){
+      art=ground(214)+r(45,142,363,35,blue)+r(45,174,363,16,ink)+
+        p('M47 165v-40l30 -47h70v87Z',ink,2.5,'#dceaf5')+p('M59 123l23 -37h49v37Z',ink,2,'#75b3db')+p('M95 86v37M126 134h-12',ink,3)+
+        r(61,73,55,6,amber)+r(50,147,24,13,amber)+r(400,155,12,18,'#f06549')+
+        r(160,122,65,35,steel)+r(182,92,42,35,amber)+p('M202 109L350 127h49',ink,21)+p('M202 109L350 127h49',amber,16)+c(201,109,9,steel)+
+        r(244,109,86,32,white)+t(287,130,'안전장치',blue)+
+        [100,252,345].map(x=>wheel(x,192)+chocks(x,213)).join('')+
+        [158,396].map(x=>r(x-10,149,20,51,amber)+r(x-5,195,10,12,steel)+r(x-20,204,40,5,ink)+r(x-25,209,50,6,'#d5a166')).join('')+
+        p('M414 147q18 8 2 18M420 139q27 14 3 34',blue,3)+worker(490,211,.97,true)+tag(480,53,112,'후진 시 유도')+
+        t(271,260,'전개량 · 인터록 확인')+t(108,273,'전 바퀴 앞뒤')+t(438,275,'전면 밀착');
+    }
+    if(key==='lift'){
+      art=ground(229)+p('M132 230l41 -81h213l55 81Z','#bd4732',2,'#ffede7','7 5')+
+        p('M276 9V26',ink,5)+r(264,16,24,22,amber)+p('M276 38v6c18 0 15 24 0 24c-10 0 -13 -9 -11 -15',ink,6)+p('M265 53l11 -8',blue,3)+
+        c(276,69,10,'none',ink,5)+c(276,69,10,'none',amber,3)+p('M203 145l73 -73 73 73',color,6)+
+        r(148,151,256,33,'#9ec1da',16)+p('M163 157h221','#d3e7f6',5)+c(165,167,16,'#bfd4e4')+c(165,167,11,'#3a5367')+
+        [203,349].map(x=>r(x-5,146,10,42,amber)+c(x,144,5,'#fff5cd')+r(x-31,219,62,9,'#c48441')+p('M'+(x-29)+' 218v-11l13 11m30 0 13 -11v11',ink,3,amber)).join('')+
+        r(36,96,79,70,white)+r(47,90,57,10,steel)+t(75,121,'제원표')+p('M44 131h63m-63 11h63m-63 11h63m-41 -22v22m19 0v-22',steel,2)+
+        t(272,203,'하부 진입 금지',red)+worker(496,223,.97)+cone(133,228)+cone(435,228)+t(272,280,'받침대 준비')+t(480,75,'양중 신호수')+
+        p('M204 144H258M237 144Q237 130 227 121',blue,2)+t(249,132,'θ',blue,16);
+    }
+    if(key==='dig'){
+      art=ground(172)+r(11,176,538,112,'#eddbbd',1,'none')+r(228,172,178,116,'#fffdf8')+
+        p('M244 284V169M389 169v115',ink,12)+p('M244 284V169M389 169v115',steel,8)+
+        p('M249 201h134',ink,9)+p('M249 201h134',steel,5)+
+        [279,317,355].map(x=>c(x,249,16,steel)+c(x,249,11,ink)).join('')+
+        r(267,220,100,6,'#e3502c')+c(465,229,19,'#d58b3c')+c(465,229,12,'#f7c36f')+p('M465 197v-47l-18 -8',red,3,'none','4 4')+t(472,276,'표시·방호')+
+        r(28,141,122,30,ink,15)+rep(5,i=>c(44+i*22,156,9,steel))+r(41,111,76,30,amber)+r(64,65,49,52,amber)+r(73,72,32,30,'#96c9e6')+
+        p('M106 117L178 50l32 69',ink,14)+p('M106 117L178 50l32 69',amber,9)+c(178,50,6,pale)+p('M209 119l-2 18 -24 -3 -8 -15Z',ink,2,steel)+
+        rail(222,170,186,41)+worker(510,172,.9,true)+t(492,44,'유도자')+
+        p('M20 124Q25 14 127 20Q230 15 222 146',red,2,'none','6 5')+
+        tag(110,221,158,'단부 적재 금지','#9b3e13')+t(98,259,'흙막이 단면 예시');
+    }
+    if(key==='pull'){
+      art=ground(170)+r(200,169,135,117,'#233e57')+r(335,210,89,21,steel)+
+        p('M61 124H152Q190 124 213 182Q230 221 264 221H399Q432 218 435 182L453 136H512',ink,10)+
+        p('M61 124H152Q190 124 213 182Q230 221 264 221H399Q432 218 435 182L453 136H512','#ffbc42',5)+
+        [g(179,141,c(0,0,10,blue)+c(0,0,4,white)),g(215,215,c(0,0,11,blue)+c(0,0,4,white)),g(433,215,c(0,0,11,blue)+c(0,0,4,white))].join('')+
+        drum(91,115,.79)+rail(200,169,135,53)+tag(266,146,99,'진입 금지',red)+t(265,196,'전원 퇴거',white)+
+        r(457,107,71,46,blue)+rep(8,i=>r(464+i*7,111,6,38,steel,1))+r(443,153,93,15,ink)+
+        p('M458 162l-12 28M522 163l12 27',ink,5)+
+        r(469,62,51,35,white)+p('M477 88a17 17 0 0 1 34 0',blue,4)+p('M494 88l9 -10',red,3)+
+        radio(150,62)+radio(355,62)+p('M168 57H335',blue,2,'none','6 5')+t(253,43,'구간별 회신')+
+        t(88,237,'축 고정 · 제동')+t(489,262,'윈치 고정')+arrow(355,193,38);
+    }
+    if(key==='electric'){
+      art=ground(232)+r(129,214,256,17,'#a6b2c0')+r(150,64,214,150,'#b8cfdc')+r(157,70,98,137,'#e0e9ef')+r(261,70,96,137,'#d3dee6')+r(159,41,92,25,white)+t(205,59,'대상 확인')+
+        r(171,85,71,24,white)+t(206,102,'회선 ID')+r(177,127,29,33,ink)+p('M192 143v17',amber,5)+
+        p('M185 174v-7a8 8 0 0 1 16 0v7',ink,4)+r(179,172,27,21,'#ffaf32')+
+        r(214,157,36,37,white)+t(232,174,'조작',red,12)+t(232,188,'금지',red,12)+
+        p('M307 103l24 44h-48Z',ink,2,amber)+p('M310 114l-9 13h11l-7 11',ink,3)+
+        rep(4,i=>p('M285 '+(170+6*i)+'h48',steel,3))+
+        p('M341 195v45m-13 0h26m-21 6h16m-10 6h4','#0f7666',4)+
+        r(40,119,72,93,white)+r(54,111,41,14,steel)+rep(3,i=>g(50,143+i*23,p('M0 0l4 4 7 -10','#007754',3)+p('M20 0h27',steel,3)))+
+        worker(449,228,1.06)+r(433,138,32,22,'#acd8f3',7)+cone(523,239)+
+        tag(316,27,125,'방전 · 검전 확인')+t(385,274,'접지 기록')+t(100,263,'조작표 대조');
+    }
+    if(key==='traffic'){
+      art=r(8,43,544,168,'#667d93',5,'none')+p('M17 190H543M17 60H543',white,3)+
+        p('M16 122h525',white,2,'none','24 17')+r(12,223,536,61,'#e2f3f6',4,'none')+
+        p('M24 250h315m-16 -8 16 8 -16 8M529 250h-91m16 -8 -16 8 16 8',blue,4)+t(267,276,'보행자 우회 통로')+
+        p('M79 153H128Q174 153 200 116T263 82H486',white,4)+p('M475 73l12 9 -12 9',white,4)+
+        r(259,118,167,75,'#c9b593')+rail(249,198,187,50)+
+        [120,154,186,217,246,302,357,412,445].map((x,i)=>cone(x,i<3?190-i*14:136,.71)).join('')+
+        r(24,84,89,33,amber)+t(68,106,'전방 공사')+p('M65 118v19',ink,4)+
+        worker(143,86,.66,true)+worker(517,200,.7,true)+
+        c(253,145,7,'#ff6829')+c(435,145,7,'#ff6829')+t(360,30,'차량 유도 방향')+tag(349,175,90,'작업 구획');
+    }
+    return '<svg class="field-art" role="img" aria-label="'+title+' 모범 배치 개념도. 번호별 설명은 점검표에 있습니다." viewBox="0 0 560 300">'+art+
+      points.map(([x,y],i)=>'<g data-dot="'+i+'">'+c(x,y,15,color,white,3)+t(x,y+5,i+1,white,16)+'</g>').join('')+'</svg>';
+  }
+  let scene='space',sceneScope='';
+  const marked=new Set();
+  const fieldChoices=el('field-choices');
+  const sceneBody=el('field-result');
+  const nameMap=Object.fromEntries(Object.entries(scenes).map(([k,value])=>[k,value[0]]));
+  const showField=()=>{
+    const [title,sub,color,source,stop,evidence,code,...points]=scenes[scene];
+    shareField.hidden=true;shareFeedback.textContent='';
+    el('scenes').style.setProperty('--ink',color);
+    fieldChoices.innerHTML=switches(nameMap,scene,'data-scene');
+    const links=scene==='lift'?'<a href="#planner">계획서 작성</a>':scene==='space'?'<a href="#confined-details">측정·구조 기준</a>':scene==='dig'||scene==='pull'?'<a href="#inspection">감리 검측표</a>':'';
+    sceneBody.innerHTML='<div class="field-title"><h3>'+title+'　'+sub+'</h3><b id="field-count" aria-live="polite"></b></div>'+
+      '<div class="field-grid"><div class="field-picture">'+siteDrawing(scene)+'<p>교육용 개념도 · 축척 없음　번호별 설명을 확인하세요.</p></div><div class="field-list">'+
+      points.map(([, ,name,body],i)=>'<label data-mark="'+i+'"><b>'+(i+1)+'</b><span><strong>'+name+'</strong> '+body+'</span><input type="checkbox" aria-label="'+name+' 확인" '+(marked.has(scene+i)?'checked':'')+'></label>').join('')+
+      '</div></div><p class="field-stop"><b>중지 조건</b> '+stop+'</p><p class="field-evidence"><b>촬영·기록</b> '+evidence+'</p>'+
+      '<div class="field-end"><span>근거　'+source+'</span><a href="#task-'+code+'">일정표 '+code+'</a>'+links+'<button id="field-clear" type="button" class="button">이 장면 초기화</button></div>';
+    countField();
+  };
+  function countField(){
+    const count=sceneBody.querySelectorAll('input:checked').length;
+    el('field-count').textContent='현장 확인 '+count+' / 5';
+    for(const label of sceneBody.querySelectorAll('[data-mark]')){
+      sceneBody.querySelector('[data-dot="'+label.dataset.mark+'"]').classList.toggle('marked',label.querySelector('input').checked);
+    }
+  }
+  function sceneContent(){
+    const [title,sub,,source,stop,evidence,,...points]=scenes[scene];
+    const heading='100점 현장 예시 · '+title;
+    printOnly('<h1>'+heading+'<small>교육용 · 축척 없음</small></h1><h2>'+sub+'</h2>'+siteDrawing(scene)+
+      points.map(([, ,name,body],i)=>'<p class="field-paper">'+(marked.has(scene+i)?'☑':'□')+' <b>'+(i+1)+'　'+name+'</b>　'+body+'</p>').join('')+
+      '<p class="record-hold"><b>중지 조건</b>　'+stop+'</p><p><b>촬영·기록</b>　'+evidence+'</p>'+
+      '<p>근거　'+source+'　모범 사례입니다. 확인 개수는 공식 점수나 작업 승인을 의미하지 않습니다.</p>'+
+      '<div class="signs">현장　　　　　　　　　　 확인일　　　　　　　　　　 확인자　　　　　　　　　　 </div>',heading);
+  }
+  fieldChoices.onclick=e=>{if(e.target.dataset.scene){scene=e.target.dataset.scene;showField();}};
+  sceneBody.onchange=e=>{
+    const label=e.target.closest('[data-mark]');
+    if(!label)return;
+    if(e.target.checked)marked.add(scene+label.dataset.mark);else marked.delete(scene+label.dataset.mark);
+    countField();
+  };
+  sceneBody.onclick=e=>{
+    if(e.target.id==='field-clear'){
+      for(let i=0;i<5;i++)marked.delete(scene+i);
+      showField();
+    }
+  };
+  el('field-print').onclick=sceneContent;
+  function openField(first,selected){
+    const key=selected.join('/')+'-'+activeDrawing;
+    const asked=params.get('scene');
+    if(first&&Object.hasOwn(scenes,asked))scene=asked;
+    else if(sceneScope!==key){
+      const choices=selected.filter(k=>Object.hasOwn(scenes,k));
+      scene=choices.includes('lift')?'lift':choices.includes('space')?'space':choices[0]||'space';
+    }
+    sceneScope=key;
+    showField();
+  }
+  el('lp-jump').onclick=()=>el('lp-output').scrollIntoView({behavior:'instant'});
+  let nativePrint=false,planScope='',inspectionScope='';
+  function print(native=false){
+    if(view==='safety')return false;
+    if(printing)return true;
+    nativePrint=native;
+    try {
+      if(view==='planner')printPlan();else if(view==='field')sceneContent();else printQi();
+    }finally {nativePrint=false;}
+    return true;
+  }
+  const params=new URLSearchParams(location.search);
+  const tabs=el('desk-tabs');
+  tabs.hidden=false;
+  let initial=true;
+  function open(hash){
+    const last=view;
+    view=hash==='#planner'?'planner':hash==='#scenes'?'field':hash==='#inspection'?'inspection':'safety';
+    const first=initial;
+    initial=false;
+    if(last!==view){shareField.hidden=true;shareFeedback.textContent='';}
+    const selected=workOptions.filter(o=>o.checked).map(o=>o.value);
+    const stage=stageOptions.find(o=>o.checked)?.value||'all';
+    const chosen=selected.includes('dig')?'pipe':selected.includes('pull')?'pull':selected.includes('space')?'body':selected.includes('electric')?'electric':selected.includes('traffic')?'traffic':'pipe';
+    const target=document.getElementById(hash.slice(1));
+    el('scenes').hidden=view!=='field';
+    el('planner').hidden=view!=='planner';
+    el('inspection').hidden=view!=='inspection';
+    for(const a of tabs.querySelectorAll('a')){
+      if(a.dataset.deskNav===view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+    }
+    el('desk-hint').textContent=view==='safety'?'공종과 단계 선택 후 계획서·감리 탭으로 이동하세요.':'공유 링크에 작성 내용과 검측 결과는 포함되지 않습니다.';
+    if(view==='safety'){
+      delete document.body.dataset.desk;
+      if(last!=='safety'&&target)requestAnimationFrame(()=>target===workPicker?window.scrollTo({top:0,behavior:'instant'}):target.scrollIntoView({behavior:'instant'}));
+      return false;
+    }
+    document.body.dataset.desk=view;
+    if(view==='field')openField(first,selected);
+    else if(view==='planner'){
+      const key=selected.join('/')+'-'+activeDrawing;
+      const job=params.get('job');
+      if(last==='field'&&scene==='lift')selectJob(Object.hasOwn(jobs,activeDrawing)?activeDrawing:'pipe');
+      else if(first&&Object.hasOwn(jobs,job))selectJob(job);
+      else if(planScope!==key)selectJob(Object.hasOwn(jobs,activeDrawing)?activeDrawing:chosen==='pull'?'drum':chosen==='body'?'body':'pipe');
+      planScope=key;
+    }else{
+      const key=selected.join('/')+'-'+stage;
+      if(inspectionScope!==key){
+        lastLot[trade]=lot;
+        trade=first&&Object.hasOwn(inspections,params.get('trade'))?params.get('trade'):chosen;
+        phase=first&&Object.hasOwn(phases,params.get('phase'))?params.get('phase'):stage;
+        lot=lastLot[trade]??0;
+      }
+      if(last==='field'&&['dig','pull'].includes(scene)){
+        trade=scene==='pull'?'pull':'pipe';
+        lot=lastLot[trade]??0;
+      }
+      inspectionScope=key;
+      flow();showQi();
+    }
+    requestAnimationFrame(()=>window.scrollTo({top:0,behavior:'instant'}));
+    return true;
+  }
+  function link(url){
+    if(view!=='safety'){
+      url.hash=view==='field'?'scenes':view;
+      url.searchParams.delete('date');
+      if(view==='field')url.searchParams.set('scene',scene);
+      else if(view==='planner')url.searchParams.set('job',current);
+      else {
+        url.searchParams.set('trade',trade);
+        url.searchParams.set('phase',phase);
+      }
+    }
+    return url.href;
+  }
+  return {open,print,link};
+})();
+
 function openLinkedSection() {
+  if (fieldDesk.open(location.hash)) return;
   const target = document.getElementById(window.location.hash.slice(1));
   if (!target) return;
   const related = target.closest('[data-work-content]');
