@@ -149,7 +149,7 @@ let allowedDrawings = [];
 let jointExpanded = false;
 let currentPairs = [];
 const scheduleRows = [...document.querySelectorAll('.schedule-row')];
-const slotByPhase = [1, 5, 6, 7, 8];
+const slotByPhase = ['2', '6', '7', '8', '9'];
 const phaseNames = ['계획', '착수', '작업 중', '재개', '종료'];
 const jointGroups = combinations.map(([types, label, name, stop, ...actions]) => {
   const match = types.split(' ');
@@ -168,7 +168,8 @@ const jointGroups = combinations.map(([types, label, name, stop, ...actions]) =>
     </label></div><details><summary aria-label="${title} 세부 확인">상세</summary>
       <p><strong>${name}</strong>　${action}</p><p class="stop-rule">${stop}</p>
       <p class="resource-notes">공종별 점검 항목을 바탕으로 정리한 현장 확인 예시 · <a href="#joint">조합별 주의사항</a></p></details>`;
-    scheduleRows[slot].querySelector('.schedule-items').append(item);
+    item.dataset.kind = '3';
+    document.querySelector('#day-' + slot + ' .schedule-items').append(item);
     return item;
   });
   const summary = document.createElement('a');
@@ -201,11 +202,82 @@ function updatePresets() {
   }
 }
 
+const lesson = document.querySelector('#lift-samples');
+const mathPane = document.querySelector('#lift-math');
+const examples = [...lesson.querySelectorAll('[data-example]')];
+function updateSamples() {
+  const applicable = examples.filter(button => allowedDrawings.some(item=>item.id===button.dataset.example));
+  const current = applicable.find(button => button.dataset.example === activeDrawing) ?? applicable[0];
+  for (const button of examples) {
+    button.hidden = !applicable.includes(button);
+    button.setAttribute('aria-pressed',String(button === current));
+    const card = lesson.querySelector('[data-sample="'+button.dataset.example+'"]');
+    card.hidden = button.hidden;
+    card.classList.toggle('sample-current',button === current);
+  }
+  lesson.querySelector('summary span').textContent = applicable.map(button=>button.textContent).join(' · ');
+  const lifting = allowedDrawings.some(item => item.id !== 'empty');
+  mathPane.hidden = lesson.hidden = !lifting;
+}
+for (const button of examples) button.addEventListener('click',()=>showDrawing(button.dataset.example));
+const loadField = document.querySelector('#load-kg');
+const angleField = document.querySelector('#angle-theta');
+const comparison = document.querySelector('#angle-rows');
+const units = new Intl.NumberFormat('ko-KR',{minimumFractionDigits:1,maximumFractionDigits:1});
+function calculateTension() {
+  const mass = loadField.valueAsNumber;
+  const valid = Number.isFinite(mass) && mass>=0.01 && mass<=100000;
+  loadField.setAttribute('aria-invalid',String(!valid));
+  const deg = angleField.valueAsNumber, a = deg*Math.PI/180, alpha = 180 - 2*deg;
+  const sin = Math.sin(a), cos = Math.cos(a);
+  const dx = Math.min(143,120/Math.tan(a)), x = 180-dx, y = 150-dx*Math.tan(a);
+  const attr = (id,k,v) => document.getElementById(id).setAttribute(k,v);
+  const show = (id,v) => {document.getElementById(id).textContent=v;};
+  attr('leg-diagram','d','M'+x+' 150L180 '+y+'L'+(180+dx)+' 150');
+  attr('angle-arc','d','M'+(x+24)+' 150A24 24 0 0 0 '+(x+24*cos)+' '+(150-24*sin));
+  attr('spread-arc','d','M'+(180-25*cos)+' '+(y+25*sin)+'A25 25 0 0 0 '+(180+25*cos)+' '+(y+25*sin));
+  attr('hook-ring','cy',y-6);
+  attr('beam-bar','x',Math.min(120,x-12));
+  attr('beam-bar','width',Math.max(120,2*(dx+12)));
+  attr('top-angle','y',y+49);
+  attr('bottom-angle','x',x+28);
+  show('theta-read',deg+'°');
+  show('top-angle','α '+alpha+'°');
+  show('bottom-angle','θ '+deg+'°');
+  show('beam-label',valid ? mass.toLocaleString('ko-KR',{maximumFractionDigits:4})+' kg' : '입력 확인');
+  const T = mass/(2*sin);
+  show('t-value', valid ? '한 줄 '+units.format(T)+' kgf  ·  '+(T*0.00980665).toFixed(3)+' kN' : '질량 입력값 확인');
+  show('t-detail',valid ? mass.toLocaleString('ko-KR',{maximumFractionDigits:4})+' ÷ (2 × '+sin.toFixed(4)+')  ·  수직 대비 '+(1/sin).toFixed(3)+'배' : '0.01~100,000 kg 범위에서 입력하세요.');
+  comparison.replaceChildren();
+  const angles = [...new Set([90,60,45,30,deg])].sort((u,v)=>v-u);
+  for (const angle of angles) {
+    const factor = 1/Math.sin(angle*Math.PI/180);
+    const el = document.createElement('div');
+    el.className = 'angle-row'+(angle===deg?' chosen':'');
+    el.style.setProperty('--bar',Math.min(100,50*factor)+'%');
+    const cells = [angle+'°',angle===90?'평행':(180-2*angle)+'°',factor.toFixed(3), valid ? units.format(mass*factor/2):'—'];
+    for (const cell of cells) {
+      const span = document.createElement('span');
+      span.textContent = cell;
+      el.append(span);
+    }
+    comparison.append(el);
+  }
+}
+for (const el of [loadField,angleField]) el.addEventListener('input',calculateTension);
+document.querySelector('#reset-math').addEventListener('click',()=>{
+  loadField.value = '310';
+  angleField.value = '60';
+  calculateTension();
+});
+calculateTension();
+
 function showDrawing(id) {
   unfoldRig(true);
   shareFeedback.textContent = '';
   shareField.hidden = true;
   activeDrawing = id;
+  updateSamples();
   updatePresets();
   for (const drawing of drawings) {
     const active = id === drawing.id;
@@ -223,7 +295,7 @@ function showCombinations(selected, phase) {
     for (const item of group.items) item.hidden = !applies;
     if (!applies) continue;
     currentPairs.push(group);
-    const first = group.items.find(item => !item.closest('[hidden]'));
+    const first = group.items.find(item => !item.hidden && !item.closest('.schedule-row').hidden);
     group.summary.href = '#' + first.id;
   }
   jointBox.hidden = !currentPairs.length;
@@ -241,6 +313,7 @@ function showCombinations(selected, phase) {
     return match;
   });
   rig.hidden = !allowedDrawings.length;
+  updateSamples();
   rigPicker.hidden = allowedDrawings.length < 2;
   methodNote.hidden = rigPlan.hidden = document.querySelector('#rig-caution').hidden = !lifting;
   document.querySelector('#excavator-rule').hidden = !selected.has('dig');
@@ -279,7 +352,7 @@ const resultsTitle = document.querySelector('#checklist');
 const workDate = document.querySelector('#work-date');
 const schedule = document.querySelector('#schedule');
 const scheduleActions = document.querySelector('#schedule-actions');
-const dayGroups = [...schedule.querySelectorAll('.schedule-row')].map(row => {
+const dayGroups = scheduleRows.map(row => {
   const count = document.createElement('span');
   count.className = 'schedule-count';
   row.firstElementChild.append(count);
@@ -294,6 +367,95 @@ const dateFormatter = new Intl.DateTimeFormat('ko-KR', {
   weekday: 'short',
   timeZone: 'UTC',
 });
+
+const taskKinds = ['서류','현장+서류','현장준수','복합작업'];
+const toolsBar = schedule.querySelector('.day-tools');
+const kindTotals = document.querySelector('#kind-totals');
+const taskGroups = [];
+for (const row of scheduleRows) {
+  const list = row.querySelector('.schedule-items');
+  const items = [...list.querySelectorAll('.schedule-item')];
+  for (const [kind, label] of taskKinds.entries()) {
+    const tasks = items.filter(el => +el.dataset.kind === kind);
+    if (!tasks.length) continue;
+    const section = document.createElement('div');
+    section.className = 'task-group';
+    section.dataset.kind = kind;
+    const heading = document.createElement('strong');
+    heading.className = 'kind-label';
+    const ul = document.createElement('div');
+    ul.className = 'task-set';
+    for (const task of tasks) {
+      const name = task.querySelector('.item-name');
+      const input = task.querySelector('input');
+      const detail = task.querySelector('details');
+      const small = task.querySelector('.schedule-kind');
+      if (kind === 3) { small.textContent = '복합'; name.dataset.brief = ' · ' + detail.querySelector('strong').textContent; }
+      const num = document.createElement('span');
+      num.className = 'display-num';
+      num.setAttribute('aria-hidden', 'true');
+      small.before(num);
+      const clickLabel = task.querySelector('label');
+      clickLabel.addEventListener('click', event => {
+        if (event.target === input || !schedule.classList.contains('pills-view')) return;
+        event.preventDefault();
+        detail.open = !detail.open;
+      });
+      detail.addEventListener('toggle', () => {
+        if (!detail.open || !schedule.classList.contains('pills-view') || !task.matches(':focus-within')) return;
+        if (task.getBoundingClientRect().bottom > innerHeight) task.scrollIntoView({block:'nearest'});
+      });
+      ul.append(task);
+    }
+    section.append(heading,ul);
+    list.append(section);
+    taskGroups.push({kind, label, heading, tasks, section});
+  }
+}
+function arrangeTasks() {
+  let num = 0;
+  const counts = [0,0,0,0];
+  for (const {kind,label,heading,tasks,section} of taskGroups) {
+    const shown = tasks.filter(task => !task.hidden && !task.closest('.schedule-row').hidden);
+    section.hidden = !shown.length;
+    heading.textContent = label + ' ' + shown.length + '건';
+    counts[kind] += shown.length;
+    for (const task of shown) task.querySelector('.display-num').textContent = ++num;
+  }
+  kindTotals.replaceChildren();
+  for (const [kind,total] of counts.entries()) {
+    if (!total) continue;
+    const el = document.createElement('span');
+    el.dataset.kind = kind;
+    el.textContent = taskKinds[kind] + ' ' + total;
+    kindTotals.append(el);
+  }
+}
+function setView(view) {
+  schedule.classList.toggle('pills-view',view === 'pills');
+  for (const button of toolsBar.querySelectorAll('button')) button.setAttribute('aria-pressed',String(button.dataset.layout === view));
+  toolsBar.querySelector('.legend-text').innerHTML = '<span class="critical">★</span> 중요 · ' + (view==='pills' ? '체크칸은 완료 표시, 제목은 상세 보기' : '체크칸은 완료 표시, 상세에서 근거 확인');
+}
+for (const button of toolsBar.querySelectorAll('button')) button.addEventListener('click',()=>setView(button.dataset.layout));
+toolsBar.hidden = false;
+setView('pills');
+
+function showReviewDates(date) {
+  const text = document.querySelector('#review-window');
+  if (!date) {
+    text.textContent = '감리 대상은 4~5영업일 전 사전 접수 권장';
+    return;
+  }
+  const day = new Date(date);
+  const labels = [];
+  let days = 0;
+  while (days < 5) {
+    day.setUTCDate(day.getUTCDate() - 1);
+    if (day.getUTCDay() % 6 === 0) continue;
+    if (++days >= 4) labels.unshift((day.getUTCMonth()+1) + '/' + day.getUTCDate());
+  }
+  text.textContent = '사전 접수 권장 ' + labels.join('~') + ' · 4~5영업일 전, 주말만 제외. 공휴일은 별도 조정';
+}
 
 function workTypes(value) {
   return value.split(' ').filter(Boolean);
@@ -310,6 +472,7 @@ function showSelection() {
     element.hidden = stage.value !== 'all' && !workTypes(element.dataset.stageContent).includes(stage.value);
   }
   showCombinations(selected, stage.value);
+  arrangeTasks();
   updatePresets();
   document.body.toggleAttribute('data-stage-filtered', stage.value !== 'all');
   const names = options.map(input => input.labels[0].textContent.trim());
@@ -322,6 +485,7 @@ function showSelection() {
 
 function showScheduleDates() {
   const date = workDate.valueAsDate;
+  showReviewDates(date);
   dateLabel.textContent = date ? `작업예정일 ${dateFormatter.format(date)}` : '';
   for (const time of milestoneDates) {
     time.hidden = !date;
@@ -355,9 +519,18 @@ function selectionLink() {
   if (workDate.valueAsDate && /^\d{4}-\d{2}-\d{2}$/.test(workDate.value)) url.searchParams.set('date', workDate.value);
   if (!rig.hidden && allowedDrawings.length > 1) url.searchParams.set('view', activeDrawing);
   url.hash = resultsTitle.id;
+  if (!rig.hidden && !rig.classList.contains('is-folded')) {
+    if (!mathPane.hidden && mathPane.open && lastLesson === mathPane) url.hash = mathPane.id;
+    else if (!lesson.hidden && lesson.open) url.hash = lesson.id;
+    else if (!mathPane.hidden && mathPane.open) url.hash = mathPane.id;
+  }
   return url.href;
 }
 
+let lastLesson;
+for (const detail of [lesson,mathPane]) {
+  detail.addEventListener('toggle',()=>{if (detail.open) lastLesson=detail;});
+}
 let feedbackTimer;
 function closeFeedback() {
   clearTimeout(feedbackTimer);
@@ -377,7 +550,7 @@ copyButton.addEventListener('click', async () => {
     shareField.hidden = true;
     feedbackTimer = setTimeout(() => { shareFeedback.textContent = ''; }, 3500);
     shareFeedback.textContent = link === selectionLink()
-      ? '선택 링크를 복사했습니다. 체크 결과는 공유되지 않습니다.'
+      ? '선택 링크를 복사했습니다. 연습용 계산값과 체크 결과는 공유되지 않습니다.'
       : '이전 선택이 복사되었습니다. 현재 선택을 공유하려면 다시 복사하세요.';
   } catch {
     if (link !== selectionLink()) return;
@@ -397,10 +570,10 @@ function updateChecklist() {
   const selected = new Set(visible);
   for (const { count, inputs } of dayGroups) {
     const active = inputs.filter(input => selected.has(input));
-    count.hidden = active.length < 2;
+    count.hidden = active.length === 0;
     if (count.hidden) continue;
     const done = active.filter(input => input.checked).length;
-    count.textContent = done === active.length ? '모두 확인' : '확인 ' + done + ' / ' + active.length;
+    count.textContent = done + ' / ' + active.length + '건 확인';
     count.classList.toggle('done', done === active.length);
   }
   progress.max = total;
@@ -461,7 +634,7 @@ function openLinkedSection() {
     }
     reveal = true;
   }
-  if ((target === rig || target === rigPlan) && (target.hidden || rig.hidden)) {
+  if ((target === rig || target === rigPlan || target === mathPane || target === methodNote || target === lesson) && (target.hidden || rig.hidden)) {
     workOptions.find(option => option.value === 'lift').checked = true;
     reveal = true;
   }
@@ -475,7 +648,12 @@ function openLinkedSection() {
     requestAnimationFrame(() => target.scrollIntoView({ block: 'start' }));
   }
   if (target === rig || rig.contains(target)) unfoldRig(true);
+  if (target === lesson || target === mathPane) lastLesson = target;
   if (target instanceof HTMLDetailsElement) target.open = true;
+  if (target.matches('.schedule-item')) target.querySelector('details').open = true;
+  if (target.matches('.schedule-item, #lift-math, #lift-samples, #rig-plan, #method-note')) {
+    requestAnimationFrame(()=>target.scrollIntoView({block:'start',behavior:'instant'}));
+  }
 }
 
 window.addEventListener('hashchange', openLinkedSection);

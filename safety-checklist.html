@@ -686,6 +686,234 @@ details > :last-child:not(summary) { margin-bottom: 6px; }
   #rig-picker { order: 3; flex-basis: 100%; }
   #rig .rig-note { font-size: .79rem; }
 }
+
+/* Workday index. One set of inputs drives both layouts and printing. */
+[data-kind="0"] { --accent:#075eb3; --tint:#edf6ff; --edge:#1977db; }
+[data-kind="1"] { --accent:#6335ac; --tint:#f4eeff; --edge:#7541c9; }
+[data-kind="2"] { --accent:#00665f; --tint:#e6f8f7; --edge:#068980; }
+[data-kind="3"] { --accent:#914609; --tint:#fff4df; --edge:#ce6b18; }
+.task-set, .task-group { min-width:0; }
+.task-group + .task-group { border-top:1px solid #e1e8f1; }
+.kind-label, .display-num { display:none; }
+.schedule-kind, #kind-totals span { font-weight:650; font-size:.75rem; background:var(--tint); color:var(--accent); border:1px solid color-mix(in srgb,var(--edge) 42%,white); border-radius:4px; padding:1px 4px; }
+.day-tools, #kind-totals, .due-reminder, .due-reminder a { display:flex; flex-wrap:wrap; align-items:center; gap:5px 8px; }
+.day-tools { padding:4px 9px 7px; gap:6px 12px; }
+.mode-choice { display:flex; }
+.mode-choice button { font-size:.81rem; font-weight:680; padding:5px 10px; border:1px solid #b7cae2; color:#2d4968; background:white; }
+.mode-choice button:first-child { border-radius:5px 0 0 5px; }
+.mode-choice button:last-child { border-radius:0 5px 5px 0; border-left:0; }
+.mode-choice button[aria-pressed="true"] { background:#1c497a;color:white;border-color:#1c497a; }
+.legend-text { font-size:.8rem;color:var(--muted); }
+.critical { color:#c4311f;font-size:.85em;margin-right:3px; }
+.ref-code { white-space:nowrap; font-weight:500; font-size:.74rem; color:#536885; letter-spacing:0; }
+.due-reminder { padding:6px 10px; background:#fffaed; color:#724516; border-top:1px solid #eddcbf; font-size:.83rem; gap:4px 16px; }
+.due-reminder a { text-decoration:none; color:#893607;font-weight:700; }
+.due-reminder a:hover { text-decoration:underline; }
+.due-reminder a:last-child { margin-left:auto; }
+.due-reminder strong { display:inline-block; padding:2px 6px; background:#a0391b; color:white; border-radius:4px; }
+#day-4d > div:first-child { background:#fff8ea; }
+#day-4d h4 span { color:#a0391b; }
+.owner { font-size:.78rem; border-radius:3px; background:#e6edf6; color:#243e60; padding:1px 4px; margin-right:3px; }
+.schedule-item:target { outline:2px solid #d88512;outline-offset:-2px; }
+@media screen {
+ .schedule-count:not([hidden]) { display:block; }
+ .schedule-row .schedule-item details[open] { border-color:var(--edge); }
+ .schedule:not(.pills-view) .schedule-item { border-left:3px solid var(--edge); }
+ .pills-view .task-group { padding:6px 9px; }
+ .pills-view .task-group+.task-group { border-top:none; padding-top:2px; }
+ .pills-view .task-set { display:flex; flex-wrap:wrap; gap:4px 6px; align-items:flex-start; }
+ .pills-view .kind-label { display:block; font-size:.78rem; margin:1px 0 5px; line-height:1.23; color:var(--accent); border-left:3px solid var(--edge); padding-left:6px; }
+ .pills-view .schedule-item { border:1px solid #d7e1ee; border-left:4px solid var(--edge); border-radius:19px; max-width:100%; color:var(--text); overflow:hidden; background:#fcfdff; }
+ .pills-view .schedule-item:hover { border-color:var(--edge); }
+ .pills-view .schedule-item:has(input:focus-visible),.pills-view .schedule-item:has(summary:focus-visible) { outline:2px solid #b96004;outline-offset:2px; }
+ .pills-view .schedule-item .check-row label { padding:4px 26px 4px 8px; min-height:33px; display:flex; gap:5px; align-items:center; font-size:.866rem; }
+ .pills-view .schedule-item .check-row input { flex:none; margin:0; accent-color:var(--accent); width:16px;height:16px; }
+ .pills-view .schedule-item .quick-note, .pills-view .job-tag { display:none; }
+ .pills-view .display-num { display:inline-flex; align-items:center; justify-content:center; flex:none; border-radius:14px; min-width:22px; padding:0 5px; line-height:19px; background:#234f7a; color:white; font-size:.725rem; font-weight:700; }
+ .pills-view .schedule-kind { flex:none; padding:0 4px; order:-1; line-height:18px; font-size:.71rem; }
+ .pills-view .schedule-item input { order:-3; }
+ .pills-view .display-num { order:-2; }
+ .pills-view .item-name { min-width:0; }
+ .pills-view .ref-code { margin-left:4px; }
+ .pills-view .schedule-item summary { width:26px; top:1px; right:0; padding:0; text-align:center; font-size:0; min-height:30px; display:grid; place-items:center; color:var(--accent); }
+ .pills-view .schedule-item summary::after { margin:0 3px 3px 0; }
+ .pills-view .schedule-item:has(details[open]) { flex-basis:100%; border-radius:8px; border-color:var(--edge); }
+ .pills-view .schedule-item details[open] { border:0; padding:5px 10px 7px; background:white; }
+ .pills-view .schedule-item details p { margin:0; }
+ .pills-view .schedule-item:has(details[open]) .check-row, .pills-view .schedule-item .check-row:hover, .pills-view .check-row:has(input:checked) { background:var(--tint);box-shadow:none; }
+ .pills-view .schedule-item:has(input:checked) .display-num { background:var(--accent); }
+ .pills-view .schedule-item:has(input:checked) .item-name { color:var(--accent); }
+ .pills-view .joint-item .job-tag { display:none; }
+ .pills-view .joint-item .item-name { font-weight:750; color:#884010; }
+ .pills-view .joint-item .item-name::after { content:attr(data-brief); font-weight:550; color:var(--text); }
+ .pills-view .schedule-row { grid-template-columns:minmax(11.5rem,15%) minmax(0,1fr); }
+ .pills-view .schedule-row h4 { flex-wrap:wrap;gap:1px 6px; }
+ .pills-view .schedule-row h4 span { width:auto; }
+ .pills-view .schedule-row time,.pills-view .schedule-count { margin-left:0; }
+}
+@media screen and (max-width:740px) {
+ .pills-view .task-group { padding:5px 0 6px; }
+ .pills-view .task-set { gap:4px; }
+ .pills-view .schedule-item { width:100%; border-radius:8px; }
+ .pills-view .schedule-item .check-row label { gap:4px; padding:6px 24px 6px 5px; min-height:38px; font-size:.84rem; }
+ .pills-view .schedule-item summary { min-height:36px; }
+ .pills-view .schedule-kind { display:none; }
+ .day-tools { padding:0 0 6px; }
+ .due-reminder { padding:6px; font-size:.8rem; }
+ .due-reminder a:last-child { margin-left:0; }
+ .pills-view .schedule-row > div:first-child { gap:3px 8px; }
+ .schedule:not(.pills-view) .schedule-kind { justify-self:start; }
+}
+@media print {
+ .due-reminder { font-size:8.5pt; break-inside:avoid; }
+ .display-num, .kind-label { display:none!important; }
+ .schedule-item { border-left:2px solid var(--edge); }
+ .schedule-kind { padding:0 2px; font-size:7.8pt; }
+ .ref-code {font-size:7pt;}
+ .schedule-item details[open] p {margin-inline:1px;}
+}
+.learn { font-size:.885rem; border:0; border-top:1px solid var(--line); border-radius:0; margin:0; }
+.learn > summary { padding:7px 10px; color:#154d95; font-size:.915rem; }
+.learn > summary span { display:inline-block; margin-left:6px; color:#526981; font-weight:500; font-size:.81rem; }
+.learn > :not(summary) { margin:6px 10px; }
+.learn[open] > summary { background:#edf5ff; }
+.lesson-tabs { display:flex; gap:5px; align-items:center; flex-wrap:wrap; }
+.lesson-tabs button,#reset-math { border:1px solid #c4d3e4; color:#264260; border-radius:5px; background:white; font-size:.82rem; font-weight:bold; padding:5px 9px; }
+.lesson-tabs button[aria-pressed=true] { background:#205b9f; border-color:#205b9f; color:white; }
+.lesson-tabs a { margin-left:auto; font-size:.82rem; }
+.learn .lesson-caution { background:#fff8ea; color:#793809; padding:6px 9px; font-size:.825rem; border-left:3px solid #de8d2a; }
+.sample { border:1px solid var(--line); border-radius:5px; }
+.sample h4 { padding:7px 10px; border-left:4px solid var(--work-ink); background:var(--work-tint); color:var(--work-ink); font-size:1rem; margin:0; }
+.sample h4 span { font-weight:550; font-size:.87rem; margin-left:5px; }
+.mass-flow { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); border-bottom:1px solid var(--line); font-size:.83rem; color:#4c617c; align-items:stretch; }
+.mass-flow > * { display:flex; flex-direction:column; justify-content:center; padding:6px 10px; border-right:1px solid var(--line); }
+.mass-flow b { color:var(--navy); font-size:.98rem; }
+.mass-flow strong { border:0; font-size:1rem; color:#164d90; background:#edf5ff; }
+.sample dl { margin:0; }
+.sample dl div { display:grid; grid-template-columns:8.5rem minmax(0,1fr); border-bottom:1px solid #e0e7f1; }
+.sample dt { padding:6px 10px; background:#f6f8fb; color:var(--navy); font-weight:700; }
+.sample dd { margin:0; padding:6px 10px; }
+.sample-end { margin:0; padding:6px 10px; font-size:.82rem; color:#445a74; }
+.common-plan p { font-size:.85rem; margin:4px 0; }
+.math-grid, .device-grid { display:grid; gap:10px; grid-template-columns:minmax(255px,29fr) minmax(305px,42fr) minmax(275px,29fr); align-items:center; }
+.math-grid { border-bottom:1px solid var(--line); padding-block:4px 8px; }
+.math-grid figure { margin:0; }
+.math-grid svg,.device-grid svg { width:100%; max-height:205px; fill:#203d5d; font:bold 13px "Malgun Gothic",sans-serif; }
+.vector text[id$="-angle"] { paint-order:stroke; stroke:white; stroke-width:4; }
+.math-grid figcaption, .math-small { font-size:.78rem; color:#4a617c; margin:4px 0 0; }
+.math-grid figcaption { text-align:center; }
+.calculation { margin:0; padding:4px; min-width:0; }
+.calc-fields { display:flex; align-items:flex-end; flex-wrap:wrap; gap:5px 12px; margin-bottom:6px; }
+.calc-fields label { font-size:.8rem; font-weight:bold; }
+.calc-fields label span { display:flex; gap:5px; align-items:center; height:34px; }
+.calc-fields input[type=number] { width:8rem; max-width:100%; padding:4px 6px; font-size:1rem; font-weight:650; color:#1d4c7c; border:1px solid #9eb4ce; border-radius:5px; }
+.calc-fields input[type=range] { accent-color:#1856a4; width:8rem; margin:0; }
+.calc-fields [aria-invalid="true"] { outline:2px solid #ae372b; }
+.formula { font-weight:700; color:#174674; margin:5px 0; }
+.math-result { background:#ebf4ff; padding:7px 10px; border-radius:6px; }
+.math-result b { color:#114e99; font-size:1.08rem; display:block; font-variant-numeric:tabular-nums; }
+.math-result span { font-size:.8rem; }
+.compare h4,.device-grid h4 { margin:0 0 5px; font-size:.94rem; }
+.angle-head,.angle-row { display:grid; grid-template-columns:20fr 20fr 21fr 39fr; text-align:right; font-size:.825rem; font-variant-numeric:tabular-nums; padding:3px 5px; border-bottom:1px solid var(--line); align-items:center; }
+.angle-head { background:#f3f6fb; font-weight:bold; font-size:.77rem; }
+.angle-row span:last-child { background:linear-gradient(to right,#e0e9f5 var(--bar),transparent var(--bar)); margin-left:6px; padding:1px 4px; }
+.angle-row.chosen { color:#114788; font-weight:bold; background:#f4f9ff; }
+.angle-row.chosen span:last-child { background:linear-gradient(to right,#acd4ff var(--bar),transparent var(--bar)); }
+.device-grid { grid-template-columns:repeat(3,minmax(0,1fr)); align-items:stretch; }
+.device-grid section { border:1px solid var(--line); border-radius:6px; padding:8px; }
+.device-grid svg { max-height:116px; }
+.device-grid h4 span { color:#506681; font-weight:550; font-size:.83rem; }
+.device-grid p { font-size:.835rem; margin:5px 0 0; }
+.danger-text { color:#ae271e; }
+.quarter-list { display:grid; grid-template-columns:1fr 1fr; gap:5px; }
+.quarter-list span { display:flex; align-items:center; gap:4px; border:1px solid var(--line); border-left:8px solid var(--tape); padding:8px 3px 8px 7px; background:#fafbfd; font-size:.82rem; flex-wrap:wrap; }
+.quarter-list b { color:#203a57; }
+@media screen {
+ .js-rig [data-sample]:not(.sample-current) { display:none; }
+}
+@media screen and (max-width:990px) {
+ .math-grid { grid-template-columns:1fr 1fr; }
+ .compare { grid-column:1/-1; }
+ .device-grid { grid-template-columns:1fr 1fr; }
+ .device-grid section:last-child { grid-column:1/-1; }
+ .quarter-list { grid-template-columns:repeat(4,1fr); }
+}
+@media screen and (max-width:680px) {
+ .math-grid,.device-grid { grid-template-columns:minmax(0,1fr); gap:6px; }
+ .learn > :not(summary) { margin:5px; }
+ .learn > summary span { margin:3px 0 0; display:block; }
+ .sample dl div { display:block; }
+ .sample dt,.sample dd { padding:5px 7px; }
+ .mass-flow,.quarter-list { grid-template-columns:repeat(2,1fr); }
+ .mass-flow > * { padding:4px 6px; border-bottom:1px solid var(--line); }
+ .mass-flow b,.mass-flow strong { font-size:.89rem; }
+ .calc-fields { gap:3px 8px; }
+ .calc-fields input[type=number] { width:6.5rem; }
+ .calc-fields input[type=range] { width:6.25rem; }
+ .math-result b { font-size:.94rem; }
+}
+@media print {
+ .lesson-tabs { display:none!important; }
+ .learn,.sample,.device-grid,.math-grid { font-size:9pt; }
+ .learn > :not(summary) { margin:5px 0; }
+ .sample,.math-grid,.device-grid section,.common-plan { break-inside:avoid; }
+ .sample dd,.sample dt,.mass-flow > *,.sample h4,.sample-end { padding:3px 6px; }
+ .sample h4,.mass-flow b,.mass-flow strong,.math-result b,.device-grid h4 { font-size:9.4pt; }
+ .sample dl div { grid-template-columns:6.3rem 1fr; }
+ .learn .lesson-caution,.sample-end,.mass-flow,.common-plan p,.math-grid figcaption,.device-grid p,.math-small,.angle-row,.angle-head { font-size:8.4pt; }
+ .math-grid { grid-template-columns:29fr 41fr 30fr; gap:5px; }
+ .calc-fields input[type=range] {display:none;}
+ .calc-fields input[type=number] { width:5rem; padding:0; font-size:9pt; }
+ .calc-fields label span {height:auto;}
+ .device-grid {display:block;}
+ .device-grid section {margin-bottom:5px; padding:5px; display:flow-root;}
+ .device-grid svg,.quarter-list {float:left; width:35%; margin-right:10px;}
+ .quarter-list span {font-size:8.3pt; padding:3px 5px;}
+ .device-grid p { margin:2px 0; }
+ .calc-fields {gap:2px;}
+}
+
+.combo-presets a { font-size:.82rem; font-weight:700; padding:3px 4px; }
+.sample-core { display:grid; grid-template-columns:minmax(250px,25%) minmax(0,1fr); align-items:center; }
+.sample-map { margin:0; padding:8px; }
+.sample-map svg { width:100%; fill:#253f5c; font:bold 13px "Malgun Gothic",sans-serif; }
+.sample-map figcaption { font-size:.78rem; margin-top:3px; color:var(--muted); }
+.sample-end { border-top:1px solid var(--line); }
+.sample-core dl div:last-child { border-bottom:none; }
+.sample h4 small { font-weight:bold; font-size:.72rem; background:white; color:#a5391d; padding:2px 5px; border-radius:3px; margin-right:5px; }
+@media screen and (max-width:1150px) {
+ .sample-core { grid-template-columns:minmax(0,1fr); }
+ .sample-map { max-width:400px; margin:auto; }
+ .combo-presets { flex-wrap:wrap; }
+}
+@media screen and (min-width:1151px) and (max-width:1360px) {
+ .combo-presets span { display:none; }
+}
+@media print {
+ .sample-core { display:block; }
+ .sample-map { display:flex; align-items:center; padding:2px 6px; gap:6px; }
+ .sample-map svg { width:43%; max-height:30mm; }
+ .sample-map figcaption { font-size:8.5pt; max-width:53%; }
+ .lesson-caution { break-after:avoid; }
+ .sample h4 small { font-size:8pt; }
+ .sample-end {font-size:8pt;}
+ .schedule-kind, .quarter-list, .sample h4, .math-result, .mass-flow, .schedule-item { print-color-adjust:exact; }
+}
+
+@media print {
+ .learn .lesson-caution {break-inside:avoid;break-after:auto;background:white; padding:2px 5px; line-height:1.28;}
+ .sample {break-inside:auto;}
+ .sample h4,.sample .mass-flow {break-inside:avoid;break-after:avoid}
+ .sample .sample-core {display:grid;grid-template-columns:25% minmax(0,1fr); align-items:center; break-inside:avoid;}
+ .sample .sample-map {display:block; margin:0; padding:3px;}
+ .sample-map svg,.sample-map figcaption {width:100%;max-width:100%;max-height:none;}
+ .sample-map figcaption {font-size:7.5pt;}
+ .sample dl div,.sample-end {break-inside:avoid;}
+ .sample dl div {grid-template-columns:5.5rem 1fr;}
+ .sample dl div:last-child,.sample-core {break-after:avoid;}
+ .sample dd,.sample dt {line-height:1.32;font-size:8.5pt;padding:3px 4px;}
+ .sample h4,.sample-end {padding:3px 5px;}
+}
   </style>
 </head>
 <body id="top">
@@ -754,7 +982,7 @@ details > :last-child:not(summary) { margin-bottom: 6px; }
           <button type="button" data-preset="lift space">인양 + 맨홀 출입</button>
           <button type="button" data-preset="pull space">밀폐공간 + 케이블</button>
           <button type="button" data-preset="lift dig" data-view="body">맨홀 설치 · 굴착 포함</button>
-          <span>내부에 들어가면 맨홀·전력구 출입도 선택하세요.</span>
+          <span>내부 진입 시 출입 공종 추가</span><a href="#lift-samples">인양 작성 예시</a><a href="#lift-math">장력 계산</a>
         </div>
       </div>
     </section>
@@ -1138,7 +1366,192 @@ details > :last-child:not(summary) { margin-bottom: 6px; }
                 <p class="rig-ref">참고　L3 DAY-011·012·015 · 포설 재해예방 사례 · <a href="https://www.law.go.kr/LSW/lsLinkCommonInfo.do?chrClsCd=010202&amp;lsJoLnkSeq=1029039371" target="_blank" rel="noopener noreferrer">감시인과 연락 설비</a></p>
               </div>
             </article>
-                        <details class="method-note" id="method-note">
+            <details class="learn" id="lift-samples">
+              <summary>중량물 작업계획서 작성 예시 <span>관로 · 케이블 드럼 · 맨홀 본체</span></summary>
+              <div class="lesson-tabs no-print" role="group" aria-label="작성 예시 선택">
+                <button type="button" data-example="pipe">관로 1본</button>
+                <button type="button" data-example="drum">드럼 1개</button>
+                <button type="button" data-example="body">맨홀 본체 1개</button>
+                <a href="#lift-math">장력 계산·선정 ↓</a>
+              </div>
+              <p class="lesson-caution"><strong>작성 연습용 가상 현장</strong>　중량·반경·장비 정격·용구 표시는 모두 가정값입니다. 실제 인양 전에는 작업지휘자가 실측값·제작도·제원표와 지반 조건을 대조하고 현장 승인 절차를 거치세요. 근거가 하나라도 빠지면 인양을 보류합니다.</p>
+              <article class="sample" data-sample="pipe" data-work-color="dig">
+                <h4><small>가상 예시</small> 01　PE 직관 하차 <span>야적장 A → 고임목을 댄 받침대 B</span></h4>
+                <div class="mass-flow"><span>관로 1본 <b>300 kg</b></span><span>슬링·하부 연결구 <b>+ 10 kg</b></span><span>상부 연결구·훅 <b>+ 10 + 100 kg</b></span><strong>장비 검토 중량　420 kg</strong></div>
+                <div class="sample-core"><figure class="sample-map">
+                    <svg viewBox="0 0 335 158" role="img" aria-label="야적장 A에서 받침대 B까지의 인양 동선과 통제선 밖 신호수, 장비 위치 개념도">
+                      <rect x="8" y="6" width="319" height="109" rx="9" fill="#fff9f6" stroke="#b53f27" stroke-dasharray="6 3" stroke-width="1.6"/>
+                      <text x="17" y="24" fill="#a03020">출입 통제선</text>
+                      <path d="M166 31V55M144 29H188M144 21V37M188 21V37" stroke="#304f70" stroke-width="4"/>
+                      <rect x="151" y="12" width="30" height="29" fill="#ffca62" stroke="#37516f" rx="3"/><text x="198" y="26">이동식크레인</text>
+                      <path d="M98 64Q166 42 231 64M223 54L231 64L218 68" fill="none" stroke="#1659a5" stroke-width="2.5"/>
+                      <text x="165" y="77" text-anchor="middle" fill="#1659a5">인양 경로</text>
+                      <g transform="translate(59 63)"><rect x="-29" y="-5" width="58" height="10" rx="4" fill="#71a9d7"/><path d="M-17 -6v12M17 -6v12" stroke="#244361" stroke-width="3"/></g><g transform="translate(266 63)"><rect x="-29" y="-5" width="58" height="10" rx="4" fill="#71a9d7"/><path d="M-17 -6v12M17 -6v12" stroke="#244361" stroke-width="3"/></g>
+                      <text x="59" y="91" text-anchor="middle">야적장 A</text><text x="266" y="91" text-anchor="middle">받침대 B</text>
+                      <circle cx="42" cy="136" r="5" fill="#6335ac"/><text x="53" y="141">작업지휘자</text>
+                      <circle cx="193" cy="136" r="5" fill="#125aa1"/><text x="204" y="141">양중 신호수</text>
+                    </svg>
+                    <figcaption>배치 개념도 · 축척 없음　관로를 받침대에 놓기 전에 구름 방지 상태를 확인합니다.</figcaption>
+                  </figure><dl>
+                  <div><dt>인양물·근거</dt><dd>자재표 P-01의 외경 400 mm, 길이 6 m 직관 1본. 단위중량 50 kg/m × 6 m = 300 kg. 중심은 중앙으로 가정합니다. 묶음관·접합관에는 이 예시를 적용하지 않습니다.</dd></div>
+                  <div><dt>장비·지반</dt><dd>이동식크레인 A, 아웃트리거 전개, 붐 12 m, 경로 중 최대 반경 7 m. 예시 정격총하중 1,500 kg과 420 kg을 비교합니다. 하차장 지내력·받침판과 굴착부 이격을 확인합니다.</dd></div>
+                  <div><dt>줄걸이·장력</dt><dd>제작사가 허용한 초크 2개를 중심 양쪽 지정점에 체결합니다. 수평각 θ = 60°, 벌림각 α = 60°. 하부 용구 포함 310 kg을 반영하면 한 줄은 <b>310 ÷ (2 × sin 60°) ≈ 179.0 kgf</b>입니다. 초크가 조이는 부분의 각도는 별도로 대조합니다.</dd></div>
+                  <div><dt>슬링·샤클</dt><dd>동일 길이 벨트 2개, 1개 직선 WLL 1 t, 가상 라벨의 초크 WLL 0.8 t. 대칭 2줄의 수직 지지량은 2 × 800 × sin 60° ≈ <b>1,386 kgf</b>입니다. 각 줄에 정렬된 샤클 WLL 1 t 1개씩, 상부 집합링 2 t를 대조합니다. 미끄러짐·관 눌림·조임부 감하 여부를 별도로 확인합니다.</dd></div>
+                  <div><dt>순서·중지</dt><dd>진입로와 하차장 구획 → 고임목·측면 지지 준비 → 지정 위치 체결 → 최소 높이에서 균형·밀림 확인 → 비운 경로로 이동 → 안착·구름 방지 후 해체. 밴드에 걸거나 손을 관 아래에 넣지 않습니다. 관이 쏠리면 내리고 재검토합니다.</dd></div>
+                </dl></div>
+                <p class="sample-end">첨부 예시　P-01 자재표 · 지지점 표시도 · 초크 허용 라벨 · 작업반경별 제원표 · 안착부·고임목 사진</p>
+              </article>
+              <article class="sample" data-sample="drum" data-work-color="pull">
+                <h4><small>가상 예시</small> 02　케이블 드럼 하차 <span>운반차 D → 제동장치가 있는 포설대 E</span></h4>
+                <div class="mass-flow"><span>케이블 + 빈 드럼 <b>1,600 + 400 kg</b></span><span>축·하부 용구 <b>+ 80 + 20 kg</b></span><span>빔·상부 연결구·훅 <b>+ 200 + 20 + 180 kg</b></span><strong>장비 검토 중량　2,500 kg</strong></div>
+                <div class="sample-core"><figure class="sample-map">
+                    <svg viewBox="0 0 335 158" role="img" aria-label="운반차 D에서 포설대 E까지의 인양 동선과 통제선 밖 신호수, 장비 위치 개념도">
+                      <rect x="8" y="6" width="319" height="109" rx="9" fill="#fff9f6" stroke="#b53f27" stroke-dasharray="6 3" stroke-width="1.6"/>
+                      <text x="17" y="24" fill="#a03020">출입 통제선</text>
+                      <path d="M166 31V55M144 29H188M144 21V37M188 21V37" stroke="#304f70" stroke-width="4"/>
+                      <rect x="151" y="12" width="30" height="29" fill="#ffca62" stroke="#37516f" rx="3"/><text x="198" y="26">이동식크레인</text>
+                      <path d="M98 64Q166 42 231 64M223 54L231 64L218 68" fill="none" stroke="#1659a5" stroke-width="2.5"/>
+                      <text x="165" y="77" text-anchor="middle" fill="#1659a5">인양 경로</text>
+                      <g transform="translate(59 63)"><rect x="-17" y="-8" width="34" height="16" fill="#c59251"/><path d="M-18 -12v24M18 -12v24" stroke="#7c4c23" stroke-width="5"/><path d="M-25 0H25" stroke="#244361" stroke-width="3"/></g><g transform="translate(266 63)"><rect x="-17" y="-8" width="34" height="16" fill="#c59251"/><path d="M-18 -12v24M18 -12v24" stroke="#7c4c23" stroke-width="5"/><path d="M-25 0H25" stroke="#244361" stroke-width="3"/></g>
+                      <text x="59" y="91" text-anchor="middle">운반차 D</text><text x="266" y="91" text-anchor="middle">포설대 E</text>
+                      <circle cx="42" cy="136" r="5" fill="#6335ac"/><text x="53" y="141">작업지휘자</text>
+                      <circle cx="193" cy="136" r="5" fill="#125aa1"/><text x="204" y="141">양중 신호수</text>
+                    </svg>
+                    <figcaption>배치 개념도 · 축척 없음　차량과 포설대 사이를 비우고 안착 후 제동합니다.</figcaption>
+                  </figure><dl>
+                  <div><dt>인양물·근거</dt><dd>드럼 D-07 한 개. 8 kg/m × 200 m + 빈 드럼 400 kg = <b>2,000 kg</b>. 명판에 총중량이 기재된 경우 빈 드럼을 다시 더하지 않습니다. 잔량·편권 여부와 축 양측 반력을 확인합니다.</dd></div>
+                  <div><dt>장비·지반</dt><dd>이동식크레인 B, 아웃트리거 전개, 붐 16 m, 경로 중 최대 반경 8 m. 예시 정격총하중 3,500 kg과 2,500 kg을 비교합니다. 수평·지반 지지, 차량 고정, 선회 구간의 가공선과 포설대 기초를 확인합니다.</dd></div>
+                  <div><dt>줄걸이·장력</dt><dd>전용 관통축 양끝에 이탈방지. 중앙 상부 인양점이 있는 인양빔과 축 양쪽의 지정 연결점을 수직 2줄로 연결합니다. 빔 아래 2,100 kg의 중심이 중앙이면 <b>각 줄 2,100 ÷ 2 = 1,050 kgf</b>입니다. 평행한 두 줄에 상부 벌림각을 만들지 않습니다.</dd></div>
+                  <div><dt>슬링·샤클</dt><dd>직선 WLL 3 t 벨트 2개와 정렬된 각 줄 샤클 WLL 3.25 t를 검토합니다. 관통축과 인양빔은 실제 간격에서 각각 3 t 허용으로 가정합니다. 빔 위 단일 연결부는 빔과 연결구까지 <b>2,320 kgf</b>를 가정해 WLL 4.75 t와 대조합니다. 축 끝·핀·아이의 맞물림을 별도로 확인합니다.</dd></div>
+                  <div><dt>순서·중지</dt><dd>차량·드럼 구름 방지 → 축 체결·측판 간격 점검 → 시험 인양 → 포설대 안착 → 축 고정·제동 확인 후 해체 → 전원 퇴거와 신호 확인 후 포설. 축 밀림, 측판 압박, 기울어짐이나 내부 인원 미확인 시 중지합니다.</dd></div>
+                </dl></div>
+                <p class="sample-end">첨부 예시　D-07 명판·잔량표 · 축·빔 허용 스팬표 · 상하 연결구 명판 · 포설대 정격과 제동 확인 사진</p>
+              </article>
+              <article class="sample" data-sample="body" data-work-color="space">
+                <h4><small>가상 예시</small> 03　조립식 맨홀 본체 설치 <span>대기장 M → 굴착부 바닥 기초 N</span></h4>
+                <div class="mass-flow"><span>본체 1개 <b>3,200 kg</b></span><span>4줄·클러치 <b>+ 80 kg</b></span><span>집합구·훅 <b>+ 20 + 200 kg</b></span><strong>장비 검토 중량　3,500 kg</strong></div>
+                <div class="sample-core"><figure class="sample-map">
+                    <svg viewBox="0 0 335 158" role="img" aria-label="대기장 M에서 굴착부 N까지의 인양 동선과 통제선 밖 신호수, 장비 위치 개념도">
+                      <rect x="8" y="6" width="319" height="109" rx="9" fill="#fff9f6" stroke="#b53f27" stroke-dasharray="6 3" stroke-width="1.6"/>
+                      <text x="17" y="24" fill="#a03020">출입 통제선</text>
+                      <path d="M166 31V55M144 29H188M144 21V37M188 21V37" stroke="#304f70" stroke-width="4"/>
+                      <rect x="151" y="12" width="30" height="29" fill="#ffca62" stroke="#37516f" rx="3"/><text x="198" y="26">이동식크레인</text>
+                      <path d="M98 64Q166 42 231 64M223 54L231 64L218 68" fill="none" stroke="#1659a5" stroke-width="2.5"/>
+                      <text x="165" y="77" text-anchor="middle" fill="#1659a5">인양 경로</text>
+                      <rect x="229" y="46" width="73" height="54" rx="3" fill="#f7e5d1" stroke="#ad5a1e" stroke-width="2" stroke-dasharray="3 2"/><g transform="translate(59 63)"><rect x="-18" y="-11" width="36" height="22" fill="#bdd0e1" stroke="#244361"/><rect x="-10" y="-6" width="20" height="12" fill="#385167"/></g><g transform="translate(266 63)"><rect x="-18" y="-11" width="36" height="22" fill="#bdd0e1" stroke="#244361"/><rect x="-10" y="-6" width="20" height="12" fill="#385167"/></g>
+                      <text x="59" y="91" text-anchor="middle">대기장 M</text><text x="266" y="91" text-anchor="middle">굴착부 N</text>
+                      <circle cx="42" cy="136" r="5" fill="#6335ac"/><text x="53" y="141">작업지휘자</text>
+                      <circle cx="193" cy="136" r="5" fill="#125aa1"/><text x="204" y="141">양중 신호수</text>
+                    </svg>
+                    <figcaption>배치 개념도 · 축척 없음　굴착부 안과 하강 경로에 사람이 없는지 먼저 확인합니다.</figcaption>
+                  </figure><dl>
+                  <div><dt>인양물·근거</dt><dd>제작도 M-03의 본체만 3,200 kg. 상판·뚜껑은 별도 작업입니다. 콘크리트의 인양 시점 강도, 지정 매립 앵커 4곳, 무게중심과 허용 인양 방향을 확인합니다.</dd></div>
+                  <div><dt>장비·지반</dt><dd>이동식크레인 C, 아웃트리거 전개, 붐 18 m, 경로 중 최대 반경 9 m. 예시 정격총하중 5,000 kg과 3,500 kg을 비교합니다. 흙막이·배면 상재하중·지지력과 아웃트리거 이격을 별도 검토합니다.</dd></div>
+                  <div><dt>하중 분담</dt><dd>4개 지정점에 전용 클러치를 모두 잠급니다. 한 점에서 4줄로 들 때 대각 두 줄에 하중이 집중될 수 있습니다. 가령 유효 2줄이 수직에서 각 30°이고 대칭일 때 정적 비교값은 <b>3,280 ÷ (2 × cos 30°) ≈ 1,894 kgf/줄</b>입니다. 4등분하거나 이 식만으로 앵커를 선정하지 않습니다.</dd></div>
+                  <div><dt>선정·보류</dt><dd>예시 검토서가 편심·동하중을 포함해 최대 2.40 tf/줄, 상부 합력 4.10 tf를 별도로 제시한 것으로 가정합니다. 각 줄 직선 WLL 3 t, 해당 방향의 앵커·호환 클러치 각 3 t, 해당 각도에서 조립체·집합링 및 상부 정렬 샤클 각 5 t를 대조합니다. 상부 합력에 훅을 더한 4.30 tf와 장비 제작사의 동하중 반영 조건도 별도 대조합니다. <b>부재별 검토서가 없으면 보류</b>합니다. 철근·관통공에 임의 체결하지 않습니다.</dd></div>
+                  <div><dt>순서·중지</dt><dd>기초와 방호 확인 → 내부·하부 전원 철수 → 4곳 잠금·균열 점검 → 시험 인양 → 무인 구역으로 천천히 하강 → 완전 안착·안정 확인 후 해체. 앵커 균열, 줄 이완·쏠림, 기초 침하 시 중지합니다.</dd></div>
+                </dl></div>
+                <p class="sample-end">첨부 예시　M-03 제작도·인양점 검토서 · 콘크리트 강도 자료 · 클러치 잠금 사진 · 지반·굴착부 검토도 · <a href="https://precast.org/theprecastshow/wp-content/uploads/sites/5/CP4-Rigging-Lifting-Considerations_FINAL.pdf#page=20">NPCA 4점 인양 사례</a></p>
+              </article>
+              <div class="common-plan">
+                <p><b>세 작성본의 공통 기입 예시</b>　작업지휘자 김○○가 작업순서와 출입 통제를 확인하고, 양중신호수 이○○만 운전원 박○○에게 이동 신호를 전달합니다. 누구든 위험을 발견하면 정지 신호를 보냅니다. 교통 유도는 별도 배치합니다. 현장 계획도에 운반 경로, 작업자·장비 위치와 통제선을 표시합니다.</p>
+                <p><b>재해 예방대책</b>　단부 방호로 추락을 막고, 낙하·협착 구역은 비웁니다. 전도·붕괴 위험은 지지반력·지내력·흙막이 검토로 확인합니다. 신호 두절, 조건 변경, 적용 풍속 한계 도달 시 중지합니다. 작업별 기준·해제 조건과 승인권자를 기입하고 TBM 서명을 받습니다.</p>
+                <p><b>산정 기준</b>　위 가상 제원표는 훅·달기구 포함 정격총하중 기준입니다. 실제 장비의 공제 방식과 경로상 각 위치의 허용값을 대조하고, 지반·풍하중·충격·편심·조립체 정격을 별도로 검토합니다. WLL은 표시 사용하중 한도입니다. <a href="#rig-plan">현장 기입란 열기</a></p>
+              </div>
+            </details>
+            <details class="learn" id="lift-math">
+              <summary>줄걸이 장력 계산과 용구 선정 <span>각도 그림 · 슬링벨트 · 샤클 · 분기 색</span></summary>
+              <p class="lesson-caution"><strong>대칭 2줄의 정적 하중만 계산</strong>　무게중심이 중앙이고 두 줄 길이와 각도가 같은 예입니다. 편심·충격·다지점·비대칭·빔 상부에는 이 계산으로 용구를 결정할 수 없습니다. 사용 승인이나 실제 인양 판정을 제공하지 않습니다.</p>
+              <div class="math-grid">
+                <figure class="vector">
+                  <svg viewBox="0 0 360 205" role="img" aria-label="대칭 두 줄의 아래 수평각과 위 벌림각을 구분하는 장력 그림">
+                    <path d="M180 8V170M14 150H346" stroke="#8da3bd" stroke-dasharray="4 4"/>
+                    <path id="leg-diagram" fill="none" stroke="#1765b6" stroke-linecap="round" stroke-linejoin="round" stroke-width="4" d="M110.72 150L180 30L249.28 150"/>
+                    <path id="angle-arc" stroke="#b34914" fill="none" stroke-width="2.5" d="M135.72 150A25 25 0 0 0 123.22 128.35"/>
+                    <path id="spread-arc" stroke="#752ca6" stroke-width="2.5" fill="none" d="M167.5 51.65A25 25 0 0 0 192.5 51.65"/>
+                    <circle id="hook-ring" cx="180" cy="24" r="7" fill="#ffd778" stroke="#563b21" stroke-width="2"/>
+                    <text id="top-angle" x="180" y="74" text-anchor="middle" fill="#752ca6">α 60°</text>
+                    <text id="bottom-angle" x="146" y="142" fill="#a83b0a">θ 60°</text>
+                    <text x="8" y="22" fill="#1765b6">T　한 줄 장력</text>
+                    <text x="352" y="22" text-anchor="end" fill="#752ca6">α　두 줄 벌림각</text>
+                    <text x="8" y="43" fill="#a83b0a">θ　수평각</text>
+                    <rect id="beam-bar" x="91" y="151" width="178" height="26" fill="#d9e7f4" rx="4" stroke="#385976" stroke-width="1.5"/>
+                    <text id="beam-label" x="180" y="169" text-anchor="middle">310 kg</text>
+                    <path d="M180 177V200M174 194L180 201L186 194" stroke="#ac361f" stroke-width="2.4" fill="none"/>
+                    <text x="193" y="196">W　총 하중</text>
+                  </svg>
+                  <figcaption>θ는 아래쪽 수평선 기준입니다. α = 180° − 2θ</figcaption>
+                </figure>
+                <div class="calculation">
+                  <div class="calc-fields">
+                    <label for="load-kg">두 줄이 지지하는 질량 <span><input id="load-kg" type="number" inputmode="decimal" min="0.01" max="100000" step="any" value="310"> kg</span></label>
+                    <label for="angle-theta">수평각 θ <span><input type="range" min="30" max="75" step="1" id="angle-theta" value="60"><output for="angle-theta" id="theta-read">60°</output></span></label>
+                    <button type="button" id="reset-math" class="no-print">관로 예시 복원</button>
+                  </div>
+                  <p class="formula">T = W ÷ (2 × sin θ) = W ÷ (2 × cos(α/2))</p>
+                  <div class="math-result" role="status" aria-live="polite"><b id="t-value"></b><span id="t-detail"></span></div>
+                  <p class="math-small">표준중력에서 질량 1 kg의 무게를 1 kgf로 환산했습니다. 배율은 수직 2줄의 한 줄당 하중 W/2 대비 값입니다. 각도 조절 범위는 도해용입니다.</p>
+                </div>
+                <div class="compare">
+                  <h4>같은 하중에서 각도별 비교</h4>
+                  <div class="angle-head"><span>수평 θ</span><span>벌림 α</span><span>배율</span><span>한 줄 kgf</span></div>
+                  <div id="angle-rows"></div>
+                  <p class="math-small">수평각이 작아질수록 장력이 커집니다. 90°는 평행한 수직 2줄 기준입니다. <a href="https://www.unirope.com/products/slings/wire-rope-slings/rigging-guidelines/sling-angles-and-angularity-factors/">Unirope 각도계수</a></p>
+                </div>
+              </div>
+              <div class="device-grid">
+                <section>
+                  <h4>① 슬링벨트　<span>걸이법과 허용하중표</span></h4>
+                  <svg viewBox="0 0 360 109" role="img" aria-label="직선, 초크, 바구니 걸이의 가상 슬링 라벨 예시">
+                    <rect x="4" y="5" width="352" height="99" rx="6" fill="#f2f7fd" stroke="#c3d4e8"/>
+                    <path d="M121 9v90m118-90v90" stroke="#ccdbea"/>
+                    <circle cx="181" cy="49" r="18" fill="#d7e3eb" stroke="#536e83" stroke-width="1.5"/>
+                    <circle cx="297" cy="49" r="18" fill="#d7e3eb" stroke="#536e83" stroke-width="1.5"/>
+                    <g stroke="#165995" stroke-width="4" fill="none" stroke-linecap="round">
+                      <path d="M62 24V55"/><ellipse cx="62" cy="18" rx="5" ry="7"/><ellipse cx="62" cy="62" rx="5" ry="7"/>
+                      <path d="M181 12V27C206 27 214 69 182 71C150 71 152 28 179 27L188 23"/>
+                      <path d="M275 13V49a22 22 0 0 0 44 0V13"/>
+                    </g>
+                    <ellipse cx="181" cy="27" rx="7" ry="4" stroke="#b34a0e" stroke-width="2.5" fill="none"/>
+                    <g text-anchor="middle"><text x="62" y="92">직선 1.0 t</text><text x="181" y="92">초크 0.8 t</text><text x="297" y="92">바구니 2.0 t</text></g>
+                  </svg>
+                  <p><b>가상 라벨 예시</b>　위 값은 벨트 한 개의 특정 조건입니다. 바구니는 양쪽이 수직이고 하중이 균형을 이룰 때를 가정합니다. 초크의 조임각, 곡률·모서리·편심과 제조사 감하표를 확인하세요.</p>
+                  <p><b>관로 예시</b>　두 벨트가 각각 초크 1개로 걸리면 직선 1 t × 초크 계수 0.8 = 0.8 t/개. 라벨에 이미 초크 0.8 t로 적혀 있으면 0.8을 다시 곱하지 않습니다. 60°에서 1줄 장력 약 179 kgf와 800 kgf를 비교합니다.</p>
+                  <p>대칭 2줄의 수직 지지량 = 2 × 해당 걸이 1개 허용하중 × sin θ. <b>조립체 정격표에 각도가 반영돼 있으면 중복 감하하지 않습니다.</b> 너비·색만으로 선정하지 않습니다. <a href="https://www.osha.gov/safe-sling-use/synth-web">OSHA 벨트슬링 지침</a></p>
+                </section>
+                <section>
+                  <h4>② 샤클　<span>정렬 방향과 측하중 감하</span></h4>
+                  <svg viewBox="0 0 360 109" role="img" aria-label="샤클 핀에 수직인 정렬축과 측하중 각도 45도 비교">
+                    <defs><g id="shackle-shape"><path d="M-14 92V78C-14 70 -24 68 -24 55A24 21 0 0 1 24 55C24 68 14 70 14 78V92" stroke="#415d78" stroke-width="10" fill="none"/><path d="M-26 92H23" stroke="#ad480f" stroke-width="7" stroke-linecap="round"/><path d="M-23 86v12" stroke="#ad480f" stroke-width="6"/></g></defs>
+                    <use href="#shackle-shape" x="61"/><use href="#shackle-shape" x="232"/>
+                    <g stroke-width="2.6" fill="none">
+                      <path d="M61 86V5M55 12L61 5L67 12" stroke="#1765b6"/>
+                      <path d="M232 89V5" stroke="#8195ab" stroke-dasharray="4 4"/>
+                      <path d="M232 49L276 5M266 5H276V15" stroke="#b43523"/>
+                      <path d="M232 22A27 27 0 0 1 251 30" stroke="#b43523"/>
+                    </g>
+                    <text x="76" y="18" fill="#165995">정렬 0°</text><text x="100" y="96">핀</text>
+                    <text x="270" y="40" fill="#ac361f">측하중</text><text x="270" y="60" fill="#ac361f">δ 45°</text>
+                    <text x="261" y="96">핀</text>
+                  </svg>
+                  <p><b>δ는 샤클 자체의 정렬축과 힘이 이루는 각도</b>입니다. 슬링 수평각 θ와 다릅니다. 핀·몸체 규격, 정격 각인, 연결구 폭과 잠금 상태부터 봅니다.</p>
+                  <p><b>측하중 때문에 제외되는 예</b>　Crosby 자료의 해당 나사핀·볼트형(3/16~3인치) 표에서 45°는 70%입니다. WLL 1 t × 0.70 = 0.70 t. 이 위치에 0.80 tf가 걸리면 <b class="danger-text">사용 불가</b>입니다. 정렬과 규격을 재검토합니다.</p>
+                  <p>이 표의 원형 핀은 측하중 금지입니다. 다른 크기·제품에는 해당 제조사 기준을 적용합니다. 허용 근거가 없으면 측하중을 주지 않습니다. <a href="https://www.thecrosbygroup.com/wp-content/uploads/catalog/2022/en-US/364.pdf#page=1">Crosby 제품별 표 1</a></p>
+                </section>
+                <section>
+                  <h4>③ 실물 확인　<span>분기 점검 테이프</span></h4>
+                  <div class="quarter-list">
+                    <span style="--tape:#d03830"><b>1분기</b>1월 · 적색</span><span style="--tape:#f2bc06"><b>2분기</b>4월 · 황색</span>
+                    <span style="--tape:#13844f"><b>3분기</b>7월 · 녹색</span><span style="--tape:#1768c6"><b>4분기</b>10월 · 청색</span>
+                  </div>
+                  <p><b>분기 첫 달</b>에 육안검사 후 지정 색 테이프에 점검일을 씁니다. 사용 전 검사도 매번 합니다. 점검 테이프는 벨트 정격과 무관합니다.</p>
+                  <p><b>현장 대조 순서</b>　계획서의 용구 ID → 실물 제조사 라벨·각인 → 걸이 방식·각도·연결점 → 점검일과 손상 → 체결 사진을 대조합니다. 절상·봉제 손상·심한 마모·표시 불명은 사용을 중지합니다.</p>
+                  <p><b>상부는 합력 확인</b>　각 줄 샤클과 한 곳에 모인 상부 연결구의 하중이 다릅니다. 상·하부 각각의 작용력과 정격, 계획서상 1회 최대하중 비교를 모두 기록합니다. 파단하중을 WLL로 쓰지 않습니다.</p>
+                </section>
+              </div>
+              <p class="rig-ref">검토 근거　협회 작업계획서 8~9쪽 · L3 SUB-013·014 / EQP-012·023 · 슬링벨트 파단 예방 조치 · <a href="https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&amp;lsJoLnkSeq=1029039329">안전보건규칙 제163조 등</a>　<a href="#method-note">체결 단면 확대</a></p>
+            </details>
+            <details class="method-note" id="method-note">
               <summary>줄걸이와 샤클 확대도 · 초크와 바구니 걸이는 어떻게 다른가요?</summary>
               <div class="method-grid">
                 <figure>
@@ -1180,7 +1593,7 @@ details > :last-child:not(summary) { margin-bottom: 6px; }
               <p class="rig-ref">걸이 방식 비교용 단면입니다. 지지점 수와 장비 정격은 실제 하중 조건에서 별도로 검토합니다. <a href="https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.184">OSHA 줄걸이 정의</a> · <a href="https://www.osha.gov/safe-sling-use/synth-web">섬유 슬링</a> · <a href="https://kitocrosby.com/wp-content/uploads/2025/07/17_Warnings-Applications_350_Shackles.pdf">Crosby 샤클</a></p>
             </details>
             <details id="rig-plan">
-              <summary>중량물 취급 작업계획서 작성 예시 · 하중 검토와 현장 사진 대조</summary>
+              <summary>현장 기입용 빈 서식 · 하중 근거와 사진 대조</summary>
               <div class="plan-intro"><strong>품목별로 한 줄씩 작성</strong>　한 번에 드는 최대 중량과 장비에 가장 불리한 작업 위치를 각각 검토합니다. 근거가 없는 값은 확인 전까지 비워 두고 인양을 보류합니다.</div>
               <div class="load-rows">
                 <p data-load="pipe"><b>관로</b> 재질·관경·길이 ___ / 본당 ___ kg × 동시 ___ 본 / 한 묶음 총 ___ kg / 지점·감는 방법 ___</p>
@@ -1188,7 +1601,7 @@ details > :last-child:not(summary) { margin-bottom: 6px; }
                 <p data-load="coil"><b>케이블 묶음</b> 단위중량 ___ kg/m × 길이 ___ m / 인양함 자중 ___ kg / 보호·고정 방법 ___</p>
                 <p data-load="line"><b>장척 케이블</b> 지지 대상 ___ m / 단위중량 ___ kg/m / 최소 굽힘반경 ___ / 지지구·간격 산정 근거 ___</p>
                 <p data-load="body"><b>맨홀 부재</b> 부재명 ___ / 제작도 중량 ___ kg / 지정 인양점 ___ 개 / 연결구 형식·등급 ___</p>
-                <p data-load="lid"><b>맨홀 뚜껑</b> 모델·중량 ___ kg / 개방기 형식·용량 ___ / 키 잠금·거치·개구부 방호 방법 ___</p>
+                <p data-load="lid"><b>맨홀 뚜껑</b> 모델 ___ / 중량 ___ kg / 개방기 형식·용량 ___ / 키 잠금·거치·개구부 방호 방법 ___</p>
               </div>
               <ol class="load-review">
                 <li><strong>장비</strong> 실제 작업반경·붐 길이·지지 조건의 인양제원표를 첨부합니다. 훅블록·인양빔·축·함·달기구 자중을 총하중에 어떻게 반영했는지 표시해 누락과 중복을 막습니다.</li>
@@ -1215,241 +1628,191 @@ details > :last-child:not(summary) { margin-bottom: 6px; }
             <div class="schedule-intro">
               <p class="section-note" id="schedule-help"><strong>D는 공종 작업일</strong>입니다. L3 예시 일정은 달력일로 계산합니다. 제출·허가 기한은 계약과 적용 절차를 확인하세요.</p>
               <details class="schedule-date-rules" data-stage-content="plan start">
-                <summary>제출·신고 기한 확인 <small>12월 업무 Guide</small></summary>
+                <summary>제출·신고 기한 확인 <small>업무 Guide · 감리</small></summary>
                 <ul>
                   <li><strong>안전관리계획서</strong> 적용 공사는 <strong>실착공 5일 전까지</strong> 제출하고 검토·보완 및 승인을 거쳐 착공합니다. 감리 대상과 연간계약은 해당 제출 절차를 확인합니다. <small>Guide PDF 123~124쪽</small></li>
+                  <li><strong>감리활동 현장계획서</strong> 적용 공사의 책임감리원이 현장시공 4일 전까지 제출합니다. 결재 여유를 위한 4~5영업일 전 접수 권장 구간은 주말만 제외해 표시합니다. 공휴일·사내 휴무일은 별도로 앞당겨 잡으세요.</li>
                   <li><strong>공사·용역 사전신고</strong> 해당 작업의 <strong>시행 전일까지</strong> 등록하고 실제 작업 내용과 대조합니다. 휴전·계통조작의 별도 통보는 적용 절차를 확인합니다. <small>Guide PDF 149~151쪽</small></li>
                 </ul>
               </details>
             </div>
-            <div class="schedule-row" data-stage-content="plan">
+            <div class="day-tools no-print" hidden>
+              <div class="mode-choice" role="group" aria-label="역산표 보기 방식">
+                <button type="button" data-layout="pills" aria-pressed="true">색상 요약</button><button type="button" data-layout="table" aria-pressed="false">내용 펼쳐보기</button>
+              </div>
+              <div id="kind-totals"></div>
+              <span class="legend-text"><span class="critical">★</span> 중요 · 체크칸은 완료 표시, 제목은 상세 보기</span>
+            </div>
+            <div class="due-reminder" data-stage-content="plan">
+              <a href="#task-SUP-001"><strong>D−4</strong> <span>감리활동 현장계획서 제출</span> <time data-date-offset="-4" hidden></time></a>
+              <span id="review-window">감리 대상은 4~5영업일 전 사전 접수 권장</span>
+              <a href="#task-REV-02">D−1 배치계획서 확인 ↘</a>
+            </div>
+            <div class="schedule-row" id="day-1" data-stage-content="plan">
               <div><h4><span>D−10</span> 일정·사전협의</h4><time data-date-offset="-10" hidden></time></div>
               <div class="schedule-items">
-                <div class="schedule-item">
-                  <div class="check-row"><label><input type="checkbox" id="schedule-1-1"><span class="job-tag">공통</span><span class="item-name">작업 일시·구간과 공정 분담 확정</span><span class="schedule-kind">서류</span><span class="quick-note">공정이 겹치는 구간과 통제·연락 책임</span></label></div>
-                  <details><summary aria-label="작업 일시·구간과 공정 분담 확정 확인 내용·근거">상세</summary><p>작업 일자·시각, 일자별 구간, 선행·후속 공정과 겹치는 구간을 맞춥니다. 시공사·감리·공사담당자가 동시작업의 통제·연락 책임을 공유합니다.</p><p class="resource-notes">L3 JNT-001·002</p></details>
-                </div>
-                <div class="schedule-item" data-work-content="space">
-                  <div class="check-row"><label><input type="checkbox" id="schedule-1-2"><span class="job-tag">밀폐</span><span class="item-name">공용 전력구 관리부서와 사전협의</span><span class="schedule-kind">현장+기록</span><span class="quick-note">작업 범위·인원·장비와 관리부서 협의 결과</span></label></div>
-                  <details><summary aria-label="공용 전력구 관리부서와 사전협의 확인 내용·근거">상세</summary><p>송·배전 공용 전력구인 경우 관리부서에 작업 범위·인원·장비를 전달합니다. 협의한 안전조치·담당자·완료 여부를 기록합니다.</p><p class="resource-notes">L3 KEP-007</p></details>
-                </div>
-                <div class="schedule-item" data-work-content="pull">
-                  <div class="check-row"><label><input type="checkbox" id="schedule-1-3"><span class="job-tag">포설</span><span class="item-name">케이블·드럼 반입과 인계 일정 확정</span><span class="schedule-kind">서류</span><span class="quick-note">차량 진입·하차 장소, 드럼 거치 위치와 인수 담당자</span></label></div>
-                  <details><summary aria-label="케이블·드럼 반입과 인계 일정 확정 확인 내용·근거">상세</summary><p>반입 장소, 차량 진입·하차 방법, 드럼 거치 위치와 인수 담당자를 공정에 반영합니다.</p><p class="resource-notes">L3 JNT-003</p></details>
-                </div>
+                <div class="schedule-item" id="task-JNT-001" data-kind="0"><div class="check-row"><label><input type="checkbox" id="schedule-1-1"><span class="job-tag">공통</span><span class="item-name"><span class="critical" aria-label="중요">★</span>작업 일시·구간·타임라인 확정 <span class="ref-code">JNT-001</span></span><span class="schedule-kind">서류</span><span class="quick-note">작업 시작·종료 시각, 구간과 연락 담당</span></label></div><details><summary aria-label="작업 일시·구간·타임라인 확정 상세">상세</summary><p><b class="owner">한전</b> 시공사·감리·공사담당자가 날짜별 구간, 시작·종료 시각, 동시작업 구역과 통제 책임자를 맞춥니다.</p><p class="resource-notes">L3 JNT-001</p></details></div>
+                <div class="schedule-item" id="task-KEP-007" data-kind="0" data-work-content="space" data-work-color="space"><div class="check-row"><label><input type="checkbox" id="schedule-1-2"><span class="job-tag">밀폐</span><span class="item-name"><span class="critical" aria-label="중요">★</span>송·배전 공용 전력구 사전 협의 <span class="ref-code">KEP-007</span></span><span class="schedule-kind">서류</span><span class="quick-note">작업 범위·인원·장비와 관리부서 협의 결과</span></label></div><details><summary aria-label="송·배전 공용 전력구 사전 협의 상세">상세</summary><p><b class="owner">한전</b> 송전 관리부서와 작업 범위·인원·장비를 협의합니다. 해당 송전설비 안전조치와 완료 회신을 확인한 뒤 작업합니다.</p><p class="resource-notes">L3 KEP-007</p></details></div>
+                <div class="schedule-item" id="task-REV-01" data-kind="0"><div class="check-row"><label><input type="checkbox" id="schedule-rev-pre"><span class="job-tag">감리</span><span class="item-name"><span class="critical" aria-label="중요">★</span>감리 배치 대상·사전 접수 준비 <span class="ref-code">REV-01</span></span><span class="schedule-kind">서류</span><span class="quick-note">영업일 4~5일 전 접수 권장 · 휴무일 확인</span></label></div><details><summary aria-label="감리 배치 대상·계획서 사전 접수 준비 상세">상세</summary><p><b class="owner">시공사·감리</b> 책임·보조감리원 배치 대상과 실제 작업일을 확인합니다. 검토 시간을 고려한 L3 실무 예시는 작업 4~5영업일 전 접수입니다. 휴일·보완 시간을 거꾸로 계산해 D−5보다 일찍 준비하세요. 해당 부서가 e-fax로 받으면 수신 결과도 확인하세요.</p><p class="resource-notes">L3 SUP-001 · 시공 4일 전 제출은 D−4에서 확인</p></details></div>
               </div>
             </div>
-            <div class="schedule-row" data-stage-content="plan">
+            <div class="schedule-row" id="day-2" data-stage-content="plan">
               <div><h4><span>D−5</span> 계획·교육·자격 준비</h4><time data-date-offset="-5" hidden></time></div>
               <div class="schedule-items">
-                <div class="schedule-item">
-                  <div class="check-row"><label><input type="checkbox" id="schedule-2-1"><span class="job-tag">공통</span><span class="item-name">안전관리계획·위험성평가 준비</span><span class="schedule-kind">서류</span><span class="quick-note">공정표·위험 요인·안전조직과 교육·비상조치 증빙</span></label></div>
-                  <details><summary aria-label="안전관리계획·위험성평가 준비 확인 내용·근거">상세</summary><p>계획서에서 공정표, 공종별 위험, 안전조직·교육, 방호·비상조치와 해당 증빙을 확인합니다. 12월 Guide 적용 공사의 안전관리계획서 제출 시점은 별도 실착공일 기준 5일 전까지입니다. 감리 대상은 감리 검토 후 제출하고 승인본을 공사부서·현장에 보관합니다.</p><p><strong>확인 역할</strong> 시공사는 계획과 증빙을 작성하고, 감리·공사담당자는 적용 범위에서 검토와 보완 결과를 확인합니다.</p><p class="resource-notes">Guide PDF 121~124쪽 · 관리감독자·안전담당자 체크리스트 2쪽</p></details>
-                </div>
-                <div class="schedule-item">
-                  <div class="check-row"><label><input type="checkbox" id="schedule-2-2"><span class="job-tag">공통</span><span class="item-name">인력·역할·교육 계획 확정</span><span class="schedule-kind">서류</span><span class="quick-note">투입 인력의 자격·교육과 감리 배치 시점</span></label></div>
-                  <details><summary aria-label="인력·역할·교육 계획 확정 확인 내용·근거">상세</summary><p>시공관리책임자·작업지휘자 등 해당 역할과 실제 투입 인력의 자격·교육을 대조합니다. 감리 대상이면 공정과 감리 배치·확인 시점을 맞춥니다.</p><p class="resource-notes">L3 SUB-003·004 및 감리 배치 항목</p></details>
-                </div>
-                <div class="schedule-item" data-work-content="pull">
-                  <div class="check-row"><label><input type="checkbox" id="schedule-2-3"><span class="job-tag">포설</span><span class="item-name">포설계획·드럼 배치·허용장력 검토</span><span class="schedule-kind">서류</span><span class="quick-note">구간별 공법·이동 경로와 케이블 여유장 보호</span></label></div>
-                  <details><summary aria-label="포설계획·드럼 배치·허용장력 검토 확인 내용·근거">상세</summary><p>구간별 공법, 장비 위치, 이동 경로, 케이블별 허용장력과 여유장 보호 계획을 함께 검토합니다.</p><p class="resource-notes">L3 EQP-013~018 · CAB-002</p></details>
-                </div>
-                <div class="schedule-item" data-work-content="dig">
-                  <div class="check-row"><label><input type="checkbox" id="schedule-2-4"><span class="job-tag">굴착</span><span class="item-name">굴착 계획·현장 조건 확인</span><span class="schedule-kind">서류</span><span class="quick-note">깊이·지반·매설물·흙막이·배수·허가 조건</span></label></div>
-                  <details><summary aria-label="굴착 계획·현장 조건 확인 확인 내용·근거">상세</summary><p>최대 깊이와 지반·지하수·매설물·통행을 조사하고, 해당 단면·흙막이·배수·허가와 밀폐공간 해당 여부를 확인합니다.</p><p class="resource-notes">L3 EXC-000~006 · Guide PDF 113~114쪽</p></details>
-                </div>
-                <div class="schedule-item" data-work-content="lift">
-                  <div class="check-row"><label><input type="checkbox" id="schedule-2-5"><span class="job-tag">인양</span><span class="item-name">중량물 계획서와 장비·줄걸이 검토</span><span class="schedule-kind">서류</span><span class="quick-note">품목별 중량, 실제 작업반경과 달기구 허용하중</span></label></div>
-                  <details><summary aria-label="중량물 계획서와 장비·줄걸이 검토 확인 내용·근거">상세</summary><p>품목별 1회 최대하중과 실제 작업반경의 장비 제원, 줄걸이 각도·허용하중, 샤클 허용하중을 대조합니다. 드럼은 자중을 포함합니다. 작업구획·신호 방식과 해당 계획도를 확인합니다. <a href="#rig-plan">품목별 작성 예시</a></p><p><strong>기록 예시</strong> 품목별 중량과 1회 최대하중, 실제 작업반경, 장비 제원표, 줄걸이·샤클 검토 근거, 확인 담당자.</p><p class="resource-notes">L3 SUB-011·013·014 · Guide PDF 113~114쪽</p></details>
-                </div>
-                <div class="schedule-item" data-work-content="space">
-                  <div class="check-row"><label><input type="checkbox" id="schedule-2-6"><span class="job-tag">밀폐</span><span class="item-name">업체 밀폐공간 절차서와 교육 준비</span><span class="schedule-kind">서류</span><span class="quick-note">공간별 위험, 감시·환기·구조와 특별교육·훈련</span></label></div>
-                  <details><summary aria-label="업체 밀폐공간 절차서와 교육 준비 확인 내용·근거">상세</summary><p>해당 공사 안전관리계획에 자체 작업절차서를 반영합니다. 공간별 위험, 측정자·감시인, 환기·구조, 특별교육·훈련을 확인합니다.</p><p class="resource-notes">L3 SUB-001 · Guide PDF 66~74쪽</p></details>
-                </div>
-                <div class="schedule-item" data-work-content="electric">
-                  <div class="check-row"><label><input type="checkbox" id="schedule-2-7"><span class="job-tag">전기</span><span class="item-name">전기작업 범위·자격·협의 확인</span><span class="schedule-kind">서류</span><span class="quick-note">대상 설비·보호구와 조작·입회·통보 절차</span></label></div>
-                  <details><summary aria-label="전기작업 범위·자격·협의 확인 확인 내용·근거">상세</summary><p>휴전·활선 구분, 대상 설비·자격·보호구와 해당 조작·입회 및 통보 절차를 담당자와 맞춥니다.</p><p class="resource-notes">L3 MAN-004·DAY-026 · Guide PDF 113쪽</p></details>
-                </div>
-                <div class="schedule-item" data-work-content="traffic">
-                  <div class="check-row"><label><input type="checkbox" id="schedule-2-8"><span class="job-tag">교통</span><span class="item-name">차량·보행자 통제 계획 작성</span><span class="schedule-kind">서류</span><span class="quick-note">보행 우회로·표지·개구부 방호와 유도·신호 담당</span></label></div>
-                  <details><summary aria-label="차량·보행자 통제 계획 작성 확인 내용·근거">상세</summary><p>공사 구간, 보행 우회로, 표지·야간 표시·개구부 방호와 유도·신호 담당을 정합니다.</p><p class="resource-notes">L3 MAN-007·DAY-024</p></details>
-                </div>
+                <div class="schedule-item" id="task-KEP-006" data-kind="0"><div class="check-row"><label><input type="checkbox" id="schedule-kep-006"><span class="job-tag">공통</span><span class="item-name"><span class="critical" aria-label="중요">★</span>변전소 출입허가 신청·결재선 지정 <span class="ref-code">KEP-006</span></span><span class="schedule-kind">서류</span><span class="quick-note">변전소 출입 시 업체가 먼저 신청합니다</span></label></div><details><summary aria-label="변전소 출입허가 신청·결재선 지정 상세">상세</summary><p><b class="owner">한전</b> 변전소 출입 시 업체가 먼저 신청합니다. 공사담당자가 운영·보안 등 결재선을 지정하고 출입 전 승인을 확인합니다. 밀폐공간 작업허가와 별개입니다.</p><p class="resource-notes">L3 KEP-006</p></details></div>
+                <div class="schedule-item" id="task-EXC-000" data-kind="0" data-work-content="dig" data-work-color="dig"><div class="check-row"><label><input type="checkbox" id="schedule-2-4"><span class="job-tag">굴착</span><span class="item-name"><span class="critical" aria-label="중요">★</span>굴착계획·깊이·토질·허가조건 회신 <span class="ref-code">EXC-000</span></span><span class="schedule-kind">서류</span><span class="quick-note">깊이·지반·매설물·흙막이·배수·허가 조건</span></label></div><details><summary aria-label="굴착계획·깊이·토질·허가조건 회신 상세">상세</summary><p><b class="owner">시공사</b> 최대 깊이와 지하수·지층·매설물·통행을 조사하고 구간별 단면, 흙막이, 배수, 복구 계획과 허가조건을 회신합니다.</p><p class="resource-notes">L3 EXC-000</p></details></div>
+                <div class="schedule-item" id="task-JNT-002" data-kind="0"><div class="check-row"><label><input type="checkbox" id="schedule-jnt-002"><span class="job-tag">공통</span><span class="item-name"><span class="critical" aria-label="중요">★</span>작업순서·공사 간 분담 조정 <span class="ref-code">JNT-002</span></span><span class="schedule-kind">서류</span><span class="quick-note">선행 작업이 끝난 뒤 누가 어느 구간을 인계할지 정합니다</span></label></div><details><summary aria-label="작업순서·공사 간 분담 조정 상세">상세</summary><p><b class="owner">감리</b> 선행 작업이 끝난 뒤 누가 어느 구간을 인계할지 정합니다. 장비 진입, 동시작업 제한, 철수 신호와 연락처를 공정표에 표시합니다.</p><p class="resource-notes">L3 JNT-002</p></details></div>
+                <div class="schedule-item" id="task-JNT-003" data-kind="0" data-work-content="pull" data-work-color="pull"><div class="check-row"><label><input type="checkbox" id="schedule-1-3"><span class="job-tag">포설</span><span class="item-name">케이블 반입 장소·하차 방법 확정 <span class="ref-code">JNT-003</span></span><span class="schedule-kind">서류</span><span class="quick-note">차량 진입·하차 장소, 드럼 거치 위치와 인수 담당자</span></label></div><details><summary aria-label="케이블 반입 장소·하차 방법 확정 상세">상세</summary><p><b class="owner">시공사</b> 드럼 번호별 하차·거치 위치, 차량 진입로와 인수자를 정합니다. 통행로와 장비 회전 공간이 겹치면 동선을 변경합니다.</p><p class="resource-notes">L3 JNT-003</p></details></div>
+                <div class="schedule-item" id="task-SUB-001" data-kind="0" data-work-content="space" data-work-color="space"><div class="check-row"><label><input type="checkbox" id="schedule-2-6"><span class="job-tag">밀폐</span><span class="item-name"><span class="critical" aria-label="중요">★</span>밀폐공간 자체 작업절차서 <span class="ref-code">SUB-001</span></span><span class="schedule-kind">서류</span><span class="quick-note">공간별 위험, 감시·환기·구조와 특별교육·훈련</span></label></div><details><summary aria-label="밀폐공간 자체 작업절차서 상세">상세</summary><p><b class="owner">시공사</b> 해당 공간의 위험요인, 허가 절차, 측정·환기·감시·통신, 구조장비와 훈련계획을 공사 안전관리계획과 대조합니다.</p><p class="resource-notes">L3 SUB-001</p></details></div>
+                <div class="schedule-item" id="task-SUB-002" data-kind="0"><div class="check-row"><label><input type="checkbox" id="schedule-sub-002"><span class="job-tag">공통</span><span class="item-name"><span class="critical" aria-label="중요">★</span>시공계획서·공정표 전달 <span class="ref-code">SUB-002</span></span><span class="schedule-kind">서류</span><span class="quick-note">공종별 인원·장비, 시공 방법·순서·소요 시간과 위치도를 작성합니다</span></label></div><details><summary aria-label="시공계획서·공정표 전달 상세">상세</summary><p><b class="owner">시공사</b> 공종별 인원·장비, 시공 방법·순서·소요 시간과 위치도를 작성합니다. 감리 대상은 현장계획서 접수 전에 감리회사에 전달합니다.</p><p class="resource-notes">L3 SUB-002</p></details></div>
+                <div class="schedule-item" id="task-SUB-003" data-kind="0"><div class="check-row"><label><input type="checkbox" id="schedule-sub-003"><span class="job-tag">공통</span><span class="item-name"><span class="critical" aria-label="중요">★</span>특별안전보건교육 이수 증빙 <span class="ref-code">SUB-003</span></span><span class="schedule-kind">서류</span><span class="quick-note">해당 위험작업을 구분해 투입자별 교육 내용·시간·일자와 이수 명단을 대조합니다</span></label></div><details><summary aria-label="특별안전보건교육 이수 증빙 상세">상세</summary><p><b class="owner">시공사</b> 해당 위험작업을 구분해 투입자별 교육 내용·시간·일자와 이수 명단을 대조합니다. 인원 교체 시 새 투입자의 증빙을 다시 확인합니다.</p><p class="resource-notes">L3 SUB-003</p></details></div>
+                <div class="schedule-item" id="task-SUB-004" data-kind="0"><div class="check-row"><label><input type="checkbox" id="schedule-2-2"><span class="job-tag">공통</span><span class="item-name">시공기술자 명부·자격 증빙 <span class="ref-code">SUB-004</span></span><span class="schedule-kind">서류</span><span class="quick-note">투입 명단·운전원 면허와 역할별 교육</span></label></div><details><summary aria-label="시공기술자 명부·자격 증빙 상세">상세</summary><p><b class="owner">시공사</b> 시공관리책임자, 작업지휘자 등 역할별 자격과 운전원 면허·교육 이력을 확인합니다. 실제 인원표와 불일치한 부분은 투입 전에 보완합니다.</p><p class="resource-notes">L3 SUB-004</p></details></div>
+                <div class="schedule-item" id="task-SUB-005" data-kind="0" data-work-content="space" data-work-color="space"><div class="check-row"><label><input type="checkbox" id="schedule-sub-005"><span class="job-tag">밀폐</span><span class="item-name">가스측정기 검교정 성적서 <span class="ref-code">SUB-005</span></span><span class="schedule-kind">서류</span><span class="quick-note">기기 번호, 성적서, 센서별 측정 가능 항목, 유효기간을 대조하고 기기별 사용 전 점검 방법을 정합니다</span></label></div><details><summary aria-label="가스측정기 검교정 성적서 상세">상세</summary><p><b class="owner">시공사</b> 기기 번호, 성적서, 센서별 측정 가능 항목, 유효기간을 대조하고 기기별 사용 전 점검 방법을 정합니다.</p><p class="resource-notes">L3 SUB-005</p></details></div>
+                <div class="schedule-item" id="task-KEP-002" data-kind="0"><div class="check-row"><label><input type="checkbox" id="schedule-kep-002"><span class="job-tag">공통</span><span class="item-name">폭염 시 최신 온열질환 예방자료 배포 <span class="ref-code">KEP-002</span></span><span class="schedule-kind">서류</span><span class="quick-note">폭염 대비 기간에는 최신 예방수칙과 현장 대응계획을 공유하고 물·휴식·그늘과 응급 연락체계를 점검할 담당자를 정합니다</span></label></div><details><summary aria-label="폭염 시 최신 온열질환 예방자료 배포 상세">상세</summary><p><b class="owner">한전</b> 폭염 대비 기간에는 최신 예방수칙과 현장 대응계획을 공유하고 물·휴식·그늘과 응급 연락체계를 점검할 담당자를 정합니다.</p><p class="resource-notes">L3 KEP-002</p></details></div>
+                <div class="schedule-item" id="task-SUB-011" data-kind="0" data-work-content="lift dig electric pull" data-work-color="lift"><div class="check-row"><label><input type="checkbox" id="schedule-sub-011"><span class="job-tag">인양·굴착·전기·포설</span><span class="item-name"><span class="critical" aria-label="중요">★</span>작업계획서 4개 분야별 대상 확인 <span class="ref-code">SUB-011</span></span><span class="schedule-kind">서류</span><span class="quick-note">전기작업, 중량물 취급, 차량계 건설기계, 차량계 하역운반기계 등 해당 작업별로 구분해 작성합니다</span></label></div><details><summary aria-label="작업계획서 4개 분야별 대상 확인 상세">상세</summary><p><b class="owner">시공사</b> 전기작업, 중량물 취급, 차량계 건설기계, 차량계 하역운반기계 등 해당 작업별로 구분해 작성합니다. 적용 장비의 분류와 굴착 등 추가 대상도 확인합니다.</p><p class="resource-notes">L3 SUB-011 · 12월 Guide 113~114쪽</p></details></div>
+                <div class="schedule-item" id="task-SUB-013" data-kind="0" data-work-content="lift" data-work-color="lift"><div class="check-row"><label><input type="checkbox" id="schedule-2-5"><span class="job-tag">인양</span><span class="item-name"><span class="critical" aria-label="중요">★</span>중량물 취급계획 · 장비·줄걸이·샤클 비교 <span class="ref-code">SUB-013</span></span><span class="schedule-kind">서류</span><span class="quick-note">품목별 중량, 실제 작업반경과 달기구 허용하중</span></label></div><details><summary aria-label="중량물 취급계획 · 장비·줄걸이·샤클 비교 상세">상세</summary><p><b class="owner">시공사</b> 관로·드럼·맨홀 부재별 최대 하중과 달기구 자중을 구분합니다. 작업반경별 장비 제원, 실제 결속법과 각도별 허용하중, 샤클의 표시와 하중 방향을 대조합니다.</p><p><strong>기록 예시</strong> 품목별 중량과 1회 최대하중, 실제 작업반경, 장비 제원표, 줄걸이·샤클 검토 근거, 확인 담당자.</p><p class="resource-notes">L3 SUB-013 · 협회 서식 5·8~9쪽, 12월 Guide 113~114쪽 · <a href="#lift-samples">품목별 작성본</a> · <a href="#lift-math">장력·용구 선정</a></p></details></div>
+                <div class="schedule-item" id="task-SUB-014" data-kind="0" data-work-content="lift dig" data-work-color="lift"><div class="check-row"><label><input type="checkbox" id="schedule-sub-014"><span class="job-tag">인양·굴착</span><span class="item-name"><span class="critical" aria-label="중요">★</span>계획서 제출 전 5곳 자체 점검 <span class="ref-code">SUB-014</span></span><span class="schedule-kind">서류</span><span class="quick-note">① 지반·경사·가공선과 보강대책 ② 양중·교통 신호수 구분 ③ 지휘자·유도자·신호수 및 교육 확인 서명 ④ 모든 품목과 달기구 제원 ⑤ 풍속 중지 기준을 대조합니다</span></label></div><details><summary aria-label="계획서 제출 전 5곳 자체 점검 상세">상세</summary><p><b class="owner">시공사</b> ① 지반·경사·가공선과 보강대책 ② 양중·교통 신호수 구분 ③ 지휘자·유도자·신호수 및 교육 확인 서명 ④ 모든 품목과 달기구 제원 ⑤ 풍속 중지 기준을 대조합니다. 적용 기준이 다르면 더 엄격한 조건을 반영합니다.</p><p class="resource-notes">L3 SUB-014 · 협회 서식 5~9쪽</p></details></div>
+                <div class="schedule-item" id="task-G-01" data-kind="0"><div class="check-row"><label><input type="checkbox" id="schedule-2-1"><span class="job-tag">공통</span><span class="item-name"><span class="critical" aria-label="중요">★</span>안전관리계획·위험성평가 준비 <span class="ref-code">G-01</span></span><span class="schedule-kind">서류</span><span class="quick-note">공정표·위험 요인·안전조직과 교육·비상조치 증빙</span></label></div><details><summary aria-label="안전관리계획·위험성평가 준비 상세">상세</summary><p>계획서에서 공정표, 공종별 위험, 안전조직·교육, 방호·비상조치와 해당 증빙을 확인합니다. 12월 Guide 적용 공사의 안전관리계획서 제출 시점은 별도 실착공일 기준 5일 전까지입니다. 감리 대상은 감리 검토 후 제출하고 승인본을 공사부서·현장에 보관합니다.</p><p><strong>확인 역할</strong> 시공사는 계획과 증빙을 작성하고, 감리·공사담당자는 적용 범위에서 검토와 보완 결과를 확인합니다.</p><p class="resource-notes">Guide PDF 121~124쪽 · 관리감독자·안전담당자 체크리스트 2쪽</p></details></div>
+                <div class="schedule-item" id="task-G-02" data-kind="0" data-work-content="pull" data-work-color="pull"><div class="check-row"><label><input type="checkbox" id="schedule-2-3"><span class="job-tag">포설</span><span class="item-name">포설계획·드럼 배치·허용장력 검토 <span class="ref-code">G-02</span></span><span class="schedule-kind">서류</span><span class="quick-note">구간별 공법·이동 경로와 케이블 여유장 보호</span></label></div><details><summary aria-label="포설계획·드럼 배치·허용장력 검토 상세">상세</summary><p>구간별 공법, 장비 위치, 이동 경로, 케이블별 허용장력과 여유장 보호 계획을 함께 검토합니다.</p><p class="resource-notes">L3 EQP-013~018 · CAB-002</p></details></div>
+                <div class="schedule-item" id="task-G-03" data-kind="0" data-work-content="electric" data-work-color="electric"><div class="check-row"><label><input type="checkbox" id="schedule-2-7"><span class="job-tag">전기</span><span class="item-name">전기작업 범위·자격·협의 확인 <span class="ref-code">G-03</span></span><span class="schedule-kind">서류</span><span class="quick-note">대상 설비·보호구와 조작·입회·통보 절차</span></label></div><details><summary aria-label="전기작업 범위·자격·협의 확인 상세">상세</summary><p>휴전·활선 구분, 대상 설비·자격·보호구와 해당 조작·입회 및 통보 절차를 담당자와 맞춥니다.</p><p class="resource-notes">L3 MAN-004·DAY-026 · Guide PDF 113쪽</p></details></div>
+                <div class="schedule-item" id="task-G-04" data-kind="0" data-work-content="traffic" data-work-color="traffic"><div class="check-row"><label><input type="checkbox" id="schedule-2-8"><span class="job-tag">교통</span><span class="item-name">차량·보행자 통제 계획 작성 <span class="ref-code">G-04</span></span><span class="schedule-kind">서류</span><span class="quick-note">보행 우회로·표지·개구부 방호와 유도·신호 담당</span></label></div><details><summary aria-label="차량·보행자 통제 계획 작성 상세">상세</summary><p>공사 구간, 보행 우회로, 표지·야간 표시·개구부 방호와 유도·신호 담당을 정합니다.</p><p class="resource-notes">L3 MAN-007·DAY-024</p></details></div>
               </div>
             </div>
-            <div class="schedule-row" data-stage-content="plan">
+            <div class="schedule-row" id="day-4d" data-stage-content="plan">
+              <div><h4><span>D−4</span> 감리계획 제출</h4><time data-date-offset="-4" hidden></time></div>
+              <div class="schedule-items">
+                <div class="schedule-item" id="task-SUP-001" data-kind="0"><div class="check-row"><label><input type="checkbox" id="schedule-sup-001"><span class="job-tag">감리</span><span class="item-name"><span class="critical" aria-label="중요">★</span>감리활동 현장계획서 제출 · 시공 4일 전까지 <span class="ref-code">SUP-001</span></span><span class="schedule-kind">서류</span><span class="quick-note">책임감리원 제출 → 접수 증빙 확보 → 시공부서장 승인</span></label></div><details><summary aria-label="감리활동 현장계획서 제출 · 시공 4일 전까지 상세">상세</summary><p><b class="owner">감리</b> 대상 공사는 책임감리원이 작업 전·중·후 역할, 책임·보조감리원별 위치도와 자격, 구역별 검측·안전 확인 및 QR 계획을 작성해 시공부서에 제출합니다. 접수일과 접수 증빙을 남깁니다.</p><p><b>배치 대상 확인</b> 총가공사, 도급비 5천만 원 이상 지장이설공사와 현장 여건상 필요한 공사입니다. 소규모 작업 제외는 시공부서장 승인 여부를 확인합니다. 계획서 제출과 D−1 배치계획서 발행을 각각 확인합니다.</p><p class="resource-notes">L3 SUP-001 · 보조감리원 현장 필수 배치 시행 안내(2026.4.27 시행) · 배전 안전실무 교육 3쪽 · <a href="#prep-supervision">감리 절차 보기</a></p></details></div>
+              </div>
+            </div>
+            <div class="schedule-row" id="day-3" data-stage-content="plan">
               <div><h4><span>D−3 ①</span> 서류·보완 확인</h4><time data-date-offset="-3" hidden></time></div>
               <div class="schedule-items">
-                <div class="schedule-item">
-                  <div class="check-row"><label><input type="checkbox" id="schedule-3-1"><span class="job-tag">공통</span><span class="item-name">제출 서류·담당자 회신·보완 확인</span><span class="schedule-kind">서류</span><span class="quick-note">인력신고·교육 증빙, 미결 항목의 담당자와 완료 시점</span></label></div>
-                  <details><summary aria-label="제출 서류·담당자 회신·보완 확인 확인 내용·근거">상세</summary><p>해당 인력신고·교육 증빙·감리 배치계획과 검토 회신을 확인합니다. 미결 항목에는 담당자와 완료 시점을 적고 보완 뒤 재확인합니다.</p><p class="resource-notes">L3 SUB-003·004·006 · Guide PDF 121~124쪽</p></details>
-                </div>
-                <div class="schedule-item" data-work-content="space">
-                  <div class="check-row"><label><input type="checkbox" id="schedule-3-2"><span class="job-tag">밀폐</span><span class="item-name">밀폐공간 허가·점검 서식 준비</span><span class="schedule-kind">서류</span><span class="quick-note">가스측정기 검교정 자료와 측정값·판정 기록란</span></label></div>
-                  <details><summary aria-label="밀폐공간 허가·점검 서식 준비 확인 내용·근거">상세</summary><p>적용 절차에 따라 작업 전 현장 점검표와 절차 이행 점검표, 가스측정기 검교정 자료를 준비합니다. 측정값·판정·미흡 조치를 적을 칸을 확인합니다.</p><p class="resource-notes">L3 SUB-005·007·008 · Guide PDF 69~71쪽</p></details>
-                </div>
-                <div class="schedule-item" data-work-content="dig">
-                  <div class="check-row"><label><input type="checkbox" id="schedule-3-3"><span class="job-tag">굴착</span><span class="item-name">매설물·허가조건·굴착 단면 대조</span><span class="schedule-kind">서류</span><span class="quick-note">매설물 현황과 구간별 깊이·방호·배수 조건</span></label></div>
-                  <details><summary aria-label="매설물·허가조건·굴착 단면 대조 확인 내용·근거">상세</summary><p>매설물 현황과 구간별 지반·깊이, 해당 굴착 허가와 계획도·방호·배수 조건을 대조합니다.</p><p class="resource-notes">L3 EXC-000~006</p></details>
-                </div>
-                <div class="schedule-item" data-work-content="lift">
-                  <div class="check-row"><label><input type="checkbox" id="schedule-3-4"><span class="job-tag">인양</span><span class="item-name">인양 계획의 검토 근거와 점검표 준비</span><span class="schedule-kind">서류</span><span class="quick-note">장비 제원표·줄걸이·샤클 근거와 작업지휘자 지정</span></label></div>
-                  <details><summary aria-label="인양 계획의 검토 근거와 점검표 준비 확인 내용·근거">상세</summary><p>품목·장비 제원표, 줄걸이·샤클 근거, 계획도, 작업지휘자·신호수 지정 정보를 확인합니다.</p><p class="resource-notes">L3 SUB-011·013·014</p></details>
-                </div>
+                <div class="schedule-item" id="task-SUB-006" data-kind="0"><div class="check-row"><label><input type="checkbox" id="schedule-3-1"><span class="job-tag">공통</span><span class="item-name">인력 투입 사전신고·보완 확인 <span class="ref-code">SUB-006</span></span><span class="schedule-kind">서류</span><span class="quick-note">인력신고·교육 증빙, 미결 항목의 담당자와 완료 시점</span></label></div><details><summary aria-label="인력 투입 사전신고·보완 확인 상세">상세</summary><p><b class="owner">시공사</b> 투입 예정 명단·자격과 사전신고 접수 내역을 대조합니다. 회신이 필요한 부분은 담당자와 보완 기한을 정하고 반영 결과를 확인합니다.</p><p class="resource-notes">L3 SUB-006</p></details></div>
+                <div class="schedule-item" id="task-KEP-005" data-kind="0"><div class="check-row"><label><input type="checkbox" id="schedule-kep-005"><span class="job-tag">감리</span><span class="item-name">감리 현장계획서 접수·결재·회신 <span class="ref-code">KEP-005</span></span><span class="schedule-kind">서류</span><span class="quick-note">공사담당자는 누락과 보완을 확인해 시공부서장 승인 후 회신합니다</span></label></div><details><summary aria-label="감리 현장계획서 접수·결재·회신 상세">상세</summary><p><b class="owner">한전</b> 공사담당자는 누락과 보완을 확인해 시공부서장 승인 후 회신합니다. 안전회의 대상이면 확정본을 발표하고 공정·배치 변경 시 다시 조정합니다.</p><p class="resource-notes">L3 KEP-005 · 감리업무 강화 안내 · 배전 안전실무 교육 3쪽</p></details></div>
+                <div class="schedule-item" id="task-EXC-006" data-kind="0" data-work-content="dig" data-work-color="dig"><div class="check-row"><label><input type="checkbox" id="schedule-3-3"><span class="job-tag">굴착</span><span class="item-name"><span class="critical" aria-label="중요">★</span>지층·지하매설물 위치와 허가도 대조 <span class="ref-code">EXC-006</span></span><span class="schedule-kind">서류</span><span class="quick-note">매설물 현황과 구간별 깊이·방호·배수 조건</span></label></div><details><summary aria-label="지층·지하매설물 위치와 허가도 대조 상세">상세</summary><p><b class="owner">시공사</b> 현장 조사 결과와 관계기관 자료를 대조합니다. 매설 깊이·위치가 불분명하면 굴착을 보류하고 확인해 방호 방법을 정합니다.</p><p class="resource-notes">L3 EXC-006</p></details></div>
+                <div class="schedule-item" id="task-G-05" data-kind="0" data-work-content="lift" data-work-color="lift"><div class="check-row"><label><input type="checkbox" id="schedule-3-4"><span class="job-tag">인양</span><span class="item-name">인양 계획의 검토 근거와 점검표 준비 <span class="ref-code">G-05</span></span><span class="schedule-kind">서류</span><span class="quick-note">장비 제원표·줄걸이·샤클 근거와 작업지휘자 지정</span></label></div><details><summary aria-label="인양 계획의 검토 근거와 점검표 준비 상세">상세</summary><p>품목·장비 제원표, 줄걸이·샤클 근거, 계획도, 작업지휘자·신호수 지정 정보를 확인합니다.</p><p class="resource-notes">L3 SUB-011·013·014</p></details></div>
+                <div class="schedule-item" id="task-SUB-007" data-kind="1" data-work-content="space" data-work-color="space"><div class="check-row"><label><input type="checkbox" id="schedule-3-2"><span class="job-tag">밀폐</span><span class="item-name"><span class="critical" aria-label="중요">★</span>밀폐공간 작업현장 안전관리 점검표 <span class="ref-code">SUB-007</span></span><span class="schedule-kind">현장+서류</span><span class="quick-note">가스측정기 검교정 자료와 측정값·판정 기록란</span></label></div><details><summary aria-label="밀폐공간 작업현장 안전관리 점검표 상세">상세</summary><p><b class="owner">시공사</b> 공간·인원·감시인·환기·가스 측정값과 판정·구조장비를 확인할 기록란을 준비합니다. 실제 확인 후 현장에서 기록합니다.</p><p class="resource-notes">L3 SUB-007</p></details></div>
+                <div class="schedule-item" id="task-SUB-008" data-kind="1" data-work-content="space" data-work-color="space"><div class="check-row"><label><input type="checkbox" id="schedule-sub-008"><span class="job-tag">밀폐</span><span class="item-name"><span class="critical" aria-label="중요">★</span>밀폐공간 작업절차서 이행 점검표 <span class="ref-code">SUB-008</span></span><span class="schedule-kind">현장+서류</span><span class="quick-note">절차서 순서대로 사전교육, 허가, 출입 통제, 측정·환기와 비상대응의 담당자·점검 시점·보완 결과를 적을 수 있게 합니다</span></label></div><details><summary aria-label="밀폐공간 작업절차서 이행 점검표 상세">상세</summary><p><b class="owner">시공사</b> 절차서 순서대로 사전교육, 허가, 출입 통제, 측정·환기와 비상대응의 담당자·점검 시점·보완 결과를 적을 수 있게 합니다.</p><p class="resource-notes">L3 SUB-008</p></details></div>
+                <div class="schedule-item" id="task-SUB-009" data-kind="1"><div class="check-row"><label><input type="checkbox" id="schedule-sub-009"><span class="job-tag">공통</span><span class="item-name"><span class="critical" aria-label="중요">★</span>폭염 시 자율점검표·결과 기록 비치 <span class="ref-code">SUB-009</span></span><span class="schedule-kind">현장+서류</span><span class="quick-note">폭염 관리기간에는 점검표·보고 양식을 준비합니다</span></label></div><details><summary aria-label="폭염 시 자율점검표·결과 기록 비치 상세">상세</summary><p><b class="owner">시공사</b> 폭염 관리기간에는 점검표·보고 양식을 준비합니다. 당일 점검자, 시각, 조치 결과와 제출 여부를 확인합니다.</p><p class="resource-notes">L3 SUB-009</p></details></div>
+                <div class="schedule-item" id="task-SUB-010" data-kind="1"><div class="check-row"><label><input type="checkbox" id="schedule-sub-010"><span class="job-tag">공통</span><span class="item-name"><span class="critical" aria-label="중요">★</span>작업중지 요청제도 게시·안내 <span class="ref-code">SUB-010</span></span><span class="schedule-kind">현장+서류</span><span class="quick-note">근로자가 보기 쉬운 곳에 요청 방법과 연락처를 게시하고 TBM에서 중지·대피 방법을 알립니다</span></label></div><details><summary aria-label="작업중지 요청제도 게시·안내 상세">상세</summary><p><b class="owner">시공사</b> 근로자가 보기 쉬운 곳에 요청 방법과 연락처를 게시하고 TBM에서 중지·대피 방법을 알립니다. 요청을 이유로 불이익을 주지 않습니다.</p><p class="resource-notes">L3 SUB-010</p></details></div>
               </div>
             </div>
-            <div class="schedule-row" data-stage-content="plan">
+            <div class="schedule-row" id="day-4" data-stage-content="plan">
               <div><h4><span>D−3 ②</span> 장비·장구 점검</h4><time data-date-offset="-3" hidden></time></div>
               <div class="schedule-items">
-                <div class="schedule-item">
-                  <div class="check-row"><label><input type="checkbox" id="schedule-4-1"><span class="job-tag">공통</span><span class="item-name">공구·보호구·통신 점검</span><span class="schedule-kind">현장+기록</span><span class="quick-note">무전·안전장치·비상장비 상태와 이상 장비 조치 기록</span></label></div>
-                  <details><summary aria-label="공구·보호구·통신 점검 확인 내용·근거">상세</summary><p>작업에 맞는 보호구, 무전·통신, 안전장치 및 비상장비를 점검합니다. 이상 장비의 교체·조치 결과를 남깁니다.</p><p class="resource-notes">L3 장비·자재·보호구 · 관리감독자 체크리스트</p></details>
-                </div>
-                <div class="schedule-item" data-work-content="pull">
-                  <div class="check-row"><label><input type="checkbox" id="schedule-4-2"><span class="job-tag">포설</span><span class="item-name">윈치·장력계·활차·고정용구 확인</span><span class="schedule-kind">현장+기록</span><span class="quick-note">드럼·롤러·활차 고정 상태와 자재 반입 준비</span></label></div>
-                  <details><summary aria-label="윈치·장력계·활차·고정용구 확인 확인 내용·근거">상세</summary><p>드럼·윈치·롤러·활차와 고정 상태를 점검합니다. 크리트·윤활·받침 등 적용 시공기준과 반입 확인을 준비합니다.</p><p class="resource-notes">L3 EQP-013~018</p></details>
-                </div>
-                <div class="schedule-item" data-work-content="dig">
-                  <div class="check-row"><label><input type="checkbox" id="schedule-4-3"><span class="job-tag">굴착</span><span class="item-name">굴착기 안전장치·방호·배수 자재 준비</span><span class="schedule-kind">현장+기록</span><span class="quick-note">버킷 안전핀·후방경보, 보행통로와 방호물</span></label></div>
-                  <details><summary aria-label="굴착기 안전장치·방호·배수 자재 준비 확인 내용·근거">상세</summary><p>버킷 안전핀과 후방경보, 유도자·보행통로, 방호물·표지·배수 장비가 현장 조건에 맞는지 확인합니다.</p><p class="resource-notes">L3 EXC-005~006 · DAY-024·025</p></details>
-                </div>
-                <div class="schedule-item" data-work-content="lift">
-                  <div class="check-row"><label><input type="checkbox" id="schedule-4-4"><span class="job-tag">인양</span><span class="item-name">줄걸이·훅·아웃트리거 점검</span><span class="schedule-kind">현장+기록</span><span class="quick-note">슬링·샤클 손상 여부, 훅 작동과 받침 상태</span></label></div>
-                  <details><summary aria-label="줄걸이·훅·아웃트리거 점검 확인 내용·근거">상세</summary><p>슬링과 샤클의 식별·손상 여부, 훅 닫힘·작동, 아웃트리거·받침과 장비 상태를 확인합니다.</p><p class="resource-notes">L3 EQP-012·022~024</p></details>
-                </div>
-                <div class="schedule-item" data-work-content="space">
-                  <div class="check-row"><label><input type="checkbox" id="schedule-4-5"><span class="job-tag">밀폐</span><span class="item-name">측정·환기·구조 장비 준비</span><span class="schedule-kind">현장+기록</span><span class="quick-note">CO₂ 측정 가능 여부와 검교정, 환기·구조장비</span></label></div>
-                  <details><summary aria-label="측정·환기·구조 장비 준비 확인 내용·근거">상세</summary><p>5종 측정기 또는 4종 측정기와 별도 CO₂ 측정기를 준비합니다. 검교정, 환기팬·호스, 보호·구조장비와 연락 수단을 확인합니다.</p><p class="resource-notes">L3 EQP-001 등 · Guide PDF 69~71쪽</p></details>
-                </div>
-                <div class="schedule-item" data-work-content="electric">
-                  <div class="check-row"><label><input type="checkbox" id="schedule-4-6"><span class="job-tag">전기</span><span class="item-name">전기 보호구·절연장구 확인</span><span class="schedule-kind">현장+기록</span><span class="quick-note">검전·접지·방호 장구와 보호구 상태 및 점검 기록</span></label></div>
-                  <details><summary aria-label="전기 보호구·절연장구 확인 확인 내용·근거">상세</summary><p>승인 절차에 해당하는 검전·접지·방호 장구와 보호구 상태 및 점검 기록을 확인합니다.</p><p class="resource-notes">L3 PPE-004·DAY-026</p></details>
-                </div>
-                <div class="schedule-item" data-work-content="traffic">
-                  <div class="check-row"><label><input type="checkbox" id="schedule-4-7"><span class="job-tag">교통</span><span class="item-name">표지·야간 경고·보행 방호물 준비</span><span class="schedule-kind">현장+기록</span><span class="quick-note">우회 안내표지·야간 표시와 난간·덮개</span></label></div>
-                  <details><summary aria-label="표지·야간 경고·보행 방호물 준비 확인 내용·근거">상세</summary><p>우회 동선에 맞는 안내표지, 구획과 야간 표시, 난간·덮개 등 필요한 방호물을 점검합니다.</p><p class="resource-notes">L3 DAY-024 · EXC-005</p></details>
-                </div>
+                <div class="schedule-item" id="task-EQP-001" data-kind="1" data-work-content="space" data-work-color="space"><div class="check-row"><label><input type="checkbox" id="schedule-4-5"><span class="job-tag">밀폐</span><span class="item-name"><span class="critical" aria-label="중요">★</span>가스측정기 5종 측정 구성 확인 <span class="ref-code">EQP-001</span></span><span class="schedule-kind">현장+서류</span><span class="quick-note">CO₂ 측정 가능 여부와 검교정, 환기·구조장비</span></label></div><details><summary aria-label="가스측정기 5종 측정 구성 확인 상세">상세</summary><p><b class="owner">시공사</b> 산소·이산화탄소·황화수소·일산화탄소·가연성가스 측정이 가능한 5종 또는 4종과 별도 CO₂ 측정기를 준비합니다. 노출 가능한 다른 유해물질도 검토합니다.</p><p class="resource-notes">L3 EQP-001 · 12월 Guide 69~70쪽</p></details></div>
+                <div class="schedule-item" id="task-EQP-011" data-kind="1" data-work-content="lift pull" data-work-color="lift"><div class="check-row"><label><input type="checkbox" id="schedule-eqp-011"><span class="job-tag">인양·포설</span><span class="item-name"><span class="critical" aria-label="중요">★</span>줄걸이·활차 고정에 PP로프 사용 금지 <span class="ref-code">EQP-011</span></span><span class="schedule-kind">현장+서류</span><span class="quick-note">장력이 걸리는 곳에는 승인된 정격 용구와 고정점을 씁니다</span></label></div><details><summary aria-label="줄걸이·활차 고정에 PP로프 사용 금지 상세">상세</summary><p><b class="owner">시공사</b> 장력이 걸리는 곳에는 승인된 정격 용구와 고정점을 씁니다. 단순 결속용 PP로프와 구별하고 당김 방향의 이탈·파손 위험을 확인합니다.</p><p class="resource-notes">L3 EQP-011</p></details></div>
+                <div class="schedule-item" id="task-EQP-012" data-kind="1" data-work-content="lift" data-work-color="lift"><div class="check-row"><label><input type="checkbox" id="schedule-eqp-012"><span class="job-tag">인양</span><span class="item-name"><span class="critical" aria-label="중요">★</span>슬링벨트 분기 색·점검일·손상 확인 <span class="ref-code">EQP-012</span></span><span class="schedule-kind">현장+서류</span><span class="quick-note">해당 분기 첫 달 육안검사 후 지정 색상 테이프와 점검일을 표시합니다</span></label></div><details><summary aria-label="슬링벨트 분기 색·점검일·손상 확인 상세">상세</summary><p><b class="owner">시공사</b> 해당 분기 첫 달 육안검사 후 지정 색상 테이프와 점검일을 표시합니다. 사용 직전에도 라벨, 베임·마모, 봉제부, 열·약품 손상을 확인하고 불량품은 격리합니다.</p><p>분기별 점검 표시는 1분기 적색 · 2분기 황색 · 3분기 녹색 · 4분기 청색입니다. 테이프는 용량 표시가 아닙니다.</p><p class="resource-notes">L3 EQP-012 · 슬링벨트 파단 예방 조치 · 분기별 점검 · <a href="#lift-math">분기 색과 슬링 선정</a></p></details></div>
+                <div class="schedule-item" id="task-EQP-022" data-kind="1" data-work-content="lift dig pull" data-work-color="lift"><div class="check-row"><label><input type="checkbox" id="schedule-eqp-022"><span class="job-tag">인양·굴착·포설</span><span class="item-name"><span class="critical" aria-label="중요">★</span>작업차량 고임목·아웃트리거·받침판 <span class="ref-code">EQP-022</span></span><span class="schedule-kind">현장+서류</span><span class="quick-note">지지력과 굴착 가장자리 이격을 검토합니다</span></label></div><details><summary aria-label="작업차량 고임목·아웃트리거·받침판 상세">상세</summary><p><b class="owner">시공사</b> 지지력과 굴착 가장자리 이격을 검토합니다. 차량 이동을 방지하고 제원표와 실제 아웃트리거 인출량, 수평, 받침판과 침하 여부를 확인합니다.</p><p class="resource-notes">L3 EQP-022</p></details></div>
+                <div class="schedule-item" id="task-EQP-023" data-kind="1" data-work-content="lift" data-work-color="lift"><div class="check-row"><label><input type="checkbox" id="schedule-4-4"><span class="job-tag">인양</span><span class="item-name"><span class="critical" aria-label="중요">★</span>훅 해지장치·샤클 핀·달기구 점검 <span class="ref-code">EQP-023</span></span><span class="schedule-kind">현장+서류</span><span class="quick-note">슬링·샤클 손상 여부, 훅 작동과 받침 상태</span></label></div><details><summary aria-label="훅 해지장치·샤클 핀·달기구 점검 상세">상세</summary><p><b class="owner">시공사</b> 훅 해지장치 작동, 샤클 핀의 완전 체결과 풀림 방지, 마모·변형·표시, 손상 방지 보호대 및 연결부 간섭을 실물로 확인합니다.</p><p class="resource-notes">L3 EQP-023 · <a href="#method-note">샤클 핀·걸이 방식 그림</a></p></details></div>
+                <div class="schedule-item" id="task-EQP-024" data-kind="1" data-work-content="lift" data-work-color="lift"><div class="check-row"><label><input type="checkbox" id="schedule-eqp-024"><span class="job-tag">인양</span><span class="item-name"><span class="critical" aria-label="중요">★</span>이동식크레인 안전장치 작동 확인 <span class="ref-code">EQP-024</span></span><span class="schedule-kind">현장+서류</span><span class="quick-note">장비 검사·정비 기록, 과부하·권과 방지 등 해당 안전장치의 작동을 확인합니다</span></label></div><details><summary aria-label="이동식크레인 안전장치 작동 확인 상세">상세</summary><p><b class="owner">시공사</b> 장비 검사·정비 기록, 과부하·권과 방지 등 해당 안전장치의 작동을 확인합니다. 우회·해제 또는 이상이면 사용을 중지합니다.</p><p class="resource-notes">L3 EQP-024</p></details></div>
+                <div class="schedule-item" id="task-EQP-013" data-kind="1" data-work-content="pull" data-work-color="pull"><div class="check-row"><label><input type="checkbox" id="schedule-4-2"><span class="job-tag">포설</span><span class="item-name"><span class="critical" aria-label="중요">★</span>윈치·장력계·비상정지 기능 <span class="ref-code">EQP-013</span></span><span class="schedule-kind">현장+서류</span><span class="quick-note">드럼·롤러·활차 고정 상태와 자재 반입 준비</span></label></div><details><summary aria-label="윈치·장력계·비상정지 기능 상세">상세</summary><p><b class="owner">시공사</b> 윈치 고정, 장력계 상태와 검교정, 표시값의 단위·설정 및 비상정지 수단을 확인합니다. 케이블 포설장력과 인양 줄걸이 장력을 구분합니다.</p><p class="resource-notes">L3 EQP-013</p></details></div>
+                <div class="schedule-item" id="task-EQP-015" data-kind="1" data-work-content="pull" data-work-color="pull"><div class="check-row"><label><input type="checkbox" id="schedule-eqp-015"><span class="job-tag">포설</span><span class="item-name">윤활제 적합성·수량 <span class="ref-code">EQP-015</span></span><span class="schedule-kind">현장+서류</span><span class="quick-note">케이블 외피와 관종에 적합한지 제조사 지침으로 확인하고 필요한 양을 준비합니다</span></label></div><details><summary aria-label="윤활제 적합성·수량 상세">상세</summary><p><b class="owner">시공사</b> 케이블 외피와 관종에 적합한지 제조사 지침으로 확인하고 필요한 양을 준비합니다. 바닥 유출·미끄럼을 방지합니다.</p><p class="resource-notes">L3 EQP-015</p></details></div>
+                <div class="schedule-item" id="task-EQP-016" data-kind="1" data-work-content="pull" data-work-color="pull"><div class="check-row"><label><input type="checkbox" id="schedule-eqp-016"><span class="job-tag">포설</span><span class="item-name">드럼·케이블 받침대와 제동장치 <span class="ref-code">EQP-016</span></span><span class="schedule-kind">현장+서류</span><span class="quick-note">드럼 총중량과 치수에 맞는 받침대의 정격, 지반 수평, 축 이탈방지와 제동 기능을 확인합니다</span></label></div><details><summary aria-label="드럼·케이블 받침대와 제동장치 상세">상세</summary><p><b class="owner">시공사</b> 드럼 총중량과 치수에 맞는 받침대의 정격, 지반 수평, 축 이탈방지와 제동 기능을 확인합니다.</p><p class="resource-notes">L3 EQP-016</p></details></div>
+                <div class="schedule-item" id="task-EQP-017" data-kind="1" data-work-content="space pull" data-work-color="space"><div class="check-row"><label><input type="checkbox" id="schedule-eqp-017"><span class="job-tag">밀폐·포설</span><span class="item-name"><span class="critical" aria-label="중요">★</span>감리 포함 개인 무전기·시험통화 <span class="ref-code">EQP-017</span></span><span class="schedule-kind">현장+서류</span><span class="quick-note">해당 통신지침에 따라 감리와 작업자에게 1인 1대를 확보하고 신호수는 별도 통신 기준을 확인합니다</span></label></div><details><summary aria-label="감리 포함 개인 무전기·시험통화 상세">상세</summary><p><b class="owner">시공사</b> 해당 통신지침에 따라 감리와 작업자에게 1인 1대를 확보하고 신호수는 별도 통신 기준을 확인합니다. 지상·지하 간 시험통화, 호출명과 복명복창을 점검합니다.</p><p class="resource-notes">L3 EQP-017</p></details></div>
+                <div class="schedule-item" id="task-PPE-003" data-kind="1" data-work-content="space" data-work-color="space"><div class="check-row"><label><input type="checkbox" id="schedule-ppe-003"><span class="job-tag">밀폐</span><span class="item-name">구조·대피 기구와 사용 훈련 확인 <span class="ref-code">PPE-003</span></span><span class="schedule-kind">현장+서류</span><span class="quick-note">구조용 삼각대·구명줄·인양 구조장비·사다리 등 해당 장비를 출입구에 배치할 수 있는지와 사용자의 훈련을 확인합니다</span></label></div><details><summary aria-label="구조·대피 기구와 사용 훈련 확인 상세">상세</summary><p><b class="owner">시공사</b> 구조용 삼각대·구명줄·인양 구조장비·사다리 등 해당 장비를 출입구에 배치할 수 있는지와 사용자의 훈련을 확인합니다.</p><p class="resource-notes">L3 PPE-003</p></details></div>
+                <div class="schedule-item" id="task-EQP-018" data-kind="1" data-work-content="pull lift" data-work-color="pull"><div class="check-row"><label><input type="checkbox" id="schedule-eqp-018"><span class="job-tag">포설·인양</span><span class="item-name">장비·자재 반입 상태 사진 <span class="ref-code">EQP-018</span></span><span class="schedule-kind">현장+서류</span><span class="quick-note">반입한 장비 번호, 명판, 달기구·자재, 설치 위치와 고정 상태를 촬영합니다</span></label></div><details><summary aria-label="장비·자재 반입 상태 사진 상세">상세</summary><p><b class="owner">시공사</b> 반입한 장비 번호, 명판, 달기구·자재, 설치 위치와 고정 상태를 촬영합니다. 아직 반입되지 않았다면 실제 반입 후 확인합니다.</p><p class="resource-notes">L3 EQP-018</p></details></div>
+                <div class="schedule-item" id="task-EQP-020" data-kind="1" data-work-content="space lift" data-work-color="space"><div class="check-row"><label><input type="checkbox" id="schedule-eqp-020"><span class="job-tag">밀폐·인양</span><span class="item-name"><span class="critical" aria-label="중요">★</span>맨홀뚜껑 전용 개방기 확인 <span class="ref-code">EQP-020</span></span><span class="schedule-kind">현장+서류</span><span class="quick-note">덮개 모델·중량과 맞는 개방기, 키 고정과 손상을 확인하고 임시 거치장소 및 개구부 방호를 준비합니다</span></label></div><details><summary aria-label="맨홀뚜껑 전용 개방기 확인 상세">상세</summary><p><b class="owner">시공사</b> 덮개 모델·중량과 맞는 개방기, 키 고정과 손상을 확인하고 임시 거치장소 및 개구부 방호를 준비합니다. 개방기에 크레인을 임의로 연결하지 않습니다.</p><p class="resource-notes">L3 EQP-020</p></details></div>
+                <div class="schedule-item" id="task-EQP-021" data-kind="1"><div class="check-row"><label><input type="checkbox" id="schedule-eqp-021"><span class="job-tag">공통</span><span class="item-name"><span class="critical" aria-label="중요">★</span>그라인더 사용 시 보호덮개·날 점검 <span class="ref-code">EQP-021</span></span><span class="schedule-kind">현장+서류</span><span class="quick-note">해당 공구를 쓸 때 보호덮개, 회전수와 날의 적합성·균열, 보안면과 불티 비산 방지 등 작업조건을 확인합니다</span></label></div><details><summary aria-label="그라인더 사용 시 보호덮개·날 점검 상세">상세</summary><p><b class="owner">시공사</b> 해당 공구를 쓸 때 보호덮개, 회전수와 날의 적합성·균열, 보안면과 불티 비산 방지 등 작업조건을 확인합니다.</p><p class="resource-notes">L3 EQP-021</p></details></div>
+                <div class="schedule-item" id="task-G-06" data-kind="1" data-work-content="dig" data-work-color="dig"><div class="check-row"><label><input type="checkbox" id="schedule-4-3"><span class="job-tag">굴착</span><span class="item-name">굴착기 안전장치·방호·배수 자재 준비 <span class="ref-code">G-06</span></span><span class="schedule-kind">현장+서류</span><span class="quick-note">버킷 안전핀·후방경보, 보행통로와 방호물</span></label></div><details><summary aria-label="굴착기 안전장치·방호·배수 자재 준비 상세">상세</summary><p>버킷 안전핀과 후방경보, 유도자·보행통로, 방호물·표지·배수 장비가 현장 조건에 맞는지 확인합니다.</p><p class="resource-notes">L3 EXC-005~006 · DAY-024·025</p></details></div>
+                <div class="schedule-item" id="task-G-07" data-kind="1" data-work-content="electric" data-work-color="electric"><div class="check-row"><label><input type="checkbox" id="schedule-4-6"><span class="job-tag">전기</span><span class="item-name">전기 보호구·절연장구 확인 <span class="ref-code">G-07</span></span><span class="schedule-kind">현장+서류</span><span class="quick-note">검전·접지·방호 장구와 보호구 상태 및 점검 기록</span></label></div><details><summary aria-label="전기 보호구·절연장구 확인 상세">상세</summary><p>승인 절차에 해당하는 검전·접지·방호 장구와 보호구 상태 및 점검 기록을 확인합니다.</p><p class="resource-notes">L3 PPE-004·DAY-026</p></details></div>
+                <div class="schedule-item" id="task-G-08" data-kind="1" data-work-content="traffic" data-work-color="traffic"><div class="check-row"><label><input type="checkbox" id="schedule-4-7"><span class="job-tag">교통</span><span class="item-name">표지·야간 경고·보행 방호물 준비 <span class="ref-code">G-08</span></span><span class="schedule-kind">현장+서류</span><span class="quick-note">우회 안내표지·야간 표시와 난간·덮개</span></label></div><details><summary aria-label="표지·야간 경고·보행 방호물 준비 상세">상세</summary><p>우회 동선에 맞는 안내표지, 구획과 야간 표시, 난간·덮개 등 필요한 방호물을 점검합니다.</p><p class="resource-notes">L3 DAY-024 · EXC-005</p></details></div>
+                <div class="schedule-item" id="task-EQP-002" data-kind="2" data-work-content="space" data-work-color="space"><div class="check-row"><label><input type="checkbox" id="schedule-eqp-002"><span class="job-tag">밀폐</span><span class="item-name">환기팬 용량·흡입구·예비 전원 <span class="ref-code">EQP-002</span></span><span class="schedule-kind">현장준수</span><span class="quick-note">공간 체적과 덕트 손실을 반영해 실제 급기량을 확인합니다</span></label></div><details><summary aria-label="환기팬 용량·흡입구·예비 전원 상세">상세</summary><p><b class="owner">시공사</b> 공간 체적과 덕트 손실을 반영해 실제 급기량을 확인합니다. 차량·발전기 배기가스 등 오염원이 흡입구 근처에 없도록 하고 예비 전원을 준비합니다.</p><p class="resource-notes">L3 EQP-002</p></details></div>
+                <div class="schedule-item" id="task-EQP-003" data-kind="2" data-work-content="space" data-work-color="space"><div class="check-row"><label><input type="checkbox" id="schedule-eqp-003"><span class="job-tag">밀폐</span><span class="item-name">송풍관 길이·난연성·끝단 위치 <span class="ref-code">EQP-003</span></span><span class="schedule-kind">현장준수</span><span class="quick-note">제조사 허용 길이와 절차서 기준을 대조합니다</span></label></div><details><summary aria-label="송풍관 길이·난연성·끝단 위치 상세">상세</summary><p><b class="owner">시공사</b> 제조사 허용 길이와 절차서 기준을 대조합니다. 난연 덕트의 구멍·꺾임을 확인하고 끝단이 실제 작업 위치에 신선한 공기를 공급하도록 설치합니다.</p><p class="resource-notes">L3 EQP-003</p></details></div>
+                <div class="schedule-item" id="task-EQP-014" data-kind="2" data-work-content="pull" data-work-color="pull"><div class="check-row"><label><input type="checkbox" id="schedule-eqp-014"><span class="job-tag">포설</span><span class="item-name">롤러·활차·크리트 배치 <span class="ref-code">EQP-014</span></span><span class="schedule-kind">현장준수</span><span class="quick-note">케이블 경로, 최소 굽힘반경, 고정점과 이탈 방지, 회전부 협착과 장력 방향 위험구역을 확인합니다</span></label></div><details><summary aria-label="롤러·활차·크리트 배치 상세">상세</summary><p><b class="owner">시공사</b> 케이블 경로, 최소 굽힘반경, 고정점과 이탈 방지, 회전부 협착과 장력 방향 위험구역을 확인합니다.</p><p class="resource-notes">L3 EQP-014</p></details></div>
+                <div class="schedule-item" id="task-PPE-001" data-kind="2"><div class="check-row"><label><input type="checkbox" id="schedule-4-1"><span class="job-tag">공통</span><span class="item-name">개인보호구·통신·공구 점검 <span class="ref-code">PPE-001</span></span><span class="schedule-kind">현장준수</span><span class="quick-note">무전·안전장치·비상장비 상태와 이상 장비 조치 기록</span></label></div><details><summary aria-label="개인보호구·통신·공구 점검 상세">상세</summary><p><b class="owner">시공사</b> 안전모·안전화·보안경 등 작업별 보호구의 적합성과 착용 상태를 확인하고, 통신·공구 이상은 교체·조치합니다.</p><p class="resource-notes">L3 PPE-001</p></details></div>
+                <div class="schedule-item" id="task-PPE-004" data-kind="2" data-work-content="electric pull" data-work-color="electric"><div class="check-row"><label><input type="checkbox" id="schedule-ppe-004"><span class="job-tag">전기·포설</span><span class="item-name"><span class="critical" aria-label="중요">★</span>정전 구간 포함 전기작업 방염복·방염버프 <span class="ref-code">PPE-004</span></span><span class="schedule-kind">현장준수</span><span class="quick-note">전기작업 시 정전 여부와 관계없이 해당 방염 작업복을 확인합니다</span></label></div><details><summary aria-label="정전 구간 포함 전기작업 방염복·방염버프 상세">상세</summary><p><b class="owner">시공사</b> 전기작업 시 정전 여부와 관계없이 해당 방염 작업복을 확인합니다. 지중 포설과 개폐기 조작 등 역할에 따라 방염버프와 절연보호구를 갖춥니다.</p><p class="resource-notes">L3 PPE-004</p></details></div>
+                <div class="schedule-item" id="task-PPE-002" data-kind="2" data-work-content="space" data-work-color="space"><div class="check-row"><label><input type="checkbox" id="schedule-ppe-002"><span class="job-tag">밀폐</span><span class="item-name"><span class="critical" aria-label="중요">★</span>호흡용 보호구와 공기 공급 확인 <span class="ref-code">PPE-002</span></span><span class="schedule-kind">현장준수</span><span class="quick-note">공기호흡기 또는 송기마스크 등 해당 작업·구조에 맞는 장비와 공급 상태를 확인합니다</span></label></div><details><summary aria-label="호흡용 보호구와 공기 공급 확인 상세">상세</summary><p><b class="owner">시공사</b> 공기호흡기 또는 송기마스크 등 해당 작업·구조에 맞는 장비와 공급 상태를 확인합니다. 산소결핍에는 공기정화식 마스크를 사용하지 않습니다.</p><p class="resource-notes">L3 PPE-002</p></details></div>
+                <div class="schedule-item" id="task-EXC-004" data-kind="2" data-work-content="dig" data-work-color="dig"><div class="check-row"><label><input type="checkbox" id="schedule-exc-004"><span class="job-tag">굴착</span><span class="item-name"><span class="critical" aria-label="중요">★</span>굴착부 밀폐공간 해당 여부 판정 <span class="ref-code">EXC-004</span></span><span class="schedule-kind">현장준수</span><span class="quick-note">환기 불량, 인접 관로의 유해가스 유입과 산소결핍 위험 등을 사전조사합니다</span></label></div><details><summary aria-label="굴착부 밀폐공간 해당 여부 판정 상세">상세</summary><p><b class="owner">시공사</b> 환기 불량, 인접 관로의 유해가스 유입과 산소결핍 위험 등을 사전조사합니다. 해당되면 밀폐공간 작업 절차를 적용하고 출입 공종도 선택합니다.</p><p class="resource-notes">L3 EXC-004</p></details></div>
               </div>
             </div>
-            <div class="schedule-row" data-stage-content="plan start">
+            <div class="schedule-row" id="day-5" data-stage-content="plan start">
               <div><h4><span>D−1</span> 작업통보·사전신고 대조</h4><time data-date-offset="-1" hidden></time></div>
               <div class="schedule-items">
-                <div class="schedule-item">
-                  <div class="check-row"><label><input type="checkbox" id="schedule-5-1"><span class="job-tag">공통</span><span class="item-name">실제 공종·구간과 작업통보·신고 대조</span><span class="schedule-kind">서류</span><span class="quick-note">실제 장비·인원과 사전신고 등록 상태, 변경 사항</span></label></div>
-                  <details><summary aria-label="실제 공종·구간과 작업통보·신고 대조 확인 내용·근거">상세</summary><p>공종·구간·장비·인원을 작업통보와 맞춥니다. 12월 Guide 적용 공사·용역은 시행 전일까지 사전신고 등록 상태를 확인합니다. 변경은 해당 통보·보완 절차로 처리합니다.</p><p><strong>확인 역할</strong> 시공사는 작업통보·신고 내용을 맞추고, 공사담당자는 신고 상태와 사전 안전조치의 적정성을 확인합니다.</p><p class="resource-notes">L3 SUB-012 · Guide PDF 149~151쪽 · 관리감독자 체크리스트 2쪽</p></details>
-                </div>
-                <div class="schedule-item" data-work-content="electric">
-                  <div class="check-row"><label><input type="checkbox" id="schedule-5-2"><span class="job-tag">전기</span><span class="item-name">변경된 휴전·계통조작 통보 확인</span><span class="schedule-kind">서류</span><span class="quick-note">별도 승인·통보 시점과 실제 작업 범위</span></label></div>
-                  <details><summary aria-label="변경된 휴전·계통조작 통보 확인 확인 내용·근거">상세</summary><p>휴전·계통조작이 수반되면 별도 승인·통보 시점과 실제 작업 범위를 담당자에게 확인합니다.</p><p class="resource-notes">L3 JNT-001·SUB-012</p></details>
-                </div>
+                <div class="schedule-item" id="task-SUB-012" data-kind="0"><div class="check-row"><label><input type="checkbox" id="schedule-5-1"><span class="job-tag">공통</span><span class="item-name"><span class="critical" aria-label="중요">★</span>작업통보서 공종·구간·장비·인원 대조 <span class="ref-code">SUB-012</span></span><span class="schedule-kind">서류</span><span class="quick-note">실제 장비·인원과 사전신고 등록 상태, 변경 사항</span></label></div><details><summary aria-label="작업통보서 공종·구간·장비·인원 대조 상세">상세</summary><p><b class="owner">시공사</b> 그 차수에 실제 하는 공종을 모두 표시합니다. 시공사 발행, 감리 검토, 담당자 승인과 별도로 적용 공사·용역은 시행 전일까지 사전신고 등록을 확인합니다.</p><p><strong>확인 역할</strong> 시공사는 작업통보·신고 내용을 맞추고, 공사담당자는 신고 상태와 사전 안전조치의 적정성을 확인합니다.</p><p class="resource-notes">L3 SUB-012 · 12월 Guide 149~151쪽</p></details></div>
+                <div class="schedule-item" id="task-G-09" data-kind="0" data-work-content="electric" data-work-color="electric"><div class="check-row"><label><input type="checkbox" id="schedule-5-2"><span class="job-tag">전기</span><span class="item-name">변경된 휴전·계통조작 통보 확인 <span class="ref-code">G-09</span></span><span class="schedule-kind">서류</span><span class="quick-note">별도 승인·통보 시점과 실제 작업 범위</span></label></div><details><summary aria-label="변경된 휴전·계통조작 통보 확인 상세">상세</summary><p>휴전·계통조작이 수반되면 별도 승인·통보 시점과 실제 작업 범위를 담당자에게 확인합니다.</p><p class="resource-notes">L3 JNT-001·SUB-012</p></details></div>
+                <div class="schedule-item" id="task-REV-02" data-kind="0"><div class="check-row"><label><input type="checkbox" id="schedule-rev-issue"><span class="job-tag">감리</span><span class="item-name"><span class="critical" aria-label="중요">★</span>감리 배치계획서 발행·승인 확인 <span class="ref-code">REV-02</span></span><span class="schedule-kind">서류</span><span class="quick-note">감리회사 발행 → 담당자 승인 · 작업통보와 일치</span></label></div><details><summary aria-label="감리 배치계획서 발행·승인 확인 상세">상세</summary><p><b class="owner">감리·공사담당자</b> D−4 제출한 현장계획서와 최종 배치 인원·시간·위치를 맞춥니다. 감리회사의 배치계획서 발행과 담당자 승인, 시공사의 작업통보서 발행·감리 검토·승인을 각각 확인합니다.</p><p class="resource-notes">감리업무 강화 안내 · 배전 안전실무 교육 3쪽 · L3 SUP-001·002</p></details></div>
               </div>
             </div>
-            <div class="schedule-row" data-stage-content="start">
+            <div class="schedule-row" id="day-6" data-stage-content="start">
               <div><h4><span>D ①</span> 착수·진입 직전</h4><time data-date-offset="0" hidden></time></div>
               <div class="schedule-items">
-                <div class="schedule-item">
-                  <div class="check-row"><label><input type="checkbox" id="schedule-6-1"><span class="job-tag">공통</span><span class="item-name">계획·허가·현장 일치와 TBM 확인</span><span class="schedule-kind">현장+기록</span><span class="quick-note">인원·장비 대조, 해당 승인·게시와 정지 신호</span></label></div>
-                  <details><summary aria-label="계획·허가·현장 일치와 TBM 확인 확인 내용·근거">상세</summary><p>실제 공종·인원·장비를 계획서·계획도와 대조합니다. 적용 위험작업은 안전조치와 서면 승인·게시를 확인하고, 작업 위험·역할·정지 신호를 TBM으로 공유합니다.</p><p class="resource-notes">L3 DAY-001·003·004·021·023 · Guide PDF 134~135·145~147쪽</p></details>
-                </div>
-                <div class="schedule-item" data-work-content="space">
-                  <div class="check-row"><label><input type="checkbox" id="schedule-6-2"><span class="job-tag">밀폐</span><span class="item-name">허가 전·진입 직전 가스 측정과 방호</span><span class="schedule-kind">현장+기록</span><span class="quick-note">지정 측정자의 평가, 개구부 방호와 환기·감시·구조</span></label></div>
-                  <details><summary aria-label="허가 전·진입 직전 가스 측정과 방호 확인 내용·근거">상세</summary><p>지정 측정자의 측정·평가와 허가를 확인합니다. 진입 직전 재확인하고 개구부 방호·출입로, 환기·감시·통신·구조 준비를 함께 확인합니다.</p><p class="resource-notes">L3 DAY-001·013·022 · Guide PDF 69~74쪽</p></details>
-                </div>
-                <div class="schedule-item" data-work-content="pull">
-                  <div class="check-row"><label><input type="checkbox" id="schedule-6-3"><span class="job-tag">포설</span><span class="item-name">포설 위험구역 물리적 분리·내부 무인 확인</span><span class="schedule-kind">현장준수</span><span class="quick-note">장력 방향·회전부 구획과 맨홀·전력구 내 퇴거</span></label></div>
-                  <details><summary aria-label="포설 위험구역 물리적 분리·내부 무인 확인 확인 내용·근거">상세</summary><p>풀링 전 장력 방향과 회전부를 구획하고 맨홀·전력구가 비었는지 확인합니다. 적용 절차에서 정한 증빙 시점·대상을 확인합니다.</p><p class="resource-notes">L3 DAY-011·012·015</p></details>
-                </div>
-                <div class="schedule-item" data-work-content="lift">
-                  <div class="check-row"><label><input type="checkbox" id="schedule-6-4"><span class="job-tag">인양</span><span class="item-name">인양 실물·신호·하부 통제 확인</span><span class="schedule-kind">현장준수</span><span class="quick-note">품목·장비·달기구와 선회반경 출입 통제</span></label></div>
-                  <details><summary aria-label="인양 실물·신호·하부 통제 확인 확인 내용·근거">상세</summary><p>계획과 실제 품목·장비·달기구를 대조하고, 훅·아웃트리거와 인양물 아래·선회반경의 통제 상태를 확인합니다.</p><p class="resource-notes">L3 DAY-021·023·025</p></details>
-                </div>
-                <div class="schedule-item" data-work-content="dig traffic">
-                  <div class="check-row"><label><input type="checkbox" id="schedule-6-5"><span class="job-tag">굴착·교통</span><span class="item-name">장비 유도·차량과 보행자 동선 확인</span><span class="schedule-kind">현장준수</span><span class="quick-note">유도자·교통신호 담당 구분과 보행 우회로</span></label></div>
-                  <details><summary aria-label="장비 유도·차량과 보행자 동선 확인 확인 내용·근거">상세</summary><p>유도자와 교통신호 담당을 구분하고, 작업자 출입로, 보행 우회, 개구부 방호·표지를 확인합니다.</p><p class="resource-notes">L3 MAN-007 · DAY-024~025 · EXC-005</p></details>
-                </div>
-                <div class="schedule-item" data-work-content="electric">
-                  <div class="check-row"><label><input type="checkbox" id="schedule-6-6"><span class="job-tag">전기</span><span class="item-name">작업대상·해당 검전·접지·방호 확인</span><span class="schedule-kind">현장+기록</span><span class="quick-note">승인 대상·작업 범위와 조치 완료 상태 공유</span></label></div>
-                  <details><summary aria-label="작업대상·해당 검전·접지·방호 확인 확인 내용·근거">상세</summary><p>승인된 대상·작업 범위와 절차에 따른 조치를 확인하고 참여자에게 완료 상태를 공유합니다.</p><p class="resource-notes">L3 DAY-026</p></details>
-                </div>
+                <div class="schedule-item" id="task-JNT-004" data-kind="1" data-work-content="space" data-work-color="space"><div class="check-row"><label><input type="checkbox" id="schedule-jnt-004"><span class="job-tag">밀폐</span><span class="item-name"><span class="critical" aria-label="중요">★</span>감독자 진입 시 허가·연락체계 확인 <span class="ref-code">JNT-004</span></span><span class="schedule-kind">현장+서류</span><span class="quick-note">감독자도 같은 출입 절차를 따릅니다</span></label></div><details><summary aria-label="감독자 진입 시 허가·연락체계 확인 상세">상세</summary><p><b class="owner">한전</b> 감독자도 같은 출입 절차를 따릅니다. 지정 통신수단과 연락처를 허가서에 반영하고 외부 감시인과 시험통화합니다.</p><p class="resource-notes">L3 JNT-004</p></details></div>
+                <div class="schedule-item" id="task-SUP-002" data-kind="1"><div class="check-row"><label><input type="checkbox" id="schedule-sup-002"><span class="job-tag">감리</span><span class="item-name">감리 배치도 대조·승인본 TBM 공유 <span class="ref-code">SUP-002</span></span><span class="schedule-kind">현장+서류</span><span class="quick-note">대상 공사는 책임·보조감리원의 실제 배치와 승인 위치도, 고위험 공정 입회 및 연락 수단을 확인합니다</span></label></div><details><summary aria-label="감리 배치도 대조·승인본 TBM 공유 상세">상세</summary><p><b class="owner">감리</b> 대상 공사는 책임·보조감리원의 실제 배치와 승인 위치도, 고위험 공정 입회 및 연락 수단을 확인합니다. 책임감리원이 승인 내용을 시공사와 공유합니다.</p><p class="resource-notes">L3 SUP-002 · 보조감리원 현장 필수 배치 시행 안내</p></details></div>
+                <div class="schedule-item" id="task-MAN-001" data-kind="1" data-work-content="space" data-work-color="space"><div class="check-row"><label><input type="checkbox" id="schedule-man-001"><span class="job-tag">밀폐</span><span class="item-name"><span class="critical" aria-label="중요">★</span>지상 전담 감시인 배치 <span class="ref-code">MAN-001</span></span><span class="schedule-kind">현장+서류</span><span class="quick-note">출입 전 외부 감시인을 지정해 상시 연락과 출입 인원 관리를 맡깁니다</span></label></div><details><summary aria-label="지상 전담 감시인 배치 상세">상세</summary><p><b class="owner">시공사</b> 출입 전 외부 감시인을 지정해 상시 연락과 출입 인원 관리를 맡깁니다. 이탈·겸무로 감시가 끊기면 작업을 중지하고 퇴거합니다.</p><p class="resource-notes">L3 MAN-001</p></details></div>
+                <div class="schedule-item" id="task-MAN-002" data-kind="1" data-work-content="space" data-work-color="space"><div class="check-row"><label><input type="checkbox" id="schedule-man-002"><span class="job-tag">밀폐</span><span class="item-name">산소·유해가스 측정자 지정 <span class="ref-code">MAN-002</span></span><span class="schedule-kind">현장+서류</span><span class="quick-note">측정·평가 지식과 실무경험, 해당 교육과 기기 조작 숙련도를 확인합니다</span></label></div><details><summary aria-label="산소·유해가스 측정자 지정 상세">상세</summary><p><b class="owner">시공사</b> 측정·평가 지식과 실무경험, 해당 교육과 기기 조작 숙련도를 확인합니다. 측정장비를 지급하고 기록·서명할 사람을 명확히 합니다.</p><p class="resource-notes">L3 MAN-002 · 12월 Guide 70~71쪽</p></details></div>
+                <div class="schedule-item" id="task-MAN-005" data-kind="1" data-work-content="lift" data-work-color="lift"><div class="check-row"><label><input type="checkbox" id="schedule-man-005"><span class="job-tag">인양</span><span class="item-name"><span class="critical" aria-label="중요">★</span>중량물 작업지휘자 지정·공유 <span class="ref-code">MAN-005</span></span><span class="schedule-kind">현장+서류</span><span class="quick-note">작업지휘자를 계획서와 TBM에서 명확히 하고 작업 순서·장비 이동·위험구역 통제를 실제로 지휘하도록 합니다</span></label></div><details><summary aria-label="중량물 작업지휘자 지정·공유 상세">상세</summary><p><b class="owner">시공사</b> 작업지휘자를 계획서와 TBM에서 명확히 하고 작업 순서·장비 이동·위험구역 통제를 실제로 지휘하도록 합니다.</p><p class="resource-notes">L3 MAN-005</p></details></div>
+                <div class="schedule-item" id="task-DAY-001" data-kind="1" data-work-content="space" data-work-color="space"><div class="check-row"><label><input type="checkbox" id="schedule-6-2"><span class="job-tag">밀폐</span><span class="item-name"><span class="critical" aria-label="중요">★</span>밀폐공간 작업허가·게시·전송 <span class="ref-code">DAY-001</span></span><span class="schedule-kind">현장+서류</span><span class="quick-note">당일 허가·게시, 자체 발급 시 작업 전 사진 전송</span></label></div><details><summary aria-label="밀폐공간 작업허가·게시·전송 상세">상세</summary><p><b class="owner">시공사</b> 변전소 출입허가와 구분합니다. 해당 발급권자의 당일 작업허가·점검표를 확인하고 출입구에 게시합니다. 수급인 자체 발급 시 작업 전 허가서·조치 사진을 전송합니다. 직원 상주 사업장 등은 발주처 허가 절차를 확인합니다.</p><p class="resource-notes">L3 DAY-001 · 12월 Guide 69~74쪽 · 허가는 당일 해당 작업에 한하며 더 짧은 적용 기한은 별도 준수</p></details></div>
+                <div class="schedule-item" id="task-DAY-002" data-kind="1" data-work-content="space" data-work-color="space"><div class="check-row"><label><input type="checkbox" id="schedule-day-002"><span class="job-tag">밀폐</span><span class="item-name"><span class="critical" aria-label="중요">★</span>진입 전 환기량·가동시간 확인 <span class="ref-code">DAY-002</span></span><span class="schedule-kind">현장+서류</span><span class="quick-note">12월 Guide의 작업 전 30분 환기와 해당 절차의 필요 환기량을 모두 확인합니다</span></label></div><details><summary aria-label="진입 전 환기량·가동시간 확인 상세">상세</summary><p><b class="owner">시공사</b> 12월 Guide의 작업 전 30분 환기와 해당 절차의 필요 환기량을 모두 확인합니다. L3 적용 예시는 체적의 10배 이상 급기입니다. 시간 경과만으로 진입하지 말고 적정공기 측정·평가를 마칩니다.</p><p class="resource-notes">L3 DAY-002 · 12월 Guide 70쪽</p></details></div>
+                <div class="schedule-item" id="task-DAY-003" data-kind="1" data-work-content="space" data-work-color="space"><div class="check-row"><label><input type="checkbox" id="schedule-day-003"><span class="job-tag">밀폐</span><span class="item-name"><span class="critical" aria-label="중요">★</span>허가 전·진입 직전 가스 측정과 판정 <span class="ref-code">DAY-003</span></span><span class="schedule-kind">현장+서류</span><span class="quick-note">상·중·하와 호흡 위치 등 위험 지점을 외부에서 안전하게 측정해 시간·장소·수치·판정·측정자를 기록합니다</span></label></div><details><summary aria-label="허가 전·진입 직전 가스 측정과 판정 상세">상세</summary><p><b class="owner">시공사</b> 상·중·하와 호흡 위치 등 위험 지점을 외부에서 안전하게 측정해 시간·장소·수치·판정·측정자를 기록합니다. 부적합하거나 측정이 불가능하면 출입금지, 환기·원인 제거 후 재측정합니다.</p><p class="resource-notes">L3 DAY-003 · 12월 Guide 69~71쪽</p></details></div>
+                <div class="schedule-item" id="task-DAY-004" data-kind="1"><div class="check-row"><label><input type="checkbox" id="schedule-6-1"><span class="job-tag">공통</span><span class="item-name"><span class="critical" aria-label="중요">★</span>작업 전 TBM·허가·변경사항 공유 <span class="ref-code">DAY-004</span></span><span class="schedule-kind">현장+서류</span><span class="quick-note">인원·장비 대조, 해당 승인·게시와 정지 신호</span></label></div><details><summary aria-label="작업 전 TBM·허가·변경사항 공유 상세">상세</summary><p><b class="owner">시공사</b> 실제 공정, 위험, 역할, 정지 신호와 해당 승인·게시를 확인합니다. 총가공사의 오전·오후 TBM 등 계약별 횟수와 영상·서명·회의자료 보관 요건을 확인합니다.</p><p class="resource-notes">L3 DAY-004</p></details></div>
+                <div class="schedule-item" id="task-DAY-005" data-kind="1"><div class="check-row"><label><input type="checkbox" id="schedule-day-005"><span class="job-tag">공통</span><span class="item-name"><span class="critical" aria-label="중요">★</span>작업자·감리원 QR 인증 <span class="ref-code">DAY-005</span></span><span class="schedule-kind">현장+서류</span><span class="quick-note">대상 감리원은 작업 전과 종료 후 각각 인증</span></label></div><details><summary aria-label="작업자·감리원 QR 인증 상세">상세</summary><p><b class="owner">시공사</b> 작업자 투입과 감리원 배치를 실제 명단과 대조합니다. 대상 책임·보조감리원은 작업 전과 종료 후 각각 인증합니다.</p><p class="resource-notes">L3 DAY-005</p></details></div>
+                <div class="schedule-item" id="task-DAY-026" data-kind="1" data-work-content="electric" data-work-color="electric"><div class="check-row"><label><input type="checkbox" id="schedule-6-6"><span class="job-tag">전기</span><span class="item-name"><span class="critical" aria-label="중요">★</span>휴전작업 검전·접지와 완료 보고 <span class="ref-code">DAY-026</span></span><span class="schedule-kind">현장+서류</span><span class="quick-note">승인 대상·작업 범위와 조치 완료 상태 공유</span></label></div><details><summary aria-label="휴전작업 검전·접지와 완료 보고 상세">상세</summary><p><b class="owner">시공사</b> 설비와 전원을 식별하고 승인된 조작·재투입 방지 절차를 따릅니다. 해당 검전·접지·방호 및 완료 보고를 확인한 뒤 작업합니다.</p><p class="resource-notes">L3 DAY-026</p></details></div>
+                <div class="schedule-item" id="task-DAY-021" data-kind="1" data-work-content="lift" data-work-color="lift"><div class="check-row"><label><input type="checkbox" id="schedule-day-021"><span class="job-tag">인양</span><span class="item-name"><span class="critical" aria-label="중요">★</span>해당 작업 건별 현장 작업계획도 작성 <span class="ref-code">DAY-021</span></span><span class="schedule-kind">현장+서류</span><span class="quick-note">중량물 취급 등 해당 건마다 작업 전에 장비·하중 위치, 이동 경로, 신호수, 지반 지지와 출입통제선을 현장 도면에 표시합니다</span></label></div><details><summary aria-label="해당 작업 건별 현장 작업계획도 작성 상세">상세</summary><p><b class="owner">시공사</b> 중량물 취급 등 해당 건마다 작업 전에 장비·하중 위치, 이동 경로, 신호수, 지반 지지와 출입통제선을 현장 도면에 표시합니다.</p><p class="resource-notes">L3 DAY-021 · 12월 Guide 114쪽</p></details></div>
+                <div class="schedule-item" id="task-DAY-023" data-kind="1" data-work-content="lift" data-work-color="lift"><div class="check-row"><label><input type="checkbox" id="schedule-6-4"><span class="job-tag">인양</span><span class="item-name"><span class="critical" aria-label="중요">★</span>작업계획서와 인양 현물 대조 <span class="ref-code">DAY-023</span></span><span class="schedule-kind">현장+서류</span><span class="quick-note">품목·장비·인원·통제선과 실물 사진 대조</span></label></div><details><summary aria-label="작업계획서와 인양 현물 대조 상세">상세</summary><p><b class="owner">시공사</b> 장비 번호와 작업반경, 실제 인양물·자중, 줄걸이·샤클·인양점·인원 및 통제구역을 계획서와 대조합니다. 다르면 멈추고 수정·재검토합니다.</p><p class="resource-notes">L3 DAY-023 · <a href="#rig-plan">인양 계획서 점검란</a></p></details></div>
+                <div class="schedule-item" id="task-KEP-003" data-kind="1"><div class="check-row"><label><input type="checkbox" id="schedule-kep-003"><span class="job-tag">공통</span><span class="item-name">작업통보 명단과 실제 인원·QR 대조 <span class="ref-code">KEP-003</span></span><span class="schedule-kind">현장+서류</span><span class="quick-note">공사담당자는 통보 명단과 당일 확인 내역을 대조하고 추가·교체·미투입 인원은 사유와 변경 절차를 확인합니다</span></label></div><details><summary aria-label="작업통보 명단과 실제 인원·QR 대조 상세">상세</summary><p><b class="owner">한전</b> 공사담당자는 통보 명단과 당일 확인 내역을 대조하고 추가·교체·미투입 인원은 사유와 변경 절차를 확인합니다.</p><p class="resource-notes">L3 KEP-003</p></details></div>
+                <div class="schedule-item" id="task-DAY-020" data-kind="1" data-work-content="pull" data-work-color="pull"><div class="check-row"><label><input type="checkbox" id="schedule-6-3"><span class="job-tag">포설</span><span class="item-name"><span class="critical" aria-label="중요">★</span>위험구역 물리적 분리·사진 전송 <span class="ref-code">DAY-020</span></span><span class="schedule-kind">현장+서류</span><span class="quick-note">회전부·장력 방향 방호와 실제 구획 사진</span></label></div><details><summary aria-label="위험구역 물리적 분리·사진 전송 상세">상세</summary><p><b class="owner">시공사</b> 각 구조물의 장력 방향, 드럼·윈치·회전부와 통행·대기 구역을 방호물로 나눕니다. 해당 시스템에 구획과 안전조치 이행 사진을 전송합니다.</p><p class="resource-notes">L3 DAY-020</p></details></div>
+                <div class="schedule-item" id="task-G-16" data-kind="1" data-work-content="pull" data-work-color="pull"><div class="check-row"><label><input type="checkbox" id="schedule-entry-clear"><span class="job-tag">포설</span><span class="item-name"><span class="critical" aria-label="중요">★</span>풀링 시작 전 전원 퇴거 확인 <span class="ref-code">G-16</span></span><span class="schedule-kind">현장+서류</span><span class="quick-note">출입구별 인원 대조와 구동 허가 신호</span></label></div><details><summary aria-label="풀링 시작 전 전원 퇴거 확인 상세">상세</summary><p><b class="owner">시공사</b> 각 맨홀과 전력구에서 전원 퇴거했는지 확인합니다. 모든 구간의 확인 신호가 없으면 구동하지 않습니다.</p><p class="resource-notes">L3 DAY-011·012 · 기동팀 포설 점검 사례</p></details></div>
+                <div class="schedule-item" id="task-MAN-003" data-kind="2" data-work-content="lift" data-work-color="lift"><div class="check-row"><label><input type="checkbox" id="schedule-man-003"><span class="job-tag">인양</span><span class="item-name">양중 신호수와 신호 방식 지정 <span class="ref-code">MAN-003</span></span><span class="schedule-kind">현장준수</span><span class="quick-note">운전자와 신호를 주고받을 사람을 지정하고 시야와 통신을 확인합니다</span></label></div><details><summary aria-label="양중 신호수와 신호 방식 지정 상세">상세</summary><p><b class="owner">시공사</b> 운전자와 신호를 주고받을 사람을 지정하고 시야와 통신을 확인합니다. 교통신호 담당과 구분하고 신호가 끊기면 정지합니다.</p><p class="resource-notes">L3 MAN-003</p></details></div>
+                <div class="schedule-item" id="task-MAN-004" data-kind="2"><div class="check-row"><label><input type="checkbox" id="schedule-man-004"><span class="job-tag">공통</span><span class="item-name">유자격 전공·현장 책임자 확인 <span class="ref-code">MAN-004</span></span><span class="schedule-kind">현장준수</span><span class="quick-note">해당 공종에 맞는 자격과 교육 이수 여부, 시공관리책임자 상주 및 실제 역할을 작업자 명단과 대조합니다</span></label></div><details><summary aria-label="유자격 전공·현장 책임자 확인 상세">상세</summary><p><b class="owner">시공사</b> 해당 공종에 맞는 자격과 교육 이수 여부, 시공관리책임자 상주 및 실제 역할을 작업자 명단과 대조합니다.</p><p class="resource-notes">L3 MAN-004</p></details></div>
+                <div class="schedule-item" id="task-MAN-006" data-kind="2" data-work-content="dig lift traffic" data-work-color="dig"><div class="check-row"><label><input type="checkbox" id="schedule-6-5"><span class="job-tag">굴착·인양·교통</span><span class="item-name"><span class="critical" aria-label="중요">★</span>후진·작업반경 유도자 배치 <span class="ref-code">MAN-006</span></span><span class="schedule-kind">현장준수</span><span class="quick-note">사각지대, 유도 위치와 정지 신호</span></label></div><details><summary aria-label="후진·작업반경 유도자 배치 상세">상세</summary><p><b class="owner">시공사</b> 장비 사각지대와 통행로를 분리하고 운전자에게 보이는 안전한 위치에 유도자를 배치합니다. 유도 신호를 확인할 수 없으면 정지합니다.</p><p class="resource-notes">L3 MAN-006</p></details></div>
+                <div class="schedule-item" id="task-MAN-007" data-kind="2" data-work-content="traffic dig" data-work-color="traffic"><div class="check-row"><label><input type="checkbox" id="schedule-man-007"><span class="job-tag">교통·굴착</span><span class="item-name">도로 점용 시 교통신호수 배치 <span class="ref-code">MAN-007</span></span><span class="schedule-kind">현장준수</span><span class="quick-note">도로 통제계획에 맞춰 차량 진행 방향별 신호 위치와 보행자 우회로를 확인합니다</span></label></div><details><summary aria-label="도로 점용 시 교통신호수 배치 상세">상세</summary><p><b class="owner">시공사</b> 도로 통제계획에 맞춰 차량 진행 방향별 신호 위치와 보행자 우회로를 확인합니다. 양중 신호와 구분합니다.</p><p class="resource-notes">L3 MAN-007</p></details></div>
+                <div class="schedule-item" id="task-EQP-019" data-kind="2" data-work-content="space" data-work-color="space"><div class="check-row"><label><input type="checkbox" id="schedule-eqp-019"><span class="job-tag">밀폐</span><span class="item-name"><span class="critical" aria-label="중요">★</span>휴대용 가스탐지기 착용·경보 시험 <span class="ref-code">EQP-019</span></span><span class="schedule-kind">현장준수</span><span class="quick-note">해당 인원별 지급 기준과 조별 착용을 대조합니다</span></label></div><details><summary aria-label="휴대용 가스탐지기 착용·경보 시험 상세">상세</summary><p><b class="owner">시공사</b> 해당 인원별 지급 기준과 조별 착용을 대조합니다. 상시 작동과 경보를 확인하고 경보 시 즉시 작업을 중지하고 퇴거합니다.</p><p class="resource-notes">L3 EQP-019</p></details></div>
+                <div class="schedule-item" id="task-DAY-022" data-kind="2" data-work-content="space" data-work-color="space"><div class="check-row"><label><input type="checkbox" id="schedule-day-022"><span class="job-tag">밀폐</span><span class="item-name"><span class="critical" aria-label="중요">★</span>맨홀 개구부 방호·사다리 확보 <span class="ref-code">DAY-022</span></span><span class="schedule-kind">현장준수</span><span class="quick-note">개방 전에 접근을 통제하고 열린 곳에 추락 방호를 합니다</span></label></div><details><summary aria-label="맨홀 개구부 방호·사다리 확보 상세">상세</summary><p><b class="owner">시공사</b> 개방 전에 접근을 통제하고 열린 곳에 추락 방호를 합니다. 덮개를 안전하게 거치하고 고정한 승강설비와 비상 통로를 확인합니다.</p><p class="resource-notes">L3 DAY-022</p></details></div>
+                <div class="schedule-item" id="task-DAY-024" data-kind="2" data-work-content="traffic dig space" data-work-color="traffic"><div class="check-row"><label><input type="checkbox" id="schedule-day-024"><span class="job-tag">교통·굴착·밀폐</span><span class="item-name">보행자 우회로·안내·야간 표시 <span class="ref-code">DAY-024</span></span><span class="schedule-kind">현장준수</span><span class="quick-note">보행로를 장비 진입로와 분리합니다</span></label></div><details><summary aria-label="보행자 우회로·안내·야간 표시 상세">상세</summary><p><b class="owner">시공사</b> 보행로를 장비 진입로와 분리합니다. 야간 시인성, 안전한 우회 동선과 안내 표지의 연속성을 양방향에서 확인합니다.</p><p class="resource-notes">L3 DAY-024</p></details></div>
+                <div class="schedule-item" id="task-EXC-005" data-kind="2" data-work-content="dig" data-work-color="dig"><div class="check-row"><label><input type="checkbox" id="schedule-exc-005"><span class="job-tag">굴착</span><span class="item-name">굴착부 접근 차단·표지 <span class="ref-code">EXC-005</span></span><span class="schedule-kind">현장준수</span><span class="quick-note">개구부와 단부에 적합한 난간·방호물·표지를 설치하고 접근을 통제합니다</span></label></div><details><summary aria-label="굴착부 접근 차단·표지 상세">상세</summary><p><b class="owner">시공사</b> 개구부와 단부에 적합한 난간·방호물·표지를 설치하고 접근을 통제합니다. 노출된 굴착부를 무방비로 두지 않습니다.</p><p class="resource-notes">L3 EXC-005</p></details></div>
               </div>
             </div>
-            <div class="schedule-row" data-stage-content="monitor">
+            <div class="schedule-row" id="day-7" data-stage-content="monitor">
               <div><h4><span>D ②</span> 작업 중 점검</h4><time data-date-offset="0" hidden></time></div>
               <div class="schedule-items">
-                <div class="schedule-item">
-                  <div class="check-row"><label><input type="checkbox" id="schedule-7-1"><span class="job-tag">공통</span><span class="item-name">변경·미흡사항 조치와 재확인</span><span class="schedule-kind">현장+기록</span><span class="quick-note">동시작업 통제, 변경 시 위험 재평가와 조치 기록</span></label></div>
-                  <details><summary aria-label="변경·미흡사항 조치와 재확인 확인 내용·근거">상세</summary><p>현장 통제와 동시작업을 점검합니다. 장비·공법·여건이 바뀌면 위험을 다시 평가하고 조치 담당자·결과를 남깁니다. 폭염 등 기상 요인이 있는 때는 해당 현장에 적용하는 대책도 확인합니다.</p><p><strong>확인 역할</strong> 관리감독자가 조치 이행을 점검하고, 안전담당자는 평가·개선 기록을 지원합니다. 안전보건관리책임자가 해당 개선 이행을 확인합니다.</p><p class="resource-notes">Guide PDF 75~77·145~147쪽 · 역할별 체크리스트</p></details>
-                </div>
-                <div class="schedule-item" data-work-content="pull">
-                  <div class="check-row"><label><input type="checkbox" id="schedule-7-2"><span class="job-tag">포설</span><span class="item-name">무인·구획·장력 유지 확인</span><span class="schedule-kind">현장+기록</span><span class="quick-note">장력·통신 이상 시 정지와 관련 증빙</span></label></div>
-                  <details><summary aria-label="무인·구획·장력 유지 확인 확인 내용·근거">상세</summary><p>내부 무인과 물리적 구획, 장력·통신을 유지합니다. 해당 증빙을 남기고 장력·통신 이상 시 멈춥니다.</p><p class="resource-notes">L3 DAY-011·012·015·020</p></details>
-                </div>
-                <div class="schedule-item" data-work-content="space">
-                  <div class="check-row"><label><input type="checkbox" id="schedule-7-3"><span class="job-tag">밀폐</span><span class="item-name">환기·감시·출입과 재측정 확인</span><span class="schedule-kind">현장+기록</span><span class="quick-note">출입 인원·시각, 재측정 값과 판정 기록</span></label></div>
-                  <details><summary aria-label="환기·감시·출입과 재측정 확인 확인 내용·근거">상세</summary><p>환기·외부 감시·통신을 유지하고 출입 인원 및 시각을 기록합니다. 필요한 재측정 값과 판정을 남깁니다.</p><p class="resource-notes">L3 DAY-013·014·016 · Guide PDF 69~71쪽</p></details>
-                </div>
-                <div class="schedule-item" data-work-content="dig">
-                  <div class="check-row"><label><input type="checkbox" id="schedule-7-4"><span class="job-tag">굴착</span><span class="item-name">굴착면·흙막이·배수·단부 점검</span><span class="schedule-kind">현장준수</span><span class="quick-note">균열·용수·변형, 단부 적치와 사람·장비 동선</span></label></div>
-                  <details><summary aria-label="굴착면·흙막이·배수·단부 점검 확인 내용·근거">상세</summary><p>균열·용수·변형, 단부 적치와 사람·장비 동선을 확인합니다. 이상 시 중지하고 대피합니다.</p><p class="resource-notes">L3 EXC-005·007~010</p></details>
-                </div>
-                <div class="schedule-item" data-work-content="lift">
-                  <div class="check-row"><label><input type="checkbox" id="schedule-7-5"><span class="job-tag">인양</span><span class="item-name">인양 하부·선회반경·신호 유지</span><span class="schedule-kind">현장준수</span><span class="quick-note">장비·줄걸이 일치 여부와 선회반경 출입 통제</span></label></div>
-                  <details><summary aria-label="인양 하부·선회반경·신호 유지 확인 내용·근거">상세</summary><p>인양물 하부와 선회반경 출입을 통제하고 신호를 유지합니다. 계획과 다른 장비·줄걸이가 쓰이면 멈추고 대조합니다.</p><p class="resource-notes">L3 DAY-021·023·025</p></details>
-                </div>
-                <div class="schedule-item" data-work-content="electric">
-                  <div class="check-row"><label><input type="checkbox" id="schedule-7-6"><span class="job-tag">전기</span><span class="item-name">전기작업 범위와 방호 유지</span><span class="schedule-kind">현장준수</span><span class="quick-note">승인 범위·방호 상태, 불일치 시 중지·보고</span></label></div>
-                  <details><summary aria-label="전기작업 범위와 방호 유지 확인 내용·근거">상세</summary><p>승인된 범위와 방호 상태를 유지하고 대상·조치가 다르면 즉시 중지·보고합니다.</p><p class="resource-notes">L3 DAY-026 · Guide PDF 83~84쪽</p></details>
-                </div>
-                <div class="schedule-item" data-work-content="traffic">
-                  <div class="check-row"><label><input type="checkbox" id="schedule-7-7"><span class="job-tag">교통</span><span class="item-name">보행 통로·후진 유도와 표지 유지</span><span class="schedule-kind">현장준수</span><span class="quick-note">차량·보행자 분리, 안내표지와 야간 표시</span></label></div>
-                  <details><summary aria-label="보행 통로·후진 유도와 표지 유지 확인 내용·근거">상세</summary><p>차량과 보행자를 분리하고 안내표지·야간 표시·방호·유도 상태를 점검합니다.</p><p class="resource-notes">L3 MAN-007·DAY-024</p></details>
-                </div>
+                <div class="schedule-item" id="task-DAY-011" data-kind="1" data-work-content="pull" data-work-color="pull"><div class="check-row"><label><input type="checkbox" id="schedule-day-011"><span class="job-tag">포설</span><span class="item-name"><span class="critical" aria-label="중요">★</span>포설 중 맨홀·전력구 내부 무인 유지 <span class="ref-code">DAY-011</span></span><span class="schedule-kind">현장+서류</span><span class="quick-note">풀링 전에 각 출입구에서 철수를 확인하고 구간별 신호가 모인 뒤 구동합니다</span></label></div><details><summary aria-label="포설 중 맨홀·전력구 내부 무인 유지 상세">상세</summary><p><b class="owner">시공사</b> 풀링 전에 각 출입구에서 철수를 확인하고 구간별 신호가 모인 뒤 구동합니다. 조정·재진입은 모든 구동부 정지와 잔류장력 통제, 허가 재확인 뒤에 합니다.</p><p class="resource-notes">L3 DAY-011</p></details></div>
+                <div class="schedule-item" id="task-DAY-012" data-kind="1" data-work-content="pull" data-work-color="pull"><div class="check-row"><label><input type="checkbox" id="schedule-day-012"><span class="job-tag">포설</span><span class="item-name">포설 전 무인 확인 사진·전송 <span class="ref-code">DAY-012</span></span><span class="schedule-kind">현장+서류</span><span class="quick-note">사람이 빠져나온 사실을 확인한 뒤 해당 시점의 사진과 확인 기록을 남기고 전송합니다</span></label></div><details><summary aria-label="포설 전 무인 확인 사진·전송 상세">상세</summary><p><b class="owner">시공사</b> 사람이 빠져나온 사실을 확인한 뒤 해당 시점의 사진과 확인 기록을 남기고 전송합니다. 사진만으로 실시간 인원 확인을 대신하지 않습니다.</p><p class="resource-notes">L3 DAY-012</p></details></div>
+                <div class="schedule-item" id="task-DAY-013" data-kind="1" data-work-content="space" data-work-color="space"><div class="check-row"><label><input type="checkbox" id="schedule-day-013"><span class="job-tag">밀폐</span><span class="item-name">작업 중 연속 환기 <span class="ref-code">DAY-013</span></span><span class="schedule-kind">현장+서류</span><span class="quick-note">작업자가 들어간 뒤 종료할 때까지 급기와 덕트 위치를 유지합니다</span></label></div><details><summary aria-label="작업 중 연속 환기 상세">상세</summary><p><b class="owner">시공사</b> 작업자가 들어간 뒤 종료할 때까지 급기와 덕트 위치를 유지합니다. 환기 중단·오염 공기 유입 시 즉시 퇴거하고 재평가합니다.</p><p class="resource-notes">L3 DAY-013 · 12월 Guide 70쪽</p></details></div>
+                <div class="schedule-item" id="task-DAY-014" data-kind="1" data-work-content="space" data-work-color="space"><div class="check-row"><label><input type="checkbox" id="schedule-day-014"><span class="job-tag">밀폐</span><span class="item-name"><span class="critical" aria-label="중요">★</span>작업 중·재진입 전 가스 재측정 <span class="ref-code">DAY-014</span></span><span class="schedule-kind">현장+서류</span><span class="quick-note">작업 중 위험에 맞게 측정·감시합니다</span></label></div><details><summary aria-label="작업 중·재진입 전 가스 재측정 상세">상세</summary><p><b class="owner">시공사</b> 작업 중 위험에 맞게 측정·감시합니다. 휴식 후 복귀, 중단 후 재개, 누출 우려와 이상 발생 시 적정공기를 다시 확인합니다. 경보 시 먼저 퇴거합니다.</p><p class="resource-notes">L3 DAY-014 · 12월 Guide 70~71쪽</p></details></div>
+                <div class="schedule-item" id="task-DAY-015" data-kind="1" data-work-content="pull" data-work-color="pull"><div class="check-row"><label><input type="checkbox" id="schedule-7-2"><span class="job-tag">포설</span><span class="item-name"><span class="critical" aria-label="중요">★</span>허용 포설장력·통신·정지 신호 <span class="ref-code">DAY-015</span></span><span class="schedule-kind">현장+서류</span><span class="quick-note">장력·통신 이상 시 정지와 관련 증빙</span></label></div><details><summary aria-label="허용 포설장력·통신·정지 신호 상세">상세</summary><p><b class="owner">시공사</b> 케이블·그립·윈치 등 적용 허용치와 실제 장력 변화를 대조합니다. 급상승, 이상음, 통신 두절이나 구획 침범 시 즉시 멈춥니다.</p><p class="resource-notes">L3 DAY-015</p></details></div>
+                <div class="schedule-item" id="task-DAY-016" data-kind="1" data-work-content="space" data-work-color="space"><div class="check-row"><label><input type="checkbox" id="schedule-7-3"><span class="job-tag">밀폐</span><span class="item-name"><span class="critical" aria-label="중요">★</span>출입·퇴장 시각과 현재 인원 기록 <span class="ref-code">DAY-016</span></span><span class="schedule-kind">현장+서류</span><span class="quick-note">출입 인원·시각, 재측정 값과 판정 기록</span></label></div><details><summary aria-label="출입·퇴장 시각과 현재 인원 기록 상세">상세</summary><p><b class="owner">시공사</b> 감시인이 입·퇴장 때마다 허가서에 인원과 시각을 기록합니다. 실제 내부 인원과 대조하고 위치가 불명확하면 작업을 중지합니다.</p><p class="resource-notes">L3 DAY-016</p></details></div>
+                <div class="schedule-item" id="task-DAY-017" data-kind="1"><div class="check-row"><label><input type="checkbox" id="schedule-day-017"><span class="job-tag">공통</span><span class="item-name">폭염 시 휴식·물·건강 상태 확인 <span class="ref-code">DAY-017</span></span><span class="schedule-kind">현장+서류</span><span class="quick-note">현장 온열 노출과 작업 강도를 확인하고 적용 대책에 맞춰 물·휴식·냉방 또는 그늘을 제공합니다</span></label></div><details><summary aria-label="폭염 시 휴식·물·건강 상태 확인 상세">상세</summary><p><b class="owner">시공사</b> 현장 온열 노출과 작업 강도를 확인하고 적용 대책에 맞춰 물·휴식·냉방 또는 그늘을 제공합니다. 이상 증상 시 작업을 중지하고 응급조치합니다.</p><p class="resource-notes">L3 DAY-017</p></details></div>
+                <div class="schedule-item" id="task-DAY-018" data-kind="1"><div class="check-row"><label><input type="checkbox" id="schedule-day-018"><span class="job-tag">공통</span><span class="item-name"><span class="critical" aria-label="중요">★</span>비상 시 정지·대피·119 신고 <span class="ref-code">DAY-018</span></span><span class="schedule-kind">현장+서류</span><span class="quick-note">위험구역 출입을 차단하고 현장 위치와 인원을 구조대에 알립니다</span></label></div><details><summary aria-label="비상 시 정지·대피·119 신고 상세">상세</summary><p><b class="owner">시공사</b> 위험구역 출입을 차단하고 현장 위치와 인원을 구조대에 알립니다. 밀폐공간에는 적정 보호구와 구조 체계 없이 뒤따라 들어가지 않습니다.</p><p class="resource-notes">L3 DAY-018</p></details></div>
+                <div class="schedule-item" id="task-EXC-002" data-kind="1" data-work-content="dig" data-work-color="dig"><div class="check-row"><label><input type="checkbox" id="schedule-exc-002"><span class="job-tag">굴착</span><span class="item-name"><span class="critical" aria-label="중요">★</span>흙막이·지보공 변형과 지지 점검 <span class="ref-code">EXC-002</span></span><span class="schedule-kind">현장+서류</span><span class="quick-note">해당 설계와 시공 순서를 확인하고 버팀재·연결부와 배면 균열·변형을 감시합니다</span></label></div><details><summary aria-label="흙막이·지보공 변형과 지지 점검 상세">상세</summary><p><b class="owner">시공사</b> 해당 설계와 시공 순서를 확인하고 버팀재·연결부와 배면 균열·변형을 감시합니다. 이상 시 중지·대피하고 재검토합니다.</p><p class="resource-notes">L3 EXC-002</p></details></div>
+                <div class="schedule-item" id="task-EXC-007" data-kind="1" data-work-content="dig" data-work-color="dig"><div class="check-row"><label><input type="checkbox" id="schedule-exc-007"><span class="job-tag">굴착</span><span class="item-name"><span class="critical" aria-label="중요">★</span>배수·노출 매설물 보호 <span class="ref-code">EXC-007</span></span><span class="schedule-kind">현장+서류</span><span class="quick-note">우수·지하수와 침하를 확인하고 노출 설비를 관리기관 협의대로 보호합니다</span></label></div><details><summary aria-label="배수·노출 매설물 보호 상세">상세</summary><p><b class="owner">시공사</b> 우수·지하수와 침하를 확인하고 노출 설비를 관리기관 협의대로 보호합니다. 예상치 못한 매설물·누수 발견 시 작업을 중지합니다.</p><p class="resource-notes">L3 EXC-007</p></details></div>
+                <div class="schedule-item" id="task-G-10" data-kind="1"><div class="check-row"><label><input type="checkbox" id="schedule-7-1"><span class="job-tag">공통</span><span class="item-name">변경·미흡사항 조치와 재확인 <span class="ref-code">G-10</span></span><span class="schedule-kind">현장+서류</span><span class="quick-note">동시작업 통제, 변경 시 위험 재평가와 조치 기록</span></label></div><details><summary aria-label="변경·미흡사항 조치와 재확인 상세">상세</summary><p>현장 통제와 동시작업을 점검합니다. 장비·공법·여건이 바뀌면 위험을 다시 평가하고 조치 담당자·결과를 남깁니다. 폭염 등 기상 요인이 있는 때는 해당 현장에 적용하는 대책도 확인합니다.</p><p><strong>확인 역할</strong> 관리감독자가 조치 이행을 점검하고, 안전담당자는 평가·개선 기록을 지원합니다. 안전보건관리책임자가 해당 개선 이행을 확인합니다.</p><p class="resource-notes">Guide PDF 75~77·145~147쪽 · 역할별 체크리스트</p></details></div>
+                <div class="schedule-item" id="task-DAY-025" data-kind="2" data-work-content="lift" data-work-color="lift"><div class="check-row"><label><input type="checkbox" id="schedule-7-5"><span class="job-tag">인양</span><span class="item-name"><span class="critical" aria-label="중요">★</span>인양 하부 출입·급조작 금지 <span class="ref-code">DAY-025</span></span><span class="schedule-kind">현장준수</span><span class="quick-note">장비·줄걸이 일치 여부와 선회반경 출입 통제</span></label></div><details><summary aria-label="인양 하부 출입·급조작 금지 상세">상세</summary><p><b class="owner">시공사</b> 하부·선회반경을 통제하고 신호에 따라 천천히 움직입니다. 편하중·미끄럼·지반 침하·풍속 기준 도달 시 안전하게 정지하고 재검토합니다.</p><p class="resource-notes">L3 DAY-025</p></details></div>
+                <div class="schedule-item" id="task-CAB-001" data-kind="2" data-work-content="pull" data-work-color="pull"><div class="check-row"><label><input type="checkbox" id="schedule-cab-001"><span class="job-tag">포설</span><span class="item-name">드럼에서 풀리는 방향과 포설축 정렬 <span class="ref-code">CAB-001</span></span><span class="schedule-kind">현장준수</span><span class="quick-note">진출 방향을 맞춰 비틀림·쓸림·측압과 굽힘반경을 확인합니다</span></label></div><details><summary aria-label="드럼에서 풀리는 방향과 포설축 정렬 상세">상세</summary><p><b class="owner">시공사</b> 진출 방향을 맞춰 비틀림·쓸림·측압과 굽힘반경을 확인합니다. 회전부나 팽팽한 선 안쪽에 사람이 접근하지 않도록 합니다.</p><p class="resource-notes">L3 CAB-001</p></details></div>
+                <div class="schedule-item" id="task-CAB-002" data-kind="2" data-work-content="pull" data-work-color="pull"><div class="check-row"><label><input type="checkbox" id="schedule-cab-002"><span class="job-tag">포설</span><span class="item-name"><span class="critical" aria-label="중요">★</span>맨홀 여유장 보호관·퇴거 순서 <span class="ref-code">CAB-002</span></span><span class="schedule-kind">현장준수</span><span class="quick-note">윈치·더블블레이드 방식의 L3 예시는 맨홀 목에 내경 175 mm 이상·길이 2 m 이상인 보호관을 사용합니다</span></label></div><details><summary aria-label="맨홀 여유장 보호관·퇴거 순서 상세">상세</summary><p><b class="owner">시공사</b> 윈치·더블블레이드 방식의 L3 예시는 맨홀 목에 내경 175 mm 이상·길이 2 m 이상인 보호관을 사용합니다. 적용 시방을 확인하고 설치 후 전원 퇴거를 확인한 뒤 여유장을 포설합니다.</p><p class="resource-notes">L3 CAB-002</p></details></div>
+                <div class="schedule-item" id="task-EXC-001" data-kind="2" data-work-content="dig" data-work-color="dig"><div class="check-row"><label><input type="checkbox" id="schedule-exc-001"><span class="job-tag">굴착</span><span class="item-name"><span class="critical" aria-label="중요">★</span>구간별 토질과 굴착면 기울기 확인 <span class="ref-code">EXC-001</span></span><span class="schedule-kind">현장준수</span><span class="quick-note">현장 토질·수분과 설계단면을 대조합니다</span></label></div><details><summary aria-label="구간별 토질과 굴착면 기울기 확인 상세">상세</summary><p><b class="owner">시공사</b> 현장 토질·수분과 설계단면을 대조합니다. 기울기·흙막이 조건을 확보할 수 없거나 지층이 바뀌면 작업을 멈추고 보강 방법을 다시 검토합니다.</p><p class="resource-notes">L3 EXC-001 · <a href="https://www.law.go.kr/flDownload.do?bylClsCd=110201&amp;flSeq=156652221&amp;gubun=">안전보건규칙 별표 11</a></p></details></div>
+                <div class="schedule-item" id="task-EXC-003" data-kind="2" data-work-content="dig" data-work-color="dig"><div class="check-row"><label><input type="checkbox" id="schedule-exc-003"><span class="job-tag">굴착</span><span class="item-name">굴착폭·작업 여유와 대피 동선 <span class="ref-code">EXC-003</span></span><span class="schedule-kind">현장준수</span><span class="quick-note">관경·단수, 흙막이와 시방 단면에 맞는 유효폭을 확인합니다</span></label></div><details><summary aria-label="굴착폭·작업 여유와 대피 동선 상세">상세</summary><p><b class="owner">시공사</b> 관경·단수, 흙막이와 시방 단면에 맞는 유효폭을 확인합니다. 장비와 작업자가 분리되고 비상시 빠져나올 공간을 확보합니다.</p><p class="resource-notes">L3 EXC-003</p></details></div>
+                <div class="schedule-item" id="task-EXC-010" data-kind="2" data-work-content="dig" data-work-color="dig"><div class="check-row"><label><input type="checkbox" id="schedule-7-4"><span class="job-tag">굴착</span><span class="item-name"><span class="critical" aria-label="중요">★</span>굴착면 점검·배면 적치 금지·출구 확보 <span class="ref-code">EXC-010</span></span><span class="schedule-kind">현장준수</span><span class="quick-note">균열·용수·변형, 단부 적치 금지와 안전한 출구</span></label></div><details><summary aria-label="굴착면 점검·배면 적치 금지·출구 확보 상세">상세</summary><p><b class="owner">시공사</b> 작업 전·중·후 및 강우 뒤 균열·용수·변형을 점검합니다. 가장자리에 토사와 자재를 쌓지 않고 안전한 출구를 확보합니다. 이상 시 대피합니다.</p><p class="resource-notes">L3 EXC-010</p></details></div>
+                <div class="schedule-item" id="task-G-11" data-kind="2" data-work-content="electric" data-work-color="electric"><div class="check-row"><label><input type="checkbox" id="schedule-7-6"><span class="job-tag">전기</span><span class="item-name">전기작업 범위와 방호 유지 <span class="ref-code">G-11</span></span><span class="schedule-kind">현장준수</span><span class="quick-note">승인 범위·방호 상태, 불일치 시 중지·보고</span></label></div><details><summary aria-label="전기작업 범위와 방호 유지 상세">상세</summary><p>승인된 범위와 방호 상태를 유지하고 대상·조치가 다르면 즉시 중지·보고합니다.</p><p class="resource-notes">L3 DAY-026 · Guide PDF 83~84쪽</p></details></div>
+                <div class="schedule-item" id="task-G-12" data-kind="2" data-work-content="traffic" data-work-color="traffic"><div class="check-row"><label><input type="checkbox" id="schedule-7-7"><span class="job-tag">교통</span><span class="item-name">보행 통로·후진 유도와 표지 유지 <span class="ref-code">G-12</span></span><span class="schedule-kind">현장준수</span><span class="quick-note">차량·보행자 분리, 안내표지와 야간 표시</span></label></div><details><summary aria-label="보행 통로·후진 유도와 표지 유지 상세">상세</summary><p>차량과 보행자를 분리하고 안내표지·야간 표시·방호·유도 상태를 점검합니다.</p><p class="resource-notes">L3 MAN-007·DAY-024</p></details></div>
               </div>
             </div>
-            <div class="schedule-row" data-stage-content="restart">
+            <div class="schedule-row" id="day-8" data-stage-content="restart">
               <div><h4><span>발생 시</span> 중지·재개</h4></div>
               <div class="schedule-items">
-                <div class="schedule-item">
-                  <div class="check-row"><label><input type="checkbox" id="schedule-8-1"><span class="job-tag">공통</span><span class="item-name">정지·대피·보고와 재개 승인 이력 확인</span><span class="schedule-kind">현장+기록</span><span class="quick-note">위험 원인·조치 결과와 재개 요건, 해제 절차</span></label></div>
-                  <details><summary aria-label="정지·대피·보고와 재개 승인 이력 확인 확인 내용·근거">상세</summary><p>위험 원인과 대책, 조치 결과를 남깁니다. 해당 승인·허가·통보 및 현장 통제를 확인하고 공유한 뒤 재개합니다. 외부 중지 명령은 해당 해제 절차를 따릅니다.</p><p class="resource-notes">Guide PDF 83~84쪽</p></details>
-                </div>
-                <div class="schedule-item" data-work-content="pull">
-                  <div class="check-row"><label><input type="checkbox" id="schedule-8-2"><span class="job-tag">포설</span><span class="item-name">포설장비 전체 정지와 재가동 통제</span><span class="schedule-kind">현장+기록</span><span class="quick-note">윈치·캐터필러 모두 정지, 인원·공구 퇴거 확인</span></label></div>
-                  <details><summary aria-label="포설장비 전체 정지와 재가동 통제 확인 내용·근거">상세</summary><p>조정 전 윈치·캐터필러를 모두 멈추고, 인원·공구 퇴거를 확인한 뒤 책임자 지시로 재개합니다.</p><p class="resource-notes">L3 포설 중 현장조치 · 포설 재해예방 사례</p></details>
-                </div>
-                <div class="schedule-item" data-work-content="space">
-                  <div class="check-row"><label><input type="checkbox" id="schedule-8-3"><span class="job-tag">밀폐</span><span class="item-name">퇴거 인원 확인 후 재측정·재평가</span><span class="schedule-kind">현장+기록</span><span class="quick-note">환기·감시·통신 복구와 재진입 전 허가·판정</span></label></div>
-                  <details><summary aria-label="퇴거 인원 확인 후 재측정·재평가 확인 내용·근거">상세</summary><p>환기·감시·통신을 복구하고 다시 측정·평가합니다. 재진입 전 해당 허가·판정을 확인합니다.</p><p class="resource-notes">Guide PDF 69~71쪽</p></details>
-                </div>
+                <div class="schedule-item" id="task-R-01" data-kind="1"><div class="check-row"><label><input type="checkbox" id="schedule-8-1"><span class="job-tag">공통</span><span class="item-name"><span class="critical" aria-label="중요">★</span>정지·대피·보고와 재개 승인 이력 확인 <span class="ref-code">R-01</span></span><span class="schedule-kind">현장+서류</span><span class="quick-note">위험 원인·조치 결과와 재개 요건, 해제 절차</span></label></div><details><summary aria-label="정지·대피·보고와 재개 승인 이력 확인 상세">상세</summary><p>위험 원인과 대책, 조치 결과를 남깁니다. 해당 승인·허가·통보 및 현장 통제를 확인하고 공유한 뒤 재개합니다. 외부 중지 명령은 해당 해제 절차를 따릅니다.</p><p class="resource-notes">Guide PDF 83~84쪽</p></details></div>
+                <div class="schedule-item" id="task-R-02" data-kind="1" data-work-content="pull" data-work-color="pull"><div class="check-row"><label><input type="checkbox" id="schedule-8-2"><span class="job-tag">포설</span><span class="item-name"><span class="critical" aria-label="중요">★</span>포설장비 전체 정지와 재가동 통제 <span class="ref-code">R-02</span></span><span class="schedule-kind">현장+서류</span><span class="quick-note">윈치·캐터필러 모두 정지, 인원·공구 퇴거 확인</span></label></div><details><summary aria-label="포설장비 전체 정지와 재가동 통제 상세">상세</summary><p>조정 전 윈치·캐터필러를 모두 멈추고, 인원·공구 퇴거를 확인한 뒤 책임자 지시로 재개합니다.</p><p class="resource-notes">L3 포설 중 현장조치 · 포설 재해예방 사례</p></details></div>
+                <div class="schedule-item" id="task-R-03" data-kind="1" data-work-content="space" data-work-color="space"><div class="check-row"><label><input type="checkbox" id="schedule-8-3"><span class="job-tag">밀폐</span><span class="item-name"><span class="critical" aria-label="중요">★</span>퇴거 인원 확인 후 재측정·재평가 <span class="ref-code">R-03</span></span><span class="schedule-kind">현장+서류</span><span class="quick-note">환기·감시·통신 복구와 재진입 전 허가·판정</span></label></div><details><summary aria-label="퇴거 인원 확인 후 재측정·재평가 상세">상세</summary><p>환기·감시·통신을 복구하고 다시 측정·평가합니다. 재진입 전 해당 허가·판정을 확인합니다.</p><p class="resource-notes">Guide PDF 69~71쪽</p></details></div>
               </div>
             </div>
-            <div class="schedule-row" data-stage-content="close">
+            <div class="schedule-row" id="day-9" data-stage-content="close">
               <div><h4><span>D ③</span> 작업 종료 후</h4><time data-date-offset="0" hidden></time></div>
               <div class="schedule-items">
-                <div class="schedule-item">
-                  <div class="check-row"><label><input type="checkbox" id="schedule-9-1"><span class="job-tag">공통</span><span class="item-name">종료 점검·증빙·실적 상태 확인</span><span class="schedule-kind">현장+기록</span><span class="quick-note">종료 후 TBM·사진 보완과 종료·취소 상태 구분</span></label></div>
-                  <details><summary aria-label="종료 점검·증빙·실적 상태 확인 확인 내용·근거">상세</summary><p>해당 종료 확인은 실제 작업 후 기록합니다. 계약상 적용되는 종료 후 TBM, 사진·점검 보완을 확인합니다. 적용 실적은 종료와 취소를 실제 상태대로 구분합니다.</p><p class="resource-notes">L3 DAY-019 · Guide PDF 145~151쪽</p></details>
-                </div>
-                <div class="schedule-item" data-work-content="pull">
-                  <div class="check-row"><label><input type="checkbox" id="schedule-9-2"><span class="job-tag">포설</span><span class="item-name">포설 종료·여유장 보호 상태 인계</span><span class="schedule-kind">현장+기록</span><span class="quick-note">인원·공구 확인과 여유장 보호, 잔여 통제 구역</span></label></div>
-                  <details><summary aria-label="포설 종료·여유장 보호 상태 인계 확인 내용·근거">상세</summary><p>인원·공구와 여유장 보호, 남은 통제 구역을 확인하고 해당 작업 결과를 인계합니다.</p><p class="resource-notes">L3 CAB-002·DAY-019</p></details>
-                </div>
-                <div class="schedule-item" data-work-content="space">
-                  <div class="check-row"><label><input type="checkbox" id="schedule-9-3"><span class="job-tag">밀폐</span><span class="item-name">인원 대조·덮개와 종료 기록 확인</span><span class="schedule-kind">현장+기록</span><span class="quick-note">입·퇴장 시각, 개구부 방호와 허가·측정 기록</span></label></div>
-                  <details><summary aria-label="인원 대조·덮개와 종료 기록 확인 확인 내용·근거">상세</summary><p>입·퇴장 인원과 시각을 대조하고 개구부 덮개·방호를 확인합니다. 해당 허가·측정·이행점검 기록을 정리합니다.</p><p class="resource-notes">L3 DAY-016·SUB-007·008 · Guide PDF 69~74쪽</p></details>
-                </div>
-                <div class="schedule-item" data-work-content="dig traffic">
-                  <div class="check-row"><label><input type="checkbox" id="schedule-9-4"><span class="job-tag">굴착·교통</span><span class="item-name">잔토·되메우기·포장복구와 방호 인계</span><span class="schedule-kind">현장+기록</span><span class="quick-note">다짐·포장복구 결과와 잔여 굴착부 방호·통행 통제</span></label></div>
-                  <details><summary aria-label="잔토·되메우기·포장복구와 방호 인계 확인 내용·근거">상세</summary><p>해당 잔토 처리·다짐·포장복구 결과를 확인하고, 남은 굴착부 방호·표지 및 통행 통제를 인계합니다.</p><p class="resource-notes">L3 EXC-005·007~010</p></details>
-                </div>
+                <div class="schedule-item" id="task-KEP-001" data-kind="0" data-work-content="space" data-work-color="space"><div class="check-row"><label><input type="checkbox" id="schedule-kep-001"><span class="job-tag">밀폐</span><span class="item-name"><span class="critical" aria-label="중요">★</span>밀폐공간 점검표 수령·제출 <span class="ref-code">KEP-001</span></span><span class="schedule-kind">서류</span><span class="quick-note">공사담당자는 발급·허가 및 점검표의 서명, 측정값, 출입기록과 보완 결과를 확인하고 적용 절차에 따라 사본을 제출·보관합니다</span></label></div><details><summary aria-label="밀폐공간 점검표 수령·제출 상세">상세</summary><p><b class="owner">한전</b> 공사담당자는 발급·허가 및 점검표의 서명, 측정값, 출입기록과 보완 결과를 확인하고 적용 절차에 따라 사본을 제출·보관합니다.</p><p class="resource-notes">L3 KEP-001 · 12월 Guide 69~71쪽 · 허가서와 측정·평가 기록 3년 보관</p></details></div>
+                <div class="schedule-item" id="task-DAY-019" data-kind="1"><div class="check-row"><label><input type="checkbox" id="schedule-9-1"><span class="job-tag">공통</span><span class="item-name"><span class="critical" aria-label="중요">★</span>작업안전실적 완료 처리 <span class="ref-code">DAY-019</span></span><span class="schedule-kind">현장+서류</span><span class="quick-note">종료 후 TBM·사진 보완과 종료·취소 상태 구분</span></label></div><details><summary aria-label="작업안전실적 완료 처리 상세">상세</summary><p><b class="owner">시공사</b> 실제 종료 후 현장 정리, 종료 확인과 증빙을 반영합니다. 작업 완료와 취소를 구분하고 해당 종료 후 TBM 기록을 확인합니다.</p><p class="resource-notes">L3 DAY-019</p></details></div>
+                <div class="schedule-item" id="task-KEP-004" data-kind="1"><div class="check-row"><label><input type="checkbox" id="schedule-kep-004"><span class="job-tag">공통</span><span class="item-name">작업안전실적 완료·미결 확인 <span class="ref-code">KEP-004</span></span><span class="schedule-kind">현장+서류</span><span class="quick-note">공사담당자가 완료 상태, 사진과 작업기록을 다시 확인합니다</span></label></div><details><summary aria-label="작업안전실적 완료·미결 확인 상세">상세</summary><p><b class="owner">한전</b> 공사담당자가 완료 상태, 사진과 작업기록을 다시 확인합니다. 미결 사항의 담당자와 후속 조치 기한을 지정합니다.</p><p class="resource-notes">L3 KEP-004</p></details></div>
+                <div class="schedule-item" id="task-EXC-008" data-kind="1" data-work-content="dig traffic" data-work-color="dig"><div class="check-row"><label><input type="checkbox" id="schedule-exc-008"><span class="job-tag">굴착·교통</span><span class="item-name">잔토·폐기물 반출과 현장 정리 <span class="ref-code">EXC-008</span></span><span class="schedule-kind">현장+서류</span><span class="quick-note">잔토·폐기물을 구분하고 적치·운반 중 비산 및 통행 위험을 관리합니다</span></label></div><details><summary aria-label="잔토·폐기물 반출과 현장 정리 상세">상세</summary><p><b class="owner">시공사</b> 잔토·폐기물을 구분하고 적치·운반 중 비산 및 통행 위험을 관리합니다. 반출 내역과 처리 증빙을 확인합니다.</p><p class="resource-notes">L3 EXC-008</p></details></div>
+                <div class="schedule-item" id="task-EXC-009" data-kind="1" data-work-content="dig traffic" data-work-color="dig"><div class="check-row"><label><input type="checkbox" id="schedule-9-4"><span class="job-tag">굴착·교통</span><span class="item-name"><span class="critical" aria-label="중요">★</span>되메우기·다짐·포장복구 인계 <span class="ref-code">EXC-009</span></span><span class="schedule-kind">현장+서류</span><span class="quick-note">다짐·포장복구 결과와 잔여 굴착부 방호·통행 통제</span></label></div><details><summary aria-label="되메우기·다짐·포장복구 인계 상세">상세</summary><p><b class="owner">시공사</b> 매설물 보호 상태, 재료·층별 다짐과 복구 결과를 확인합니다. 잔여 굴착부 방호·교통 통제와 인계자를 기록합니다.</p><p class="resource-notes">L3 EXC-009</p></details></div>
+                <div class="schedule-item" id="task-G-13" data-kind="1" data-work-content="pull" data-work-color="pull"><div class="check-row"><label><input type="checkbox" id="schedule-9-2"><span class="job-tag">포설</span><span class="item-name">포설 종료·여유장 보호 상태 인계 <span class="ref-code">G-13</span></span><span class="schedule-kind">현장+서류</span><span class="quick-note">인원·공구 확인과 여유장 보호, 잔여 통제 구역</span></label></div><details><summary aria-label="포설 종료·여유장 보호 상태 인계 상세">상세</summary><p>인원·공구와 여유장 보호, 남은 통제 구역을 확인하고 해당 작업 결과를 인계합니다.</p><p class="resource-notes">L3 CAB-002·DAY-019</p></details></div>
+                <div class="schedule-item" id="task-G-14" data-kind="1" data-work-content="space" data-work-color="space"><div class="check-row"><label><input type="checkbox" id="schedule-9-3"><span class="job-tag">밀폐</span><span class="item-name">인원 대조·덮개와 종료 기록 확인 <span class="ref-code">G-14</span></span><span class="schedule-kind">현장+서류</span><span class="quick-note">입·퇴장 시각, 개구부 방호와 허가·측정 기록</span></label></div><details><summary aria-label="인원 대조·덮개와 종료 기록 확인 상세">상세</summary><p>입·퇴장 인원과 시각을 대조하고 개구부 덮개·방호를 확인합니다. 해당 허가·측정·이행점검 기록을 정리합니다.</p><p class="resource-notes">L3 DAY-016·SUB-007·008 · Guide PDF 69~74쪽</p></details></div>
+                <div class="schedule-item" id="task-REV-03" data-kind="1"><div class="check-row"><label><input type="checkbox" id="schedule-rev-qr"><span class="job-tag">감리</span><span class="item-name"><span class="critical" aria-label="중요">★</span>종료 후 감리원 QR·배치 실적 대조 <span class="ref-code">REV-03</span></span><span class="schedule-kind">현장+서류</span><span class="quick-note">작업 전·종료 후 각 1회, 배치일과 현장 기록 일치</span></label></div><details><summary aria-label="종료 후 감리원 QR·배치 실적 대조 상세">상세</summary><p><b class="owner">감리</b> 대상 책임·보조감리원별 작업 종료 인증을 확인합니다. 실제 현장 배치일과 감리일지·변경 내역을 대조하고 누락을 확인합니다.</p><p class="resource-notes">감리업무 강화 안내 · 배전 안전실무 교육 3쪽 · L3 SUP-001·002</p></details></div>
               </div>
             </div>
-            <div class="schedule-row" data-stage-content="close">
+            <div class="schedule-row" id="day-10" data-stage-content="close">
               <div><h4><span>준공 전</span> 공사 단위 최종 확인</h4></div>
               <div class="schedule-items">
-                <div class="schedule-item">
-                  <div class="check-row"><label><input type="checkbox" id="schedule-10-1"><span class="job-tag">공통</span><span class="item-name">재해·안전서류·미결 조치 확인</span><span class="schedule-kind">서류</span><span class="quick-note">재해 보고, 안전관리비 정산·평가와 미결 조치</span></label></div>
-                  <details><summary aria-label="재해·안전서류·미결 조치 확인 확인 내용·근거">상세</summary><p>재해 발생 및 보고 누락, 해당 작업안전 실적과 안전서류를 확인합니다. 해당 안전관리비 정산·안전수준평가 이행 결과와 미결 조치를 점검합니다.</p><p class="resource-notes">Guide PDF 126~129·149~152쪽</p></details>
-                </div>
+                <div class="schedule-item" id="task-G-15" data-kind="0"><div class="check-row"><label><input type="checkbox" id="schedule-10-1"><span class="job-tag">공통</span><span class="item-name">재해·안전서류·미결 조치 확인 <span class="ref-code">G-15</span></span><span class="schedule-kind">서류</span><span class="quick-note">재해 보고, 안전관리비 정산·평가와 미결 조치</span></label></div><details><summary aria-label="재해·안전서류·미결 조치 확인 상세">상세</summary><p>재해 발생 및 보고 누락, 해당 작업안전 실적과 안전서류를 확인합니다. 해당 안전관리비 정산·안전수준평가 이행 결과와 미결 조치를 점검합니다.</p><p class="resource-notes">Guide PDF 126~129·149~152쪽</p></details></div>
+                <div class="schedule-item" id="task-REV-04" data-kind="0"><div class="check-row"><label><input type="checkbox" id="schedule-rev-end"><span class="job-tag">감리</span><span class="item-name">감리 배치 실적·추가 정산 근거 확인 <span class="ref-code">REV-04</span></span><span class="schedule-kind">서류</span><span class="quick-note">계약 배치일과 실제 현장배치 증빙 비교</span></label></div><details><summary aria-label="감리 배치 실적·추가 정산 근거 확인 상세">상세</summary><p><b class="owner">감리·공사담당자</b> 대상 공사의 보조감리원 배치일수는 전체 공사기간의 30% 수준으로 설계합니다. 계약 대비 초과 현장 배치일의 증빙과 정산 조건을 확인하고 서류업무에 따른 증가분은 구분합니다.</p><p class="resource-notes">감리업무 강화 안내 · 배전 안전실무 교육 3쪽 · L3 SUP-001·002</p></details></div>
               </div>
             </div>
           </section>
@@ -1460,7 +1823,7 @@ details > :last-child:not(summary) { margin-bottom: 6px; }
               <div class="work-stage" data-stage-content="plan">
                 <h4>착공 전</h4>
                 <dl class="work-facts">
-                  <div><dt>서류·기록</dt><dd>안전관리계획, 사전조사, 위험성평가, 해당 선임·자격·교육 증빙.</dd></div>
+                  <div><dt>서류·기록</dt><dd>안전관리계획, 사전조사, 위험성평가, 선임·자격·교육 증빙. 감리 대상은 <a href="#task-SUP-001">D−4 현장계획서 제출</a>과 D−1 배치계획서 확인.</dd></div>
                   <div><dt>현장 조치</dt><dd>구간·공정·동시작업을 파악합니다. 근로자 참여로 위험을 확인하고 비상연락체계와 담당자를 정합니다. <a href="#stage-plan">착공 전 절차</a></dd></div>
                 </dl>
                 <ul class="checklist" aria-label="모든 공종 공통 착공 전 체크리스트">
@@ -1637,7 +2000,7 @@ details > :last-child:not(summary) { margin-bottom: 6px; }
                 <h4>착공 전</h4>
                 <dl class="work-facts">
                   <div><dt>서류·기록</dt><dd>중량물 취급계획서, 품목별 중량, 1회 최대하중과 장비 제원 검토.</dd></div>
-                  <div><dt>현장 조치</dt><dd>드럼 자중을 포함해 하중을 산정하고 작업반경, 줄걸이·샤클 사용조건과 통제구역을 검토합니다. <a href="#lifting">하중 검토 순서</a></dd></div>
+                  <div><dt>현장 조치</dt><dd>드럼 자중을 포함해 하중을 산정하고 작업반경, 줄걸이·샤클 사용조건과 통제구역을 검토합니다. <a href="#lift-samples">작성 예시</a> · <a href="#lift-math">장력 계산과 선정</a> · <a href="#lifting">하중 검토 순서</a></dd></div>
                 </dl>
                 <ul class="checklist" aria-label="중량물 취급·인양 착공 전 체크리스트">
                   <li class="check-row"><label><input type="checkbox" id="lift-plan"><span>품목별 중량과 인양 장비·줄걸이 조건을 검토했습니다.</span></label></li>
@@ -1855,7 +2218,7 @@ details > :last-child:not(summary) { margin-bottom: 6px; }
             </article>
           </div>
           <div class="toolbar check-actions" id="check-actions" hidden><button class="button secondary" type="button" id="reset-checks">체크 해제</button><button class="button primary" type="button" id="print-site">인쇄 / PDF 저장</button></div>
-          <p class="section-note"><span class="no-print">체크 결과는 이 화면에만 유지됩니다. 선택 링크는 공개 웹페이지로 연결되며 단계·공종·작업예정일과 선택한 그림이 담깁니다. </span>점검·승인·조치 결과는 현장 서식에 기록합니다.</p>
+          <p class="section-note"><span class="no-print">체크 결과는 이 화면에만 유지됩니다. 선택 링크는 공개 웹페이지로 연결되며 단계·공종·작업예정일과 선택한 그림이 담깁니다. 연습용 계산값은 제외합니다. </span>점검·승인·조치 결과는 현장 서식에 기록합니다.</p>
         </div>
         <details class="detail-card" id="tbm" data-stage-content="start"><summary>작업 전 안전점검회의(TBM) 확인 항목</summary><ul><li>해당 작업의 장비와 품목을 계획서와 맞춥니다. 통신 이상이나 위험을 발견하면 곧바로 멈추고 알립니다.</li><li data-work-content="lift">인양물 아래와 장비 회전반경에 들어가지 않습니다.</li><li data-work-content="pull">풀링 중에는 맨홀·전력구 안을 비웁니다. 조정할 때는 포설장비를 모두 멈추고, 재가동 전에 퇴거를 확인합니다.</li><li data-work-content="space">가스 경보나 환기 이상이 생기면 즉시 퇴거하고 인원을 확인합니다.</li><li data-work-content="dig">굴착면·가시설에 이상이 생기면 작업을 멈추고 대피합니다.</li><li data-work-content="electric">작업 대상과 허가를 맞추고, 승인된 절차에 따라 필요한 전기 안전조치를 확인합니다.</li><li data-work-content="traffic">차량과 보행자 동선을 구분하고 유도·신호 위치를 확인합니다.</li></ul></details>
       </div>
@@ -1867,7 +2230,7 @@ details > :last-child:not(summary) { margin-bottom: 6px; }
         <ol class="stage-list">
           <li class="stage-row" id="stage-plan">
             <h3>착공 전</h3>
-            <p>구간·공종·공정과 동시작업을 파악합니다. 사전조사와 근로자 참여를 통해 위험성평가에 현장 특성과 유사 재해를 반영합니다. 안전관리계획, 해당 선임·자격·교육, 책임자와 비상연락체계를 확인합니다.</p>
+            <p>구간·공종·공정과 동시작업을 파악합니다. 사전조사와 근로자 참여를 통해 위험성평가에 현장 특성과 유사 재해를 반영합니다. 안전관리계획, 해당 선임·자격·교육, 책임자와 비상연락체계를 확인합니다. 감리 대상은 <a href="#task-SUP-001">시공 4일 전까지 현장계획서 제출</a>과 전일 배치계획서 발행·승인을 구분합니다.</p>
             <p class="stage-record"><strong>기록</strong> 사전조사, 안전관리계획, 위험성평가, 교육·자격 증빙</p>
           </li>
           <li class="stage-row" id="stage-start">
@@ -1925,7 +2288,7 @@ details > :last-child:not(summary) { margin-bottom: 6px; }
           </ol>
         </article>
         <div class="grid-2 field-grid" data-work-content="lift dig">
-          <article class="card" id="lifting" data-work-content="lift"><p class="kicker">중량물 취급</p><h3>실제 하중을 세 단계로 검토</h3><ol class="mini-flow"><li><strong>장비</strong> 작업반경·붐·아웃트리거 조건에 맞는 제원 확인</li><li><strong>줄걸이</strong> 용구 종류·결속 방식·각도별 허용하중 확인</li><li><strong>샤클</strong> 제품의 허용하중과 실제 사용조건 확인</li></ol><p>드럼 자중을 포함해 품목별 중량을 기록합니다. 훅 안전걸쇠·줄걸이 상태를 보고 인양물 아래와 선회반경을 통제합니다. <a href="#rig">체결 그림</a> · <a href="#rig-plan">계획서 작성 예시</a></p></article>
+          <article class="card" id="lifting" data-work-content="lift"><p class="kicker">중량물 취급</p><h3>실제 하중을 세 단계로 검토</h3><ol class="mini-flow"><li><strong>장비</strong> 작업반경·붐·아웃트리거 조건에 맞는 제원 확인</li><li><strong>줄걸이</strong> 용구 종류·결속 방식·각도별 허용하중 확인</li><li><strong>샤클</strong> 제품의 허용하중과 실제 사용조건 확인</li></ol><p>드럼 자중을 포함해 품목별 중량을 기록합니다. 훅 안전걸쇠·줄걸이 상태를 보고 인양물 아래와 선회반경을 통제합니다. <a href="#rig">체결 그림</a> · <a href="#lift-samples">계획서 작성 예시</a> · <a href="#lift-math">장력 계산과 선정</a></p></article>
           <article class="card" id="digging" data-work-content="dig"><p class="kicker">관로 굴착</p><h3>굴착면과 사람의 동선부터 확인</h3><ul><li>토질·깊이·지하수·매설물·차량통행을 조사합니다. 환기가 제한되거나 유해가스가 쌓일 우려가 있는 굴착부는 밀폐공간 해당 여부를 확인합니다.</li><li>현장에 적용할 구배·폭·흙막이와 허가조건을 확인하고 계획도에 표시합니다.</li><li>버킷 안전핀·후방경보를 확인하고 유도자를 배치합니다. 단부 적치와 가시설 임의 해체를 막습니다.</li><li>균열·용수·흙막이 변형이 생기면 작업을 멈추고 대피·보고합니다.</li></ul></article>
         </div>
         <div class="stop-band"><strong>이럴 때는 작업을 멈춥니다</strong><ul><li>계획과 실제 장비가 다름</li><li data-work-content="lift pull">통제한 인양·풀링 구역에 사람 진입</li><li data-work-content="pull">장력 이상</li><li>통신 두절</li><li data-work-content="space">가스 경보·환기 이상</li><li data-work-content="dig">굴착면·가시설 변형</li></ul></div>
@@ -1982,7 +2345,8 @@ details > :last-child:not(summary) { margin-bottom: 6px; }
           <p><strong>남길 기록</strong> 교육 내용·참여자, 변경 전후 위험과 대책, 담당자·조치 결과와 재확인을 남깁니다. <a href="#tbm">TBM 확인 항목</a></p>
         </details>
         <details class="detail-card" id="prep-supervision">
-          <summary>감리 · 현장 배치와 이행 확인</summary>
+          <summary>감리 · D−4 제출부터 작업일 배치까지</summary>
+          <p><strong>감리 적용 공사</strong>　시공계획 전달 → <a href="#task-SUP-001">D−4 책임감리원 현장계획서 제출</a> → D−3 보완·승인본 확인 및 해당 안전회의 공유 → <a href="#task-REV-02">D−1 감리 배치계획서·작업통보서 발행과 승인 확인</a> → 당일 배치도 대조·TBM 공유 및 감리원 작업 전·종료 후 QR 인증.</p>
           <p><strong>현장 확인</strong> 당일 작업 위치·구간과 감리 배치·연락체계를 맞춥니다. 실제 인원·장비·줄걸이·작업구획을 계획과 대조하고, 해당 작업의 허가와 작업 전 조치를 확인합니다.</p>
           <p><strong>남길 기록</strong> 감리 배치·현장점검, 시공사에 전달한 보완사항, 담당자와 보완 완료 확인을 남깁니다. <a href="#roles">역할별 확인</a> · <a href="#checklist">공동 확인표</a></p>
         </details>
@@ -2166,7 +2530,7 @@ let allowedDrawings = [];
 let jointExpanded = false;
 let currentPairs = [];
 const scheduleRows = [...document.querySelectorAll('.schedule-row')];
-const slotByPhase = [1, 5, 6, 7, 8];
+const slotByPhase = ['2', '6', '7', '8', '9'];
 const phaseNames = ['계획', '착수', '작업 중', '재개', '종료'];
 const jointGroups = combinations.map(([types, label, name, stop, ...actions]) => {
   const match = types.split(' ');
@@ -2185,7 +2549,8 @@ const jointGroups = combinations.map(([types, label, name, stop, ...actions]) =>
     </label></div><details><summary aria-label="${title} 세부 확인">상세</summary>
       <p><strong>${name}</strong>　${action}</p><p class="stop-rule">${stop}</p>
       <p class="resource-notes">공종별 점검 항목을 바탕으로 정리한 현장 확인 예시 · <a href="#joint">조합별 주의사항</a></p></details>`;
-    scheduleRows[slot].querySelector('.schedule-items').append(item);
+    item.dataset.kind = '3';
+    document.querySelector('#day-' + slot + ' .schedule-items').append(item);
     return item;
   });
   const summary = document.createElement('a');
@@ -2218,11 +2583,82 @@ function updatePresets() {
   }
 }
 
+const lesson = document.querySelector('#lift-samples');
+const mathPane = document.querySelector('#lift-math');
+const examples = [...lesson.querySelectorAll('[data-example]')];
+function updateSamples() {
+  const applicable = examples.filter(button => allowedDrawings.some(item=>item.id===button.dataset.example));
+  const current = applicable.find(button => button.dataset.example === activeDrawing) ?? applicable[0];
+  for (const button of examples) {
+    button.hidden = !applicable.includes(button);
+    button.setAttribute('aria-pressed',String(button === current));
+    const card = lesson.querySelector('[data-sample="'+button.dataset.example+'"]');
+    card.hidden = button.hidden;
+    card.classList.toggle('sample-current',button === current);
+  }
+  lesson.querySelector('summary span').textContent = applicable.map(button=>button.textContent).join(' · ');
+  const lifting = allowedDrawings.some(item => item.id !== 'empty');
+  mathPane.hidden = lesson.hidden = !lifting;
+}
+for (const button of examples) button.addEventListener('click',()=>showDrawing(button.dataset.example));
+const loadField = document.querySelector('#load-kg');
+const angleField = document.querySelector('#angle-theta');
+const comparison = document.querySelector('#angle-rows');
+const units = new Intl.NumberFormat('ko-KR',{minimumFractionDigits:1,maximumFractionDigits:1});
+function calculateTension() {
+  const mass = loadField.valueAsNumber;
+  const valid = Number.isFinite(mass) && mass>=0.01 && mass<=100000;
+  loadField.setAttribute('aria-invalid',String(!valid));
+  const deg = angleField.valueAsNumber, a = deg*Math.PI/180, alpha = 180 - 2*deg;
+  const sin = Math.sin(a), cos = Math.cos(a);
+  const dx = Math.min(143,120/Math.tan(a)), x = 180-dx, y = 150-dx*Math.tan(a);
+  const attr = (id,k,v) => document.getElementById(id).setAttribute(k,v);
+  const show = (id,v) => {document.getElementById(id).textContent=v;};
+  attr('leg-diagram','d','M'+x+' 150L180 '+y+'L'+(180+dx)+' 150');
+  attr('angle-arc','d','M'+(x+24)+' 150A24 24 0 0 0 '+(x+24*cos)+' '+(150-24*sin));
+  attr('spread-arc','d','M'+(180-25*cos)+' '+(y+25*sin)+'A25 25 0 0 0 '+(180+25*cos)+' '+(y+25*sin));
+  attr('hook-ring','cy',y-6);
+  attr('beam-bar','x',Math.min(120,x-12));
+  attr('beam-bar','width',Math.max(120,2*(dx+12)));
+  attr('top-angle','y',y+49);
+  attr('bottom-angle','x',x+28);
+  show('theta-read',deg+'°');
+  show('top-angle','α '+alpha+'°');
+  show('bottom-angle','θ '+deg+'°');
+  show('beam-label',valid ? mass.toLocaleString('ko-KR',{maximumFractionDigits:4})+' kg' : '입력 확인');
+  const T = mass/(2*sin);
+  show('t-value', valid ? '한 줄 '+units.format(T)+' kgf  ·  '+(T*0.00980665).toFixed(3)+' kN' : '질량 입력값 확인');
+  show('t-detail',valid ? mass.toLocaleString('ko-KR',{maximumFractionDigits:4})+' ÷ (2 × '+sin.toFixed(4)+')  ·  수직 대비 '+(1/sin).toFixed(3)+'배' : '0.01~100,000 kg 범위에서 입력하세요.');
+  comparison.replaceChildren();
+  const angles = [...new Set([90,60,45,30,deg])].sort((u,v)=>v-u);
+  for (const angle of angles) {
+    const factor = 1/Math.sin(angle*Math.PI/180);
+    const el = document.createElement('div');
+    el.className = 'angle-row'+(angle===deg?' chosen':'');
+    el.style.setProperty('--bar',Math.min(100,50*factor)+'%');
+    const cells = [angle+'°',angle===90?'평행':(180-2*angle)+'°',factor.toFixed(3), valid ? units.format(mass*factor/2):'—'];
+    for (const cell of cells) {
+      const span = document.createElement('span');
+      span.textContent = cell;
+      el.append(span);
+    }
+    comparison.append(el);
+  }
+}
+for (const el of [loadField,angleField]) el.addEventListener('input',calculateTension);
+document.querySelector('#reset-math').addEventListener('click',()=>{
+  loadField.value = '310';
+  angleField.value = '60';
+  calculateTension();
+});
+calculateTension();
+
 function showDrawing(id) {
   unfoldRig(true);
   shareFeedback.textContent = '';
   shareField.hidden = true;
   activeDrawing = id;
+  updateSamples();
   updatePresets();
   for (const drawing of drawings) {
     const active = id === drawing.id;
@@ -2240,7 +2676,7 @@ function showCombinations(selected, phase) {
     for (const item of group.items) item.hidden = !applies;
     if (!applies) continue;
     currentPairs.push(group);
-    const first = group.items.find(item => !item.closest('[hidden]'));
+    const first = group.items.find(item => !item.hidden && !item.closest('.schedule-row').hidden);
     group.summary.href = '#' + first.id;
   }
   jointBox.hidden = !currentPairs.length;
@@ -2258,6 +2694,7 @@ function showCombinations(selected, phase) {
     return match;
   });
   rig.hidden = !allowedDrawings.length;
+  updateSamples();
   rigPicker.hidden = allowedDrawings.length < 2;
   methodNote.hidden = rigPlan.hidden = document.querySelector('#rig-caution').hidden = !lifting;
   document.querySelector('#excavator-rule').hidden = !selected.has('dig');
@@ -2296,7 +2733,7 @@ const resultsTitle = document.querySelector('#checklist');
 const workDate = document.querySelector('#work-date');
 const schedule = document.querySelector('#schedule');
 const scheduleActions = document.querySelector('#schedule-actions');
-const dayGroups = [...schedule.querySelectorAll('.schedule-row')].map(row => {
+const dayGroups = scheduleRows.map(row => {
   const count = document.createElement('span');
   count.className = 'schedule-count';
   row.firstElementChild.append(count);
@@ -2311,6 +2748,95 @@ const dateFormatter = new Intl.DateTimeFormat('ko-KR', {
   weekday: 'short',
   timeZone: 'UTC',
 });
+
+const taskKinds = ['서류','현장+서류','현장준수','복합작업'];
+const toolsBar = schedule.querySelector('.day-tools');
+const kindTotals = document.querySelector('#kind-totals');
+const taskGroups = [];
+for (const row of scheduleRows) {
+  const list = row.querySelector('.schedule-items');
+  const items = [...list.querySelectorAll('.schedule-item')];
+  for (const [kind, label] of taskKinds.entries()) {
+    const tasks = items.filter(el => +el.dataset.kind === kind);
+    if (!tasks.length) continue;
+    const section = document.createElement('div');
+    section.className = 'task-group';
+    section.dataset.kind = kind;
+    const heading = document.createElement('strong');
+    heading.className = 'kind-label';
+    const ul = document.createElement('div');
+    ul.className = 'task-set';
+    for (const task of tasks) {
+      const name = task.querySelector('.item-name');
+      const input = task.querySelector('input');
+      const detail = task.querySelector('details');
+      const small = task.querySelector('.schedule-kind');
+      if (kind === 3) { small.textContent = '복합'; name.dataset.brief = ' · ' + detail.querySelector('strong').textContent; }
+      const num = document.createElement('span');
+      num.className = 'display-num';
+      num.setAttribute('aria-hidden', 'true');
+      small.before(num);
+      const clickLabel = task.querySelector('label');
+      clickLabel.addEventListener('click', event => {
+        if (event.target === input || !schedule.classList.contains('pills-view')) return;
+        event.preventDefault();
+        detail.open = !detail.open;
+      });
+      detail.addEventListener('toggle', () => {
+        if (!detail.open || !schedule.classList.contains('pills-view') || !task.matches(':focus-within')) return;
+        if (task.getBoundingClientRect().bottom > innerHeight) task.scrollIntoView({block:'nearest'});
+      });
+      ul.append(task);
+    }
+    section.append(heading,ul);
+    list.append(section);
+    taskGroups.push({kind, label, heading, tasks, section});
+  }
+}
+function arrangeTasks() {
+  let num = 0;
+  const counts = [0,0,0,0];
+  for (const {kind,label,heading,tasks,section} of taskGroups) {
+    const shown = tasks.filter(task => !task.hidden && !task.closest('.schedule-row').hidden);
+    section.hidden = !shown.length;
+    heading.textContent = label + ' ' + shown.length + '건';
+    counts[kind] += shown.length;
+    for (const task of shown) task.querySelector('.display-num').textContent = ++num;
+  }
+  kindTotals.replaceChildren();
+  for (const [kind,total] of counts.entries()) {
+    if (!total) continue;
+    const el = document.createElement('span');
+    el.dataset.kind = kind;
+    el.textContent = taskKinds[kind] + ' ' + total;
+    kindTotals.append(el);
+  }
+}
+function setView(view) {
+  schedule.classList.toggle('pills-view',view === 'pills');
+  for (const button of toolsBar.querySelectorAll('button')) button.setAttribute('aria-pressed',String(button.dataset.layout === view));
+  toolsBar.querySelector('.legend-text').innerHTML = '<span class="critical">★</span> 중요 · ' + (view==='pills' ? '체크칸은 완료 표시, 제목은 상세 보기' : '체크칸은 완료 표시, 상세에서 근거 확인');
+}
+for (const button of toolsBar.querySelectorAll('button')) button.addEventListener('click',()=>setView(button.dataset.layout));
+toolsBar.hidden = false;
+setView('pills');
+
+function showReviewDates(date) {
+  const text = document.querySelector('#review-window');
+  if (!date) {
+    text.textContent = '감리 대상은 4~5영업일 전 사전 접수 권장';
+    return;
+  }
+  const day = new Date(date);
+  const labels = [];
+  let days = 0;
+  while (days < 5) {
+    day.setUTCDate(day.getUTCDate() - 1);
+    if (day.getUTCDay() % 6 === 0) continue;
+    if (++days >= 4) labels.unshift((day.getUTCMonth()+1) + '/' + day.getUTCDate());
+  }
+  text.textContent = '사전 접수 권장 ' + labels.join('~') + ' · 4~5영업일 전, 주말만 제외. 공휴일은 별도 조정';
+}
 
 function workTypes(value) {
   return value.split(' ').filter(Boolean);
@@ -2327,6 +2853,7 @@ function showSelection() {
     element.hidden = stage.value !== 'all' && !workTypes(element.dataset.stageContent).includes(stage.value);
   }
   showCombinations(selected, stage.value);
+  arrangeTasks();
   updatePresets();
   document.body.toggleAttribute('data-stage-filtered', stage.value !== 'all');
   const names = options.map(input => input.labels[0].textContent.trim());
@@ -2339,6 +2866,7 @@ function showSelection() {
 
 function showScheduleDates() {
   const date = workDate.valueAsDate;
+  showReviewDates(date);
   dateLabel.textContent = date ? `작업예정일 ${dateFormatter.format(date)}` : '';
   for (const time of milestoneDates) {
     time.hidden = !date;
@@ -2372,9 +2900,18 @@ function selectionLink() {
   if (workDate.valueAsDate && /^\d{4}-\d{2}-\d{2}$/.test(workDate.value)) url.searchParams.set('date', workDate.value);
   if (!rig.hidden && allowedDrawings.length > 1) url.searchParams.set('view', activeDrawing);
   url.hash = resultsTitle.id;
+  if (!rig.hidden && !rig.classList.contains('is-folded')) {
+    if (!mathPane.hidden && mathPane.open && lastLesson === mathPane) url.hash = mathPane.id;
+    else if (!lesson.hidden && lesson.open) url.hash = lesson.id;
+    else if (!mathPane.hidden && mathPane.open) url.hash = mathPane.id;
+  }
   return url.href;
 }
 
+let lastLesson;
+for (const detail of [lesson,mathPane]) {
+  detail.addEventListener('toggle',()=>{if (detail.open) lastLesson=detail;});
+}
 let feedbackTimer;
 function closeFeedback() {
   clearTimeout(feedbackTimer);
@@ -2394,7 +2931,7 @@ copyButton.addEventListener('click', async () => {
     shareField.hidden = true;
     feedbackTimer = setTimeout(() => { shareFeedback.textContent = ''; }, 3500);
     shareFeedback.textContent = link === selectionLink()
-      ? '선택 링크를 복사했습니다. 체크 결과는 공유되지 않습니다.'
+      ? '선택 링크를 복사했습니다. 연습용 계산값과 체크 결과는 공유되지 않습니다.'
       : '이전 선택이 복사되었습니다. 현재 선택을 공유하려면 다시 복사하세요.';
   } catch {
     if (link !== selectionLink()) return;
@@ -2414,10 +2951,10 @@ function updateChecklist() {
   const selected = new Set(visible);
   for (const { count, inputs } of dayGroups) {
     const active = inputs.filter(input => selected.has(input));
-    count.hidden = active.length < 2;
+    count.hidden = active.length === 0;
     if (count.hidden) continue;
     const done = active.filter(input => input.checked).length;
-    count.textContent = done === active.length ? '모두 확인' : '확인 ' + done + ' / ' + active.length;
+    count.textContent = done + ' / ' + active.length + '건 확인';
     count.classList.toggle('done', done === active.length);
   }
   progress.max = total;
@@ -2478,7 +3015,7 @@ function openLinkedSection() {
     }
     reveal = true;
   }
-  if ((target === rig || target === rigPlan) && (target.hidden || rig.hidden)) {
+  if ((target === rig || target === rigPlan || target === mathPane || target === methodNote || target === lesson) && (target.hidden || rig.hidden)) {
     workOptions.find(option => option.value === 'lift').checked = true;
     reveal = true;
   }
@@ -2492,7 +3029,12 @@ function openLinkedSection() {
     requestAnimationFrame(() => target.scrollIntoView({ block: 'start' }));
   }
   if (target === rig || rig.contains(target)) unfoldRig(true);
+  if (target === lesson || target === mathPane) lastLesson = target;
   if (target instanceof HTMLDetailsElement) target.open = true;
+  if (target.matches('.schedule-item')) target.querySelector('details').open = true;
+  if (target.matches('.schedule-item, #lift-math, #lift-samples, #rig-plan, #method-note')) {
+    requestAnimationFrame(()=>target.scrollIntoView({block:'start',behavior:'instant'}));
+  }
 }
 
 window.addEventListener('hashchange', openLinkedSection);
