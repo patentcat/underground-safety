@@ -31,7 +31,7 @@ const combinations = [
     '모든 구동을 정지하고 재가동을 막습니다. 조정 후 장비 안정·잔류장력·내부 퇴거를 양쪽에서 다시 확인한 뒤 지휘자가 재개를 지시합니다.',
     '포설 종료, 드럼 고정, 잔여 케이블 보호, 전원 퇴거와 덮개 복구를 각 담당자와 대조해 인계합니다.'],
   ['lift dig', '인양 + 관로', '관·맨홀 부재를 굴착부로 내릴 때', '단부 침하·부재 쏠림·하부 진입 시 정지',
-    '단관·묶음관·맨홀 부재별로 1회 수량·중량·무게중심과 지지점을 구분합니다. 굴착부 단면에 장비 지지점, 흙막이, 지하 시설, 부재의 회전·안착 범위를 함께 표시합니다.',
+    '나선형 파형관 롤·직관·맨홀 부재별로 1회 수량·중량·무게중심과 지지점을 구분합니다. 굴착부 단면에 장비 지지점, 흙막이, 지하 시설, 부재의 회전·안착 범위를 함께 표시합니다.',
     '지지 지반과 굴착 가장자리의 안정성을 확인하고 인양물이 지나갈 구역과 안착부에서 인원을 대피시킵니다. 받침과 구름방지를 먼저 준비합니다.',
     '장비 받침 침하, 단부 균열, 슬링 미끄러짐과 관 끝과 부재의 선회 범위를 감시합니다. 매달린 하중과 흙막이 사이에 들어가지 않습니다.',
     '쏠림·침하가 생기면 위험구역을 통제합니다. 지휘 아래 하중을 안전하게 지지하고 지반·받침·걸이 위치와 인양 경로를 재검토한 뒤 재개합니다.',
@@ -635,15 +635,16 @@ const fieldDesk = (() => {
   };
   const options = (obj,current) => Object.entries(obj).map(([k,label])=>'<option value="'+safe(k)+'"'+(current===k?' selected':'')+'>'+safe(label)+'</option>').join('');
   const switches = (map,current,attr) => Object.entries(map).map(([key,label])=>'<button type="button" '+attr+'="'+key+'" aria-pressed="'+(current===key)+'">'+label+'</button>').join('');
-  const jobs={pipe:'관로',drum:'케이블 드럼',body:'맨홀 본체'};
+  const jobs={pipe:'나선형 파형관',drum:'케이블 드럼',body:'맨홀 본체',straight:'PE 직관'};
   const modes={ '':'치구 선택',beam:'중앙 1점 인양빔',spread:'상부 2줄 스프레더',other:'그 외 · 별도 검토' };
   const methodText={
-    pipe:'단관은 제조사가 허용한 두 위치에 같은 길이의 벨트를 겁니다. 관의 구름·밀림, 조임부와 모서리를 확인하세요. 묶음이나 장척·접합관은 지지계획을 따로 검토합니다.',
+    pipe:'한 롤 전체를 받치고 끝단을 구속하는 승인 지지구를 가정합니다. 포장띠에 걸지 않습니다. 이 모델은 지지구 상부 두 점에 대칭 직선 두 줄을 연결한 경우만 비교합니다.',
+    straight:'단관은 제조사가 허용한 두 위치에 같은 길이의 벨트를 겁니다. 관의 구름·밀림, 조임부와 모서리를 확인하세요. 묶음이나 장척·접합관은 지지계획을 따로 검토합니다.',
     drum:'드럼은 세워서 한 통씩 운반합니다. 지정 와이어 걸이 또는 정격 인양축을 사용하고 측판 압박·축 이탈·권선 손상·편권을 확인합니다. 고임목과 안착·제동을 확인한 뒤 인양구를 풉니다.',
     body:'제작도상 지정 4점과 호환 클러치를 모두 확인합니다. 인양 시 강도, 균열, 앵커 허용 방향과 편심을 검토합니다. 하부와 굴착부를 비우고 안정된 안착 뒤 해체합니다.'
   };
   let current='pipe', view='safety', printing=false;
-  const plans={pipe:{},drum:{},body:{}};
+  const plans={pipe:{},drum:{},body:{},straight:{}};
   const form=el('lp-body');
   let fields=[];
   const state=()=>plans[current];
@@ -664,11 +665,11 @@ const fieldDesk = (() => {
   const chunk=(number,title,body,note='')=>'<section class="df-sec"><h3><small>'+number+'</small>'+title+'</h3><div class="df-grid">'+body+'</div>'+(note?'<p>'+note+'</p>':'')+'</section>';
   const statusChoices={'':'미확인',yes:'일치 확인',no:'불일치 · 보류'};
   function renderPlan() {
-    const d=state(),dr=current==='drum',mh=current==='body',sp=dr&&d.mode==='spread';
+    const d=state(),dr=current==='drum',mh=current==='body',roll=current==='pipe',sp=dr&&d.mode==='spread';
     fields=[];
     el('lp-types').innerHTML=switches(jobs,current,'data-job');
     let object = tx('name','공사명','현장명',2)+tx('place','작업 구간·시간','위치, 시각')+f('date','작업일','','date')+
-      tx('sku',dr?'드럼 번호·규격':mh?'맨홀 형식·부재 번호':'관종·외경·길이','현물 식별',2)+tx('proof','중량 근거','명판·자재표·제작도 번호',2);
+      tx('sku',dr?'드럼 번호·규격':mh?'맨홀 형식·부재 번호':roll?'관경·길이·롤 외경·폭':'관종·외경·길이','현물 식별',2)+tx('proof','중량 근거','명판·자재표·제작도 번호',2);
     if(dr) {
       object+=sel('weightMode','한 통 중량 기준',{'':'산정 방식 선택',gross:'실측·명판 총중량',sum:'케이블 + 빈 드럼'},2);
       if(d.weightMode==='sum')object+=kg('cable','케이블 중량')+kg('tare','빈 드럼 자중');
@@ -676,10 +677,12 @@ const fieldDesk = (() => {
       object+=sel('mode','드럼 운반용 치구',modes,2)+sel('point','드럼 연결부',{'':'체결부 선택',shaft:'전용 관통축',lug:'제작사 지정 걸이',other:'기타 · 미확인'},2);
       object+=kg('axle','축·걸이 추가 자중',true)+kg('beam','빔 자체 중량')+f('width','드럼 외폭','mm')+f('span','하부 두 줄 중심 간격','mm');
     } else if(mh) object+=kg('part','본체 1개 중량')+tx('anchorId','앵커·클러치 규격','시스템명·등급')+tx('report','4점 인양 검토서','제작사 문서·도면 번호',2);
+    else if(roll)object+=kg('unit','파형관 한 롤 중량')+kg('carrier','지지구 자중')+cap('carrierCap','지지구 적재 허용')+sel('carrierFit','전체 지지·끝단 구속',statusChoices)+
+      sel('hitch','지지구 상부 걸이',{'':'구성 선택',straight:'지정 2점 · 대칭 직선 2줄',other:'다른 구성 · 별도 검토'},2)+tx('carrierRef','지지구 형식·승인 근거','제품 지침과 치구 도면·허용 방향',2);
     else object+=kg('unit','본당 중량')+f('qty','동시 인양 수량','본','n','정수')+sel('hitch','벨트 결속 방법',{'':'걸이법 선택',choke:'초크 2개',straight:'전용 지지구 직선 2줄',other:'그 외 · 별도 검토'},2);
     object+=kg('lower','하부 줄·연결구',true)+kg('upper','상부 줄·집합구',true)+kg('hook','훅블록 자중',true)+kg('extra','기타 장비 공제량',true);
     let crane=tx('crane','크레인·장비 번호','형식과 장비 번호',2)+f('boom','붐 길이','m')+tx('support','지지·인출 조건','전개량·방향')+
-      f('radius','검토 작업반경','m')+f('chartRadius','제원표 적용 반경','m')+kg('capacity','해당 정격총하중')+sel('chartOk','총하중 기준·경로',{'':'미확인',yes:'전 경로 대조',no:'다름·순하중표'})+
+      f('radius','검토 작업반경 (최대)','m')+f('chartRadius','제원표 적용 반경','m')+kg('capacity','해당 정격총하중')+sel('chartOk','총하중 기준·경로',{'':'미확인',yes:'전 경로 대조',no:'다름·순하중표'})+
       tx('chart','해당 제원표 근거','쪽·행, 붐 각도, 카운터웨이트, 지지 조건',2)+tx('ground','지반·지지 검토','지내력·단부 이격·받침판',2);
     let geometry=sel('balance',mh?'검토서와 현물':'중앙·대칭·정적 조건',{'':'미확인',yes:mh?'지정 4점 일치':'대칭 조건 확인',no:'다름 · 별도 검토'},2);
     if(!dr||sp) {
@@ -695,6 +698,11 @@ const fieldDesk = (() => {
     if(sp)gear+=cap('topWire','상부 줄당 유효 허용')+cap('topSide','상부 각 샤클 유효 허용')+tx('topId','상부 2줄·샤클 제원','규격·각도·감하표 번호',2);
     gear+=cap('master','집합구·상부 1점 허용')+cap('assembly','구성 전체 유효 허용')+tx('gearRef','용구·조립체 허용 근거','하중표·성적서·조립체 검토서',2)+
       sel('cert','걸이법·표시·핀·조건',statusChoices,2)+sel('dynamic','편심·동하중·현장 한계 검토',{'':'별도 검토 전',yes:'검토 근거 있음',no:'미충족'},2)+tx('conditions','추가 검토 근거와 제한','검토서·편심 및 충격 조건·제조사 제한',4);
+    const path=tx('pick','A · 인양 위치','운반차 또는 적치 구역',2)+tx('land','B · 안착 위치','거치대 또는 설치 위치',2)+
+      f('pickR','A 반경','m')+f('pickAz','A 방향','°','z','0~359.99')+f('landR','B 반경','m')+f('landAz','B 방향','°','z','0~359.99')+
+      sel('turn','A → B 선회 방향',{'':'방향 선택',cw:'시계 방향',ccw:'반시계 방향',radial:'같은 방향 · 반경만 변경'},2)+
+      tx('axis','도면 위쪽 기준','예) 도로 북측, 측점 0 방향',2)+
+      tx('hazard','장애물·타 작업·이격','전선, 굴착단, 통행로 등',2)+tx('guard','통제선·신호수 위치','구획 범위와 신호수 대기 지점',2);
     const roles=tx('manager','작업지휘자')+tx('driver','운전원')+tx('signal','양중 신호수')+tx('guide','유도·통제 담당')+
       memo('route','인양 위치 → 안착 위치·반경 변화','계획도 번호, 전선·굴착부·선회 경로, 지반')+memo('order','작업 순서·신호 체계','체결, 시험 인양, 이동, 고정, 해체')+
       memo('protect','추락·낙하·전도·협착·붕괴 예방','방호, 하부 출입 금지, 지지 확인, 손 끼임 방지')+memo('stop','작업중지·비상조치·재개 조건','적용 풍속 근거와 한계, 이상 신호, 대피·연락, 재승인')+
@@ -704,14 +712,75 @@ const fieldDesk = (() => {
       chunk('02','작업반경과 크레인 제원',crane,'제원표 적용 반경은 실제 반경 이상으로 잡고 해당 조건의 표에서 직접 읽으세요. 보간하지 않습니다. 정격총하중은 훅·달기구 포함 기준입니다.')+
       chunk('03',dr?'운반 치구와 하중 분담':'인양점과 줄걸이 각도',geometry,dr?'하부 두 줄은 수직인 경우만 계산합니다. 스프레더는 상부 두 줄의 각도를 별도로 입력합니다.':mh?'4줄을 균등 분담으로 보지 않습니다. 대각 2줄의 정적 비교값과 검토서 최대 장력 중 큰 값으로 비교합니다.':'대칭 두 줄의 수평각은 30° 이상 90° 미만입니다. 벌림각과 초크 조임각을 구분하세요.')+
       chunk('04','줄걸이·샤클 선정',gear,'WLL은 제품 표시 사용하중입니다. 1개 허용값은 실제 걸이·단말·접촉 조건을 반영하세요. 상부와 조립체에는 각도·측하중 등 모든 감하를 반영한 유효값을 씁니다. 각 줄의 용구가 다르면 가장 작은 허용값을 기입하세요.')+
-      chunk('05','담당자와 현장 예방대책',roles)+'</div><aside id="lp-output"></aside></div>';
+      chunk('05','인양 동선 · A에서 B까지',path,'선회 중심에서 하중 중심까지의 반경입니다. 도면 위쪽을 0°로 두고 오른쪽 90°, 아래 180°, 왼쪽 270°로 입력합니다. 경유점과 최대 반경은 전 경로를 확인해 기록하세요.')+
+      chunk('06','담당자와 현장 예방대책',roles)+'</div><aside id="lp-output"></aside></div>';
+    for (const [i,head] of [...form.querySelectorAll('.df-sec h3')].entries()){
+      const jump=document.createElement('button');
+      jump.type='button';jump.className='button';jump.dataset.sheet=i===4?'route':'all';
+      jump.textContent=i===4?'동선 보기 ↓':'현장 그림 ↓';
+      head.append(jump);
+    }
     evaluate();
   }
   const positive=n=>Number.isFinite(n)&&n>0;
   const sum=(...args)=>args.every(Number.isFinite)?args.reduce((a,b)=>a+b,0):null;
   const scale=(v,factor)=>Number.isFinite(v)&&Number.isFinite(factor)?v*factor:null;
+  function routeState(d){
+    const ra=inputNum(d.pickR),rb=inputNum(d.landR),a=inputNum(d.pickAz,true),b=inputNum(d.landAz,true),op=inputNum(d.radius);
+    const valid=a!==null&&b!==null&&a<360&&b<360;
+    const conflict=!!(valid&&d.turn&&((a===b)!==(d.turn==='radial')||a===b&&ra&&ra===rb));
+    const sweep=!valid||conflict||!d.turn?null:d.turn==='cw'?(b-a+360)%360:d.turn==='ccw'?-((a-b+360)%360):0;
+    return {ra,rb,a,b,op,sweep,over:!!(op&&Math.max(ra,rb)>op),conflict,complete:!!(ra&&rb&&sweep!==null)};
+  }
+  function routePlan(d,t){
+    const {ra,rb,a,b,op,complete,over,sweep}=t;
+    const navy='#173656',blue='#155fae',orange='#ad4f12',danger='#ad2d23',teal='#096962';
+    const txt=(x,y,s,tone=navy,size=14,align='start')=>'<text x="'+x+'" y="'+y+'" fill="'+tone+'" font-size="'+size+'" font-weight="700" text-anchor="'+align+'">'+safe(s)+'</text>';
+    const path=(d,c,w,dash='')=>'<path d="'+d+'" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round" stroke-dasharray="'+dash+'" fill="none"/>';
+    const circle=(x,y,r,c,fill,dash='')=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" stroke="'+c+'" fill="'+fill+'" stroke-width="1.7" stroke-dasharray="'+dash+'"/>';
+    const at=(r,az)=>[133+r*Math.sin(az*Math.PI/180),126-r*Math.cos(az*Math.PI/180)];
+    const extent=Math.max(ra,rb,op)||1;
+    const scale=105/extent;
+    const okA=ra&&a!==null&&a<360,okB=rb&&b!==null&&b<360;
+    const A=okA?at(ra*scale,a):null,B=okB?at(rb*scale,b):null;
+    const cap=op?op*scale:105;
+    const hasDanger=over||t.conflict||a>=360||b>=360;
+    const trim=(s,cap=16)=>s&&s.length>cap?s.slice(0,cap-1)+'…':s;
+    let art='<rect x="1" y="1" width="262" height="250" fill="#f5f9fd" rx="8"/>'+
+      (op?circle(133,126,cap,over?danger:'#6489ab',over?'#fff3ef':'#e8f3fc','5 4'):'')+
+      path('M13 126H252M133 13V239','#acc3db',1,'3 5')+
+      txt(13,22,'↑ 0°',navy,14)+txt(251,22,'90° →',navy,14,'end')+
+      '<g transform="translate(133 126)"><rect x="-22" y="-10" width="44" height="20" rx="4" fill="#fcae38" stroke="#27415c"/>'+
+      path('M-12 -16v32M12 -16v32',navy,3)+circle(0,0,6,navy,'#fff')+'</g>';
+    if(A)art+=path('M133 126L'+A,blue,2,'4 3');
+    if(B)art+=path('M133 126L'+B,orange,2,'4 3');
+    if(complete){
+      const points=Array.from({length:121},(_,j)=>at((ra+(rb-ra)*j/120)*scale,a+sweep*j/120));
+      art+=path('M'+points.join('L'),over?danger:teal,3.8);
+      const [x,y]=points[62],[u,v]=points[61];
+      if(Math.hypot(x-u,y-v)>.04)art+='<path transform="translate('+x+' '+y+') rotate('+(Math.atan2(y-v,x-u)*180/Math.PI)+')" d="M8 0L-6 -7V7Z" fill="'+(over?danger:teal)+'"/>';
+    }
+    const close=A&&B&&Math.hypot(A[0]-B[0],A[1]-B[1])<27;
+    const mark=(point,label,c,dx)=>{
+      if(!point)return '';
+      const [x,y]=point,nx=Math.max(14,Math.min(249,x+(close?dx:0)));
+      return path('M'+x+' '+y+'H'+nx,c,1.8)+circle(x,y,2.4,c,c)+circle(nx,y,12,'#fff',c)+txt(nx,y+5,label,'white',15,'middle');
+    };
+    art+=mark(A,'A',blue,-21)+mark(B,'B',orange,21);
+    const angleText=(v)=>v!==null&&v<360?fmt(v)+'°':'—';
+    const head=hasDanger?'입력 조건 재검토':complete?'입력점 사이의 예상 경로':'A·B 반경과 방향 입력 전';
+    art+=txt(280,22,head,hasDanger?danger:navy,16)+txt(280,45,'최대 검토 반경  '+fmt(op)+' m',over?danger:navy)+
+      txt(280,72,'A   '+trim(d.pick||'인양 위치 미기재'),blue)+txt(303,92,fmt(ra)+' m   /   '+angleText(a))+
+      txt(280,118,'B   '+trim(d.land||'안착 위치 미기재'),orange)+txt(303,138,fmt(rb)+' m   /   '+angleText(b))+
+      path('M280 151H550','#ccdbe9',1)+txt(280,173,sweep===null?'선회 방향 미확인':sweep===0?'반경 방향 이동':(sweep>0?'시계 방향 ':'반시계 방향 ')+fmt(Math.abs(sweep))+'°',teal)+
+      txt(280,196,'도면 위   '+trim(d.axis||'기준 미기재',13),navy,13)+txt(280,217,'신호수   '+trim(d.signal||'미지정',13),navy,13)+
+      txt(280,239,'통제   '+trim(d.guard||'위치 미기재',15),navy,13);
+    return '<figure class="lp-plate lp-route"><figcaption>인양 동선 배치도 <span>평면 · 선회 중심 기준</span></figcaption><svg role="img" aria-label="출발점 A와 안착점 B 및 검토 반경" viewBox="0 0 560 254">'+art+'</svg>'+
+      '<p><b>장애물·간섭</b> '+safe(d.hazard||'현장 확인 필요')+'</p><p><b>운반 경로</b> '+safe(d.route||'경유 지점과 위험 구역을 입력하세요.')+'</p>'+
+      '<small>점선 원은 검토 반경입니다. 중간 반경은 선형 보간한 예시입니다. 통제선·경유점·간섭과 장비 도달 여부는 현장도와 제원표로 검증하세요.</small></figure>';
+  }
   function evaluate() {
-    const d=state(),mh=current==='body',dr=current==='drum',sp=dr&&d.mode==='spread';
+    const d=state(),mh=current==='body',roll=current==='pipe',dr=current==='drum',sp=dr&&d.mode==='spread';
     const n=k=>inputNum(d[k]),z=k=>inputNum(d[k],true);
     const tons=k=>scale(n(k),1000);
     const stops=[],pending=[],rows=[];
@@ -725,16 +794,16 @@ const fieldDesk = (() => {
       box.setAttribute('aria-invalid',String(invalid));
       if(invalid)pending.push(field.label+'의 숫자·단위를 확인하세요.');
     }
-    const qty=n('qty'),validQty=Number.isInteger(qty)&&qty>0;
+    const qty=roll?1:n('qty'),validQty=Number.isInteger(qty)&&qty>0;
     const mass=dr?(d.weightMode==='gross'?n('gross'):d.weightMode==='sum'?sum(n('cable'),n('tare')):null):mh?n('part'):validQty?scale(n('unit'),qty):null;
-    const lower=sum(mass,dr?z('axle'):0,z('lower'));
+    const lower=sum(mass,dr?z('axle'):roll?n('carrier'):0,z('lower'));
     const top=sum(lower,dr?n('beam'):0,z('upper'));
     const gross=sum(top,z('hook'),z('extra'));
     const angled=!dr||sp;
     const a=z('angle');
     const theta=!angled?90:a==null?null:d.angleType==='h'?a:d.angleType==='v'?90-a:d.angleType==='a'&&!mh?90-a/2:null;
     const validAngle=theta!==null && theta>=30 && (theta<90 || (mh&&theta===90));
-    const supported=dr?(sp||d.mode==='beam')&&['shaft','lug'].includes(d.point):mh||['choke','straight'].includes(d.hitch);
+    const supported=dr?(sp||d.mode==='beam')&&['shaft','lug'].includes(d.point):roll?d.hitch==='straight':mh||['choke','straight'].includes(d.hitch);
     const sin=validAngle?Math.sin(theta*Math.PI/180):null;
     const half=v=>scale(v,.5);
     const inclined=v=>validAngle?scale(v,1/(2*sin)):null;
@@ -744,17 +813,32 @@ const fieldDesk = (() => {
     const topLeg=sp?inclined(top):null;
     const designGross=mh?sum(combined,z('hook'),z('extra')):gross;
     const op=n('radius'),ref=n('chartRadius');
-    const validChart=!!op&&!!ref&&op<=ref&&d.chartOk==='yes'&&!!n('boom')&&text('chart')&&text('crane')&&text('support');
+    const pathFacts=routeState(d);
+    for(const key of ['pickAz','landAz']){
+      const v=z(key);
+      if(v!==null&&v>=360){
+        el('lp-'+key).setAttribute('aria-invalid','true');
+        stop(true,'A·B 방향은 도면 위쪽을 0°로 두고 시계 방향 360° 미만으로 입력하세요.');
+      }
+    }
+    need(pathFacts.complete,'출발·안착 반경과 방향, 선회 방식을 확인하세요. 미입력 경로는 표시하지 않습니다.');
+    stop(pathFacts.over,'출발 또는 안착 반경이 검토 작업반경을 초과합니다. 전 경로 최대 반경과 제원표를 다시 확인하세요.');
+    stop(pathFacts.conflict,'출발·안착이 같거나 선회 방식과 방향이 맞지 않습니다. 두 지점을 다시 확인하세요.');
+    if(roll){
+      need(d.carrierFit==='yes'&&text('carrierRef')&&n('carrier')&&n('carrierCap'),'파형관의 승인된 지지구·적재 허용값·실중량과 끝단 구속을 대조하세요.');
+      stop(d.carrierFit==='no','코일 지지·구속 조건이 일치하지 않습니다.');
+    }
+    const validChart=!pathFacts.over&&!!op&&!!ref&&op<=ref&&d.chartOk==='yes'&&!!n('boom')&&text('chart')&&text('crane')&&text('support');
     const rate=n('remaining'),delta=n('sideAngle');
     const sideValid=d.direction==='side'&&delta&&delta<=90&&rate&&rate<=100&&text('sideDoc');
     const adjusted=d.direction==='axial'?tons('shackle'):sideValid?scale(tons('shackle'),rate/100):null;
     const sling=n('effective')&&n('sling')?Math.min(tons('effective'),tons('sling')):null;
     const cut=dr&&(!n('width')||!n('span')||n('span')<=n('width'));
-    const validForce=supported&&(!angled||validAngle)&&d.balance==='yes'&&!cut&&(!dr||d.fit==='yes')&&(!mh||(text('report')&&n('maxLeg')&&n('maxTop')))&&(dr||mh||qty===1);
+    const validForce=(!roll||(d.carrierFit==='yes'&&text('carrierRef')&&n('carrierCap')))&&supported&&(!angled||validAngle)&&d.balance==='yes'&&!cut&&(!dr||d.fit==='yes')&&(!mh||(text('report')&&n('maxLeg')&&n('maxTop')))&&(dr||mh||qty===1);
     const validGear=!!validForce&&d.cert==='yes'&&text('gearRef');
     need(positive(gross),'인양물과 용구·훅·공제량을 모두 입력하세요. 없는 자중은 0을 입력합니다.');
     need(text('proof')&&text('sku'),'인양물 식별 정보와 중량 근거가 필요합니다.');
-    if(!mh&&!dr) {
+    if(!mh&&!dr&&!roll) {
       need(validQty,'동시 인양 수량은 양의 정수로 적으세요.');
       need(qty===1,'여러 본을 함께 들 때는 결속·하중 분담을 별도 검토하세요.');
     }
@@ -791,6 +875,7 @@ const fieldDesk = (() => {
       rows.push({name,required,allowed,unit,kind,label,pct});
     };
     match('크레인 총하중',designGross,n('capacity'),validChart&&(!mh||(!!n('maxTop')&&text('report'))),'kg');
+    if(roll)match('지지구 적재',mass,tons('carrierCap'),validGear);
     if(dr) {
       match('축·걸이 전체',mass,tons('shaftCap'),validGear);
       match('빔 하부 하중',lower,tons('beamCap'),validGear);
@@ -811,13 +896,13 @@ const fieldDesk = (() => {
     if(missing.length)pending.push('미작성　'+missing.join(' · '));
     const kind=stops.length?'bad':pending.length?'wait':'ok';
     const status=kind==='bad'?'인양 보류 · 재검토':kind==='wait'?'확인 필요 · 검토 중':'입력 정격 범위 내 · 현장 승인 별도';
-    const opText=op&&ref?'작업반경 '+fmt(op)+' m / 적용표 '+fmt(ref)+' m':'작업반경·제원표 입력 전';
+    const opText='작업반경 '+fmt(op)+' m / 적용표 '+fmt(ref)+' m';
     const forceLabel=dr?'하부 한 줄':mh?'한 줄 비교값':'한 줄 장력';
     const output='<div class="dv-status '+kind+'" role="status"><b>'+status+'</b><span>'+opText+'</span></div>'+
       '<div class="dv-stats"><span>인양물<b>'+fmt(mass)+' kg</b></span><span>장비 정적 총량<b>'+fmt(gross)+' kg</b></span><span>'+forceLabel+'<b>'+fmt(leg)+' kgf</b></span></div>';
     const lowerFormula=dr?'하부 수직 2줄　'+fmt(lower)+' ÷ 2 = '+fmt(staticT)+' kgf':(mh?'대각 2줄 비교　':'대칭 2줄　')+fmt(lower)+' ÷ (2 × sin '+fmt(theta)+'°) = '+fmt(staticT)+' kgf';
     const parts=[lowerFormula];
-    if(!supported||d.balance!=='yes'||(dr&&(cut||d.fit!=='yes'))||(!dr&&!mh&&qty!==1))parts.unshift('가정에 따른 참고값 · 현장 조건 확인 전 적용 금지');
+    if(!supported||d.balance!=='yes'||(roll&&d.carrierFit!=='yes')||(dr&&(cut||d.fit!=='yes'))||(!dr&&!mh&&qty!==1))parts.unshift('가정에 따른 참고값 · 현장 조건 확인 전 적용 금지');
     if(dr&&sp)parts.push('빔 상부 합계　'+fmt(lower)+' + '+fmt(n('beam'))+' + '+fmt(z('upper'))+' = '+fmt(top)+' kgf');
     if(sp)parts.push('상부 한 줄　'+fmt(top)+' ÷ (2 × sin '+fmt(theta)+'°) = '+fmt(topLeg)+' kgf');
     if(mh)parts.push('4점 균등분담 금지 · 검토서와 정적 비교 중 큰 값 사용. 검토서 미입력 시 정적 참고값만 표시합니다.');
@@ -829,10 +914,29 @@ const fieldDesk = (() => {
     const math='<div class="dv-math">'+parts.map(t=>'<div>'+t+'</div>').join('')+'</div>';
     const alerts=[...stops,...pending];
     const note='<p class="dv-note">장비는 kg, 나머지는 kgf 기준입니다. 1 t 정격을 1,000 kgf로 비교합니다. 표시값은 소수 셋째 자리까지 반올림하며 계산은 원값을 사용합니다. 입력 정격 비교만으로 인양을 승인하지 않습니다.</p>';
-    el('lp-output').innerHTML=output+figure+math+result+note+
+    const live={d,mass,op,ref,designGross,kind,theta,validAngle,sp,leg,topLeg,pathFacts};
+    const side='<figure class="lp-plate lp-side"><figcaption>인양 현장 · '+jobs[current]+' <span>측면 개념도 · 축척 없음</span></figcaption>'+twin(current,true,false,live)+
+      '<small>점선은 미확정 줄걸이입니다. 형상·지지점·높이와 신호수 위치는 개념 표시입니다. 실제 이격과 지지 조건은 별도로 확인하세요.</small></figure>';
+    const map=routePlan(d,pathFacts);
+    const plates='<div class="lp-plots">'+side+map+'</div>';
+    const drawingsPrint=plates.replaceAll('id="planSite','id="paperSite').replaceAll('url(#planSite','url(#paperSite');
+    const toolbar='<div class="lp-guide"><button type="button" data-sheet="all">현장·동선</button><button type="button" data-sheet="route">동선 보기</button><button type="button" data-sheet="loads">장력·용량 검토</button></div>';
+    const preview=el('lp-output');
+    const sheet=preview.dataset.sheet||'all';
+    preview.innerHTML=output+toolbar+(stops.length?'<p class="lp-urgent">'+safe(stops[0])+'</p>':'')+plates+'<div class="lp-eval">'+figure+math+result+note+'</div>'+
       '<div class="dv-alerts">'+alerts.map((x,i)=>'<p class="'+(i<stops.length?'bad':'wait')+'">'+safe(x)+'</p>').join('')+'</div>';
-    return {output,figure,math,result,note,alerts,kind,status,rows};
+    preview.querySelector('[data-sheet="'+sheet+'"]').setAttribute('aria-pressed','true');
+    return {output,figure,math,result,note,alerts,kind,status,rows,drawingsPrint};
   }
+  form.addEventListener('click',e=>{
+    const button=e.target.closest('button[data-sheet]');
+    if(!button)return;
+    const out=el('lp-output');
+    out.dataset.sheet=button.dataset.sheet;
+    for(const b of out.querySelectorAll('button[data-sheet]'))b.setAttribute('aria-pressed',String(b.dataset.sheet===out.dataset.sheet));
+    out.scrollTop=0;
+    if(matchMedia('(max-width:940px)').matches)out.scrollIntoView({behavior:'instant'});
+  });
   function diagram(job,d,theta,sp,leg,topLeg) {
     const dr=job==='drum',mh=job==='body';
     const p=(path,color='#225987',w=3)=>'<path d="'+path+'" stroke="'+color+'" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="'+w+'"/>';
@@ -850,7 +954,9 @@ const fieldDesk = (() => {
       for(let x=162;x<272;x+=6)drawing+=p('M'+x+' 119v39','#86afd0',2);
       drawing+=rect(143,102,13,73,'#d39b62')+rect(272,102,13,73,'#d39b62');
       if(!noMethod) {
-        if(sp) drawing+=p('M116 79L214 14L312 79','#1763ab',4)+circle(214,14)+label(12,30,'상부 θ '+(valid?fmt(theta)+'°':'—'))+label(417,29,'상부 한 줄','#225987','end')+label(417,47,fmt(topLeg)+' kgf','#225987','end');
+        const spreadRun=valid?Math.min(98,62/Math.tan(theta*Math.PI/180)):84;
+        const apex=valid?76-spreadRun*Math.tan(theta*Math.PI/180):14;
+        if(sp) drawing+=p('M'+(214-spreadRun)+' 76L214 '+apex+'L'+(214+spreadRun)+' 76','#1763ab',4)+circle(214,apex)+label(12,30,'상부 θ '+(valid?fmt(theta)+'°':'—'))+label(417,29,'상부 한 줄','#225987','end')+label(417,47,fmt(topLeg)+' kgf','#225987','end');
         else drawing+=p('M214 13V76','#225987',5)+circle(214,13)+label(230,37,'상부 1점');
         drawing+=rect(106,73,216,12)+p('M116 85v53M312 85v53','#146e77',4)+circle(116,85)+circle(312,85);
       }
@@ -859,17 +965,22 @@ const fieldDesk = (() => {
       if(!noMethod&&(shaft||d.point==='lug'))drawing+=circle(116,138)+circle(312,138);
       drawing+=label(6,109,'하부 수직','#05675b')+label(6,126,fmt(leg)+' kgf','#05675b')+label(418,160,shaft?'관통축':d.point==='lug'?'지정 걸이':'체결부 확인','#8d4213','end');
     } else {
-      title=mh?'맨홀 · 지정 4점':'직관 · 양쪽 지지';
+      title=mh?'맨홀 · 지정 4점':job==='pipe'?'파형관 · 지지구 상부 두 줄':'직관 · 양쪽 지지';
       sub=mh?'4점의 배치 그림입니다. 검토서의 최대 줄 장력과 대조하세요.':'좌우 대칭인 두 줄의 수평각 θ를 사용합니다.';
-      const run=mh?94:valid?Math.min(127,100/Math.tan(theta*Math.PI/180)):90;
-      const tip=mh?17:valid?116-run*Math.tan(theta*Math.PI/180):16;
+      const run=mh?94:valid?Math.min(job==='pipe'?48:127,100/Math.tan(theta*Math.PI/180)):job==='pipe'?41:90;
+      const tip=mh?(valid?Math.max(12,93-98*Math.tan(theta*Math.PI/180)):17):valid?116-run*Math.tan(theta*Math.PI/180):16;
       if(mh) {
         drawing+=rect(104,122,191,45,'#c7d9e9')+p('M104 122l32 -29H327L295 122H104M327 93v44l-32 30','#2c506e',2);
         drawing+='<polygon points="156,114 173,100 282,100 265,114" fill="#73879c"/>';
-        for(const [x,y] of [[120,122],[280,122],[148,93],[312,93]])drawing+=p('M214 17L'+x+' '+y)+circle(x,y);
+        const anchorY=valid?Math.max(12,93-98*Math.tan(theta*Math.PI/180)):17;
+        for(const [x,y] of [[120,122],[280,122],[148,93],[312,93]])drawing+=p('M214 '+anchorY+'L'+x+' '+y)+circle(x,y);
       } else {
+        if(job==='pipe'){
+          drawing+='<g transform="translate(214 141) scale(.72)">'+spiralPipe()+'</g>'+rect(214-Math.max(46,run+4),114,Math.max(46,run+4)*2,5,'#2870a4')+p('M'+(214-run)+' 116L214 '+tip+'L'+(214+run)+' 116','#1763ab',4)+circle(214-run,116)+circle(214+run,116);
+        }else{
         drawing+=rect(59,116,310,36,'#a7c8e4')+p('M'+(214-run)+' 116L214 '+tip+'L'+(214+run)+' 116','#1763ab',4);
         for(const x of [214-run,214+run])drawing+=p('M'+x+' 117v34','#d88014',6)+circle(x,116);
+        }
         drawing+=p('M214 '+tip+'V116','#7797af',1);
       }
       drawing+=circle(214,tip)+label(9,26,'수평 θ '+(valid?fmt(theta)+'°':'—'))+label(418,26,mh?'수직 이탈 β '+(valid?fmt(90-theta)+'°':'—'):'벌림 α '+(valid?fmt(180-2*theta)+'°':'—'),'#753e9c','end');
@@ -890,11 +1001,12 @@ const fieldDesk = (() => {
     el('lp-message').textContent='';
     const k=e.target.dataset.lp;
     const reset=key=>{if(el('lp-'+key)){el('lp-'+key).value='';state()[key]='';}};
-    if(['radius','chartRadius','capacity','boom','crane','support'].includes(k))reset('chartOk');
+    if(['pickR','pickAz','landR','landAz','turn','axis','radius','chartRadius','capacity','boom','crane','support'].includes(k))reset('chartOk');
     if(['angle','sling','effective','shackle','sideAngle','remaining','slingId','shackleId','span','width','topWire','topSide','mode'].includes(k))reset('cert');
     if(['width','span'].includes(k))reset('fit');
     if(k==='sideAngle'){reset('remaining');reset('sideDoc');}
-    if(['unit','part','cable','gross','tare','qty','angle','upper','lower','axle','beam'].includes(k))reset('dynamic');
+    if(['unit','carrier','carrierCap','carrierRef','hitch'].includes(k))reset('carrierFit');
+    if(['unit','carrier','carrierCap','angleType','hitch','point','mode','weightMode','radius','pickR','pickAz','landR','landAz','turn','part','cable','gross','tare','qty','angle','upper','lower','axle','beam'].includes(k))reset('dynamic');
     if(e.target.tagName!=='SELECT')evaluate();
   });
   form.addEventListener('change',e=>{
@@ -914,14 +1026,14 @@ const fieldDesk = (() => {
       el('lp-'+key).focus({preventScroll:true});
     }else evaluate();
   });
-  el('lp-types').addEventListener('click',e=>{if(e.target.dataset.job)selectJob(e.target.dataset.job);});
+  el('lp-types').addEventListener('click',e=>{if(e.target.dataset.job){selectJob(e.target.dataset.job);if(realDrawing(current)&&current!==activeDrawing)showDrawing(current);}});
   el('lp-clear').onclick=()=>{
     if(!window.confirm(jobs[current]+' 작성 내용을 초기화할까요? 다른 품목은 유지됩니다.'))return;
     plans[current]={}; selectJob(current);
   };
   el('lp-store').onclick=()=>{
     readPlan();
-    const payload={format:'lift-plan-v1',job:current,values:Object.fromEntries(fields.map(x=>[x.key,state()[x.key]||'']))};
+    const payload={format:'lift-plan-v2',job:current,values:Object.fromEntries(fields.map(x=>[x.key,state()[x.key]||'']))};
     const link=document.createElement('a');
     link.href=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}));
     link.download='중량물_작업계획서_'+jobs[current].replaceAll(' ','_')+'_'+(state().date||'작업일미정')+'.json';
@@ -938,12 +1050,18 @@ const fieldDesk = (() => {
     try{
       if(file.size>150000)throw Error();
       const obj=JSON.parse(await file.text());
-      if(obj?.format!=='lift-plan-v1'||!Object.hasOwn(jobs,obj.job)||typeof obj.job!=='string'||!obj.values||Array.isArray(obj.values)||typeof obj.values!=='object')throw Error();
-      const job=obj.job,previous=plans[job],before=current;
+      if(!['lift-plan-v1','lift-plan-v2'].includes(obj?.format)||!Object.hasOwn(jobs,obj.job)||typeof obj.job!=='string'||!obj.values||Array.isArray(obj.values)||typeof obj.values!=='object')throw Error();
+      const legacy=obj.format==='lift-plan-v1';
+      const job=legacy&&obj.job==='pipe'?'straight':obj.job,previous=plans[job],before=current;
+      if(legacy&&obj.job==='straight')throw Error();
       const imported=Object.create(null);
       for(const [key,val] of Object.entries(obj.values)){
         if(!/^[a-zA-Z][a-zA-Z0-9]{0,31}$/.test(key)||typeof val!=='string'||val.length>800)throw Error();
         imported[key]=val;
+      }
+      if(legacy){
+        for(const key of ['pick','land','pickR','pickAz','landR','landAz','turn','axis','hazard','guard'])imported[key]='';
+        if(Object.hasOwn(imported,'chartOk'))imported.chartOk='';
       }
       if(Object.entries(previous).some(([k,v])=>v&&k!=='date')&&!window.confirm(jobs[job]+'의 현재 입력을 저장본으로 바꿀까요?'))return;
       try{
@@ -955,7 +1073,8 @@ const fieldDesk = (() => {
         current=before;
         plans[job]=previous; renderPlan(); throw Error();
       }
-      msg.textContent=jobs[job]+' 작성본을 불러왔습니다. 현장 조건을 다시 대조하세요.';
+      if(realDrawing(job)&&job!==activeDrawing)showDrawing(job);
+      msg.textContent=jobs[job]+' 작성본을 불러왔습니다. '+(legacy?'이전 서식입니다. 인양 동선과 제원표를 다시 확인하세요.':'현장 조건을 다시 대조하세요.');
       el('planner').scrollIntoView();
     }catch{msg.textContent='저장본의 형식이나 값이 맞지 않습니다. 이 화면에서 저장한 JSON 파일을 선택하세요.';}
   };
@@ -984,7 +1103,7 @@ const fieldDesk = (() => {
       const count=section.querySelectorAll('[data-lp]').length;
       const items=fields.slice(at,at+count);
       at+=count;
-      return '<section class="record-section"><h3>'+safe(section.querySelector('h3').innerText)+'</h3><dl>'+items.map(field=>{
+      return '<section class="record-section"><h3>'+safe(section.querySelector('h3').innerText.replace(/(현장 그림|동선 보기) ↓/g,''))+'</h3><dl>'+items.map(field=>{
         const val=d[field.key];
         const shown=val&&typeof field.type==='object'?field.type[val]:val;
         return '<div class="'+(field.type==='memo'||shown?.length>23?'record-wide':'')+'"><dt>'+field.label+'</dt><dd>'+safe(shown||'미기재')+(shown&&field.unit?' '+field.unit:'')+'</dd></div>';
@@ -993,11 +1112,11 @@ const fieldDesk = (() => {
     const title='중량물 취급 작업계획서 · '+jobs[current];
     const top='<h1>'+title+'<small>현장 검토용　'+safe(d.date||'작업일 미기재')+'</small></h1>';
     const signs='<div class="signs">작성　　　　　　　　 (서명)　　　 검토　　　　　　　　 (서명)　　　 승인　　　　　　　　 (서명)</div>';
-    printOnly(top+report.output+tables.slice(0,4).join('')+
-      '<div class="record-check"><h2>하중 검토 · '+jobs[current]+'　'+safe(d.sku||'식별 번호 미기재')+'</h2><div class="record-load">'+report.figure+'<div>'+report.result+report.math+'</div></div>'+report.note+'</div>'+
-      '<p class="record-note">'+methodText[current]+'</p>'+tables[4]+
+    printOnly('<div class="lp-sheet">'+top+report.output+tables.slice(0,5).join('')+
+      '<p class="record-note">'+methodText[current]+'</p>'+report.note+
+      '<div class="record-check"><h2>하중 검토 · '+jobs[current]+'　'+safe(d.sku||'식별 번호 미기재')+'</h2><div class="dv-status '+report.kind+'"><b>'+report.status+'</b> '+safe(d.name||'공사명 미기재')+'</div>'+report.drawingsPrint+'<div class="record-load">'+report.figure+'<div>'+report.result+report.math+'</div></div></div>'+tables[5]+
       (report.alerts.length?'<p class="record-hold"><b>미결 사항</b>　'+report.alerts.map(safe).join(' / ')+'</p>':'')+
-      '<p>정격총하중은 훅과 달기구를 포함합니다. 작업계획도·제원표·체결 자료를 별도 첨부하고 현장 상태를 확인한 후 승인 절차를 거칩니다.</p>'+signs,title);
+      '<div class="lp-signoff"><p>정격총하중은 훅과 달기구를 포함합니다. 작업계획도·제원표·체결 자료를 별도 첨부하고 현장 상태를 확인한 후 승인 절차를 거칩니다.</p>'+signs+'</div></div>',title);
   }
   el('lp-print').onclick=el('lp-print2').onclick=printPlan;
   // The stage and trade dimensions are independent. Each inspection lot retains its own readings.
@@ -1289,9 +1408,9 @@ const fieldDesk = (() => {
     }
     if(Object.hasOwn(whole,key)){
       // Overhead routing sketch. The numbered inspection points correspond to the five checks.
-      const pipe=key==='pipe',drumLoad=key==='drum';
-      const label=pipe?'관 받침 · 고임':drumLoad?'드럼 안착 · 고임':'기초면 · 굴착부';
-      const end=pipe?r(353,158,125,14,'#a9bdd1',6)+[378,453].map(x=>r(x-4,148,8,34,amber,1)).join(''):
+      const pipe=key==='straight',drumLoad=key==='drum';
+      const label=key==='pipe'?'코일 안착 · 구속':pipe?'관 받침 · 고임':drumLoad?'드럼 안착 · 고임':'기초면 · 굴착부';
+      const end=key==='pipe'?g(417,160,spiralPipe(),.85):pipe?r(353,158,125,14,'#a9bdd1',6)+[378,453].map(x=>r(x-4,148,8,34,amber,1)).join(''):
         drumLoad?r(382,139,66,51,ink,2)+rep(8,j=>p('M'+(388+8*j)+' 142v45',steel,4))+[374,449].map(x=>r(x,132,9,65,'#d3a76d')).join('')+p('M362 164H470',white,2,'none','4 4'):
         r(366,128,92,74,'#e2c2a7')+r(374,135,76,60,'#6a584f')+r(382,141,60,48,pale)+r(392,149,40,32,ink);
       art=r(9,10,542,279,'#f9fbfe',6,'none')+t(276,25,'위에서 본 인양 동선 예시',ink,15)+
@@ -1398,7 +1517,15 @@ const fieldDesk = (() => {
 
   // Whole-site composites. References in the second column distinguish inspection findings from illustrative risks.
   const whole={
-    pipe:{name:'관로 인양',pair:'lift dig',trade:'pipe',ink:'#994514',refs:'PPI 관 취급 · 정오표 10~11·14~15·29쪽',step:'PE 직관 한 본 · 지상 받침대로 이동',
+    pipe:{name:'나선형 파형관 인양',pair:'lift dig',trade:'pipe',ink:'#934913',refs:'Iplex · Vinidex 일반 PE 코일 취급 자료, 제품·지지구 도면 별도 대조',step:'나선형 파형관 한 롤 · 지지구 사용 예시',
+      tip:'포장띠에 걸지 않습니다. 한 롤 전체의 지지와 끝단 구속을 확인합니다.',
+      note:'제품과 지지구 제조사가 허용한 경우를 가정한 배치입니다. 실제 인양 자세·지지점·연결 방식은 해당 제품의 승인 도면을 확인하세요.',
+      bad:'포장띠에 걸기',good:'전용 지지구 체결',risk:'코일을 묶어 둔 포장띠에 훅을 걸었습니다.',harm:'띠가 끊어지면 코일이 떨어지거나 관 끝이 튈 수 있습니다.',
+      fix:'한 롤 전체를 받치고 이탈을 막습니다. 승인된 지지구의 지정점에 연결하고 끝단 구속과 균형을 확인합니다. 포장띠와 일부 감긴 관에는 걸지 않습니다.',
+      stop:'제품 지침이 불명확하거나 결속 손상·풀림·변형·흔들림이 보이면 중지합니다. 인양 중 결속띠를 자르지 않습니다.',
+      photo:'롤 식별표, 실중량·지지구 도면, 끝단 구속, 지정점 체결, 통제 구역과 안착 상태',
+      checks:[['파형관 한 롤','관경·길이·롤 외경·폭과 실중량을 대조합니다. 지지구 자중과 달기구를 포함한 총하중을 전 경로의 제원표와 비교합니다.'],['장비와 지반','작업반경, 인출량, 지지 지반과 반력, 굴착 단부 이격 및 전선 간섭을 확인합니다.'],['지지구와 연결','적재 허용값, 지정점과 샤클, 슬링의 장력 및 각도별 허용값을 대조합니다. 포장띠에 걸지 않습니다.'],['반발·선회 통제','끝단을 구속하고 풀릴 방향과 인양 경로를 비웁니다. 신호를 확인한 뒤 시험 인양으로 균형과 이탈 여부를 봅니다.'],['안착과 풀림 방지','안착·전도·구름 방지를 확인하고 인양구를 해체합니다. 결속 해제는 별도 절차로 진행하고 끝단 반발 구역을 통제합니다.']]},
+    straight:{name:'PE 직관 인양',pair:'lift dig',trade:'pipe',ink:'#994514',refs:'PPI 관 취급 · 정오표 10~11·14~15·29쪽',step:'PE 직관 한 본 · 지상 받침대로 이동',
       tip:'관 양끝의 선회 범위까지 비우고 지정한 두 지점의 결속과 균형을 확인합니다.',
       note:'제조사가 두 지점 초크 걸이를 허용한 PE 직관 한 본의 예입니다. 묶음관·장관·접합관은 지지 방법을 따로 검토합니다.',
       bad:'관 한쪽만 결속',good:'양쪽 지정점 결속',risk:'한쪽으로 치우친 한 곳에만 벨트를 감았습니다.',harm:'관이 기울고 빠지거나 긴 끝이 크게 돌아갈 수 있습니다.',
@@ -1423,7 +1550,7 @@ const fieldDesk = (() => {
       photo:'부재 식별과 인양점 도면, 각 연결구 잠금, 지지 지반·안착면 및 개구부 방호',
       checks:[['부재와 장비','부재별 자중·무게중심, 인양 시 콘크리트 강도와 도면을 확인하고 장구 포함 하중을 장비 제원표와 대조합니다.'],['지반과 설치부','인출량·받침판·반력과 굴착단 이격을 검토하고 흙막이, 기초면과 간섭물을 확인합니다.'],['지정점과 체결','훅과 집합링, 줄의 각도·꼬임, 네 곳의 앵커와 클러치 호환·잠금 및 최대 줄 장력 검토서를 대조합니다.'],['하부와 협착부','시험 인양으로 균형을 확인합니다. 신호수는 안전 위치에서 지휘 신호를 전달하고 부재와 굴착벽 사이, 내부와 하부를 비웁니다.'],['고정과 방호','설계 위치에 안착·고정 후 해체합니다. 개구부를 방호하고 내부 작업은 별도 허가·측정·환기·감시·구조 준비 후 진행합니다.']]}
   };
-  const drawingLabels={pipe:whole.pipe.name,drum:whole.drum.name,body:whole.body.name,lid:'맨홀 뚜껑 개방',empty:'밀폐공간 + 포설'};
+  const drawingLabels={pipe:whole.pipe.name,straight:whole.straight.name,drum:whole.drum.name,body:whole.body.name,lid:'맨홀 뚜껑 개방',empty:'밀폐공간 + 포설'};
   for(const [key,d] of Object.entries(whole)){
     const pin2=key==='drum'?[447,102,451,70]:key==='pipe'?[423,99,438,99]:[446,82,446,82];
     scenes[key]=[d.name,d.step,d.ink,d.refs,d.stop+' 신호가 끊기면 즉시 정지하고 안전하게 지지한 뒤 재검토합니다.',d.photo,'SUB-013',
@@ -1449,8 +1576,16 @@ const fieldDesk = (() => {
     ['맨홀 내부','작업자가 남아 있는데 구동하려 합니다.','케이블·활차에 몸이 끼이거나 감길 수 있습니다.','진입 준비와 구동을 시간으로 구분합니다. 각 감시인이 입·퇴장 대조와 내부 무인 확인을 마칠 때까지 구동을 막습니다.','DAY-011·012 응용','내부 인원 잔류','전원 퇴거 확인',[283,191,283,191]],
     ['작업지휘','개소별 무전 회신 없이 윈치를 조작하려 합니다.','이상 상황에서 구동을 즉시 멈추기 어렵습니다.','드럼 측부터 윈치 측까지 교신을 시험합니다. 전 구간 확인 후 지휘자 신호로만 구동하고 정지 요청이나 교신 두절 시 즉시 정지합니다.','DAY-015 응용','회신 누락','전 구간 회신',[485,83,485,83]]];
   // Layered SVG twins. Inspection notes are separate from the illustrative geometry.
-  function twin(k,ok,print=false){
-    const data=debrief[k],points=data.slice(3),id='cmp'+k+(ok?'y':'n')+(print?'p':'');
+  // A bound roll with ribbed windings. The orange transit bands are independent of the blue carrier.
+  function spiralPipe(withFrame=true){
+    const rib=(x,y,r)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="none" stroke="#102637" stroke-width="11"/><circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="none" stroke="#4e6474" stroke-width="8" stroke-dasharray="1.8 2.3"/>';
+    const wraps=[-12,0,12].map(x=>rib(x,-1,35)).join('')+rib(12,-1,25);
+    const bands=[0,90,180,270].map(a=>'<g transform="rotate('+a+' 12 -1)"><path d="M8 -43h8v23H8z" fill="#ff9137" stroke="#643515" stroke-width="1.2"/><path d="M10 -42v20" stroke="#ffd39b" stroke-width="1.8"/></g>').join('');
+    return wraps+bands+'<path d="M-48 -4h21v6h-21z" fill="#ff9137" stroke="#623a20"/><path d="M-12 -37h16M-12 35h17" stroke="#fc9b42" stroke-width="3"/>'+
+      (withFrame?'<g stroke="#153452" stroke-width="1.8" stroke-linejoin="round"><path d="M-61 45v-81h7v72h108v-72h7v81Z" fill="#3785c7"/><path d="M-53 35v-14l18 14m88 0v-14L35 35" fill="#92c4e8"/><path d="M-57 14H57M-57 -17H57" stroke="#205787" stroke-width="4"/><path d="M-57 14H57M-57 -17H57" stroke="#70c3ed" stroke-width="1.6"/><circle cx="-57" cy="-36" r="4" fill="#ffcc5e"/><circle cx="57" cy="-36" r="4" fill="#ffcc5e"/></g>':'');
+  }
+  function twin(k,ok,print=false,live=null){
+    const data=debrief[k],points=data.slice(3),id=live?'planSite'+k:'cmp'+k+(ok?'y':'n')+(print?'p':'');
     const ink='#1c3449',dark='#102a3d',steel='#728aa0',light='#d7e4ed',wh='#fff',red='#c23225',blue='#236db1',cyan='#55bad7',amber='#ffbe31',orange='#f27229',teal='#08695c',tone=ok?teal:red;
     const paint=name=>'url(#'+id+name+')';
     const colors={metal:['#dbe8f1','#95acc2','#688297'],cab:['#f9fcff','#d8e8f4','#acc2d5'],rubber:['#425364','#283747','#112031'],glass:['#b1e2ec','#5087a3','#295972'],gold:['#ffe483','#ffb62a','#d4790b'],coat:['#479dd2','#1963ac','#124280'],road:['#e8eff5','#dce5ed','#c4d2df'],dirt:['#edce9e','#d9b281','#b28964'],wood:['#f9db9c','#d8a85d','#ad733e']};
@@ -1608,31 +1743,132 @@ const fieldDesk = (() => {
         (ok?r(-22,38,44,6,paint('wood'),1)+l('M-21 46h42',teal,2):l('M-24 39l9 3 -4 4 -7 1M24 38l-8 3 5 5',red,1.5)));
       const line=(d,b=steel,w=5)=>l(d,ink,w+2)+l(d,b,w);
       const eye=(x,y)=>c(x,y,4.5,gold,ink,1.6)+c(x,y,1.5,ink,'none');
-      const riskZone='M231 176L251 109H459L486 215H225Z';
-      art=hill()+r(0,100,560,134,'#dbd3c4',0,'none')+
-        l('M0 103H560M0 229H560',wh,3)+l('M0 221H560',wh,2,'20 12')+
-        p(riskZone,ok?'#d8e9e6':'#f9cec2',tone,1.8,'6 4')+
-        shadow(116,183,114,9)+shadow(355,195,105,9)+
-        plate(75,16,134,ok?'지지 조건 확인':'지반 침하 위험',tone)+
-        plate(482,16,144,k==='pipe'?'PE 직관 한 본':k==='drum'?'세운 드럼 한 통':'맨홀 본체 · 4점형')+
+      const carrier=
         // Carrier, operator cab, counterweight and articulated boom.
         r(20,133,190,28,rubber,4)+r(19,139,187,10,metal,1)+stripe(82,140,119,9)+
         p('M14 151V114L32 87H79V151Z',lightBlue)+p('M21 116L36 93H69V116Z',paint('glass'))+
         r(24,82,42,5,gold)+r(14,137,20,8,gold)+r(59,123,11,3,ink)+l('M75 95v45',steel,1.3)+
         r(85,114,108,20,gold)+r(103,96,46,26,rubber)+
         r(81,88,36,33,gold,4)+rep(4,j=>l('M87 '+(95+5*j)+'h18',ink,2))+
+        p('M147 124V89H182L197 117V124Z',gold)+p('M154 94H179L190 117H154Z',paint('glass'))+
+        c(168,103,4,'#edb27d')+l('M164 100h9',amber,3)+l('M167 111v4m1 -4 9 3',ink,5)+
+        tyre(48)+tyre(134)+tyre(176)+jack(91)+jack(219);
+      if(live){
+        const {d,mass,op,ref,designGross,kind,theta,validAngle,sp,leg,topLeg,pathFacts}=live;
+        const over=pathFacts.over||op&&ref&&op>ref;
+        const ratio=op?op/(op+9):.5;
+        const x=295+ratio*107;
+        const boom=inputNum(d.boom);
+        const y=boom?9+20/(1+boom/10):21;
+        const measure=(value,unit)=>Number.isFinite(value)?fmt(value)+' '+unit:'미입력';
+        const inkTag=kind==='bad'?red:kind==='ok'?teal:'#86510b';
+        const dr=k==='drum',body=k==='body',roll=k==='pipe';
+        const angled=!dr||sp;
+        const rigOk=dr?['spread','beam'].includes(d.mode)&&['shaft','lug'].includes(d.point):body||d.hitch==='straight'||!roll&&d.hitch==='choke';
+        const ready=rigOk&&(!angled||validAngle);
+        const geometry=ready?ink:steel;
+        const tensionColor=!ready?'#71889b':kind==='bad'?red:blue;
+        // This is a schematic elevation. The hook tracks the radius, not the capacity chart.
+        const target=h=>'M125 116L'+(125+(x-125)*h)+' '+(116+(y-116)*h);
+        const rope=(d)=>ready?line(d,tensionColor,3.1):l(d,steel,3.4,'4 4');
+        const topY=53;
+        const tangent=validAngle&&angled?Math.tan(theta*Math.PI/180):1;
+        const half=Math.min(body?46:dr?55:roll?51:56,(dr?62:body?80:roll?69:93)/tangent);
+        const height=body?(validAngle?11+69*theta/90:57):half*tangent;
+        const rise=angled?height:0;
+        const mount=topY+rise;
+        const linePath='M'+(-half)+' '+mount+'L0 '+topY+'L'+half+' '+mount;
+        const baseY=dr?mount+12:mount;
+        const load=()=>{
+          let part=body?'':angled?rope(linePath):r(-5,53,10,9,gold);
+          if(roll){
+            part+=r(-52,mount,104,5,metal,1)+g(0,mount+33,spiralPipe(),.78);
+          }else if(dr){
+            const width=inputNum(d.width),span=inputNum(d.span);
+            const halfBeam=width&&span?Math.min(66,Math.max(21,34*span/width)):49;
+            const beamW=Math.max(halfBeam,half,40)+6;
+            const axis=baseY+34;
+            part+=r(-beamW,baseY-7,beamW*2,8,gold,2)+
+              (sp?l('M'+(-half)+' '+mount+'v5M'+half+' '+mount+'v5',geometry,3):'')+
+              r(-29,axis-20,58,40,rubber,3)+rep(10,j=>l('M'+(j*6-27)+' '+(axis-17)+'v33',steel,2.7))+
+              [-34,28].map(u=>r(u,axis-25,7,50,paint('wood'),1)).join('')+
+              (d.point==='shaft'?r(-halfBeam-6,axis-3,2*halfBeam+12,6,metal,1)+l('M-29 '+axis+'h58',wh,1.4,'4 3'):'')+
+              [-1,1].map(sign=>{
+                const u=halfBeam*sign;
+                return rope('M'+u+' '+baseY+'V'+axis)+eye(u,baseY)+eye(u,axis)+
+                  (d.point==='shaft'?r(u+sign*5-2,axis-6,4,12,gold,1):d.point==='lug'?l('M'+u+' '+axis+'H'+sign*34,amber,4):'');
+              }).join('');
+          }else if(body){
+            part+=p('M-56 '+mount+'l19 -11h94l-19 11Z',lightBlue)+
+              p('M-32 '+(mount-3)+'l9 -5h60l-10 5Z',steel)+r(-56,mount,94,36,metal,1)+
+              p('M38 '+mount+'l19 -11v36l-19 11Z','#7e9ab3')+rep(4,j=>c(-43+j*22,mount+18,6,rubber))+
+              rope('M-26 '+(mount-11)+'L0 '+topY+'L46 '+(mount-11))+eye(-26,mount-11)+eye(46,mount-11)+
+              rope('M-46 '+mount+'L0 '+topY+'L26 '+mount)+eye(-46,mount)+eye(26,mount);
+          }else{
+            part+=r(-67,mount+2,134,24,rubber,10)+l('M-60 '+(mount+10)+'h119','#6b94b1',3)+e(-61,mount+14,7,11,metal,ink)+
+              [-half,half].map(u=>r(u-3,mount,6,27,gold,1)).join('');
+          }
+          if(angled&&!body)part+=eye(-half,mount)+eye(half,mount);
+          return part;
+        };
+        const stamp=(u,v,str,tone,w)=>g(u,v,r(0,0,w,22,tone,4,'none')+'<text x="'+w/2+'" y="15.5" text-anchor="middle" font-size="13.2" font-weight="800" fill="white"'+((str.length*7.8>w-10)?' textLength="'+(w-9)+'" lengthAdjust="spacingAndGlyphs"':'')+'>'+safe(str)+'</text>');
+        const angleTxt=angled?(validAngle?(sp?'상부 ':body?'검토 ':'')+'θ '+fmt(theta)+'°':theta===null?'각도 미입력':'각도 범위 확인'):d.mode==='beam'?'빔 상부 1점':'치구 미확인';
+        // The inset is a true horizontal-angle reading, independent of the perspective sketch.
+        const angleInset=()=>{
+          if(!angled||!validAngle)return '';
+          const rad=theta*Math.PI/180;
+          const ray=s=>[s*Math.cos(rad),-s*Math.sin(rad)];
+          const axis=ray(38),edge=ray(24);
+          return g(473,78,
+            p('M0 0H24A24 24 0 0 0 '+edge+'Z','#cce2ff','none')+
+            l('M0 0H59','#57718c',1.8)+l('M0 0V-40','#91a8bc',1.3,'3 3')+
+            l('M24 0A24 24 0 0 0 '+edge,blue,2)+
+            l('M0 0L'+axis,ready?blue:steel,3.5)+c(0,0,3.3,ink)+
+            txt(42,14,'수평',11,'#405974')
+          );
+        };
+        const cap=inputNum(d.capacity);
+        const rate=cap&&positive(designGross)?designGross/cap:null;
+        const barTone=rate===null?'#6a7584':rate>1||over?red:rate===1?'#88510e':blue;
+        const bar=(rate===null?'정격 대조 전': '장비 '+fmt(100*rate)+'%');
+        const label=jobs[k]+' · '+measure(mass,'kg')+' · 반경 '+measure(op,'m')+' · '+angleTxt;
+        let side=r(0,0,560,260,'#f2f7fb',0,'none')+p('M0 151H560V211H0Z','#e2e9ee','none')+
+          l('M0 155H560',wh,3,'22 12')+shadow(103,197,94,7)+shadow(x,196,59,6)+
+          g(0,48,carrier,.8)+line(target(1),metal,8)+line(target(.64),gold,13)+line(target(.34),gold,17)+c(125,116,7,steel)+
+          l('M'+(x-3)+' '+y+'V39M'+(x+3)+' '+y+'V39',ink,1.8)+c(x,y,6,gold)+r(x-8,37,16,9,gold)+l('M'+x+' 46v7',ink,3)+
+          g(x,0,load())+eye(x,topY)+
+          cone(212,202,.66)+cone(486,202,.66)+stripe(217,196,264,6)+person(523,199,.73,'guide')+
+          stamp(480,97,'신호수',ink,74)+
+          stamp(6,6,'붐 '+measure(boom,'m'),ink,137)+stamp(6,32,'하중 '+measure(mass,'kg'),blue,156)+
+          stamp(6,58,bar,barTone,98)+r(109,64,50,9,'#d0dce7',2,'none')+r(109,64,50*Math.min(1,rate||0),9,barTone,2,'none')+
+          stamp(439,6,angleTxt,ready?blue:inkTag,115)+angleInset()+
+          l('M125 119V221M'+x+' 186V221','#4b6d8b',1.4,'4 4')+l('M125 218H'+x+'m-7 -4 7 4 -7 4M125 218l7 -4m-7 4 7 4',over?red:blue,2)+
+          stamp((x+125)/2-73,207,'반경 '+measure(op,'m'),over?red:blue,146)+
+          txt(280,249,(sp?'상부 한 줄 ':body?'줄 비교값 ':dr?'하부 한 줄 ':'줄 장력 ')+measure(sp?topLeg:leg,'kgf')+'   ·   '+(ready?'입력 조건 도식':'점선은 미확정 예시'),14,ready?ink:inkTag);
+        return '<svg role="img" viewBox="0 0 560 260" aria-label="'+safe(label)+'"><defs>'+defs+'</defs>'+side+'</svg>';
+      }
+      const riskZone='M231 176L251 109H459L486 215H225Z';
+      art=hill()+r(0,100,560,134,'#dbd3c4',0,'none')+
+        l('M0 103H560M0 229H560',wh,3)+l('M0 221H560',wh,2,'20 12')+
+        p(riskZone,ok?'#d8e9e6':'#f9cec2',tone,1.8,'6 4')+
+        shadow(116,183,114,9)+shadow(355,195,105,9)+
+        plate(75,16,134,ok?'지지 조건 확인':'지반 침하 위험',tone)+
+        plate(482,16,144,k==='pipe'?'파형관 한 롤':k==='straight'?'PE 직관 한 본':k==='drum'?'세운 드럼 한 통':'맨홀 본체 · 4점형')+
         line('M135 121L228 76',steel,10)+line('M135 121L194 93',amber,14)+
         line('M121 99L354 13',metal,10)+line('M121 99L276 42',gold,16)+line('M121 99L205 68',gold,22)+
         l('M128 92L199 66M209 64L272 41','#ffeb99',3)+c(122,99,8,steel)+
-        p('M147 124V89H182L197 117V124Z',gold)+p('M154 94H179L190 117H154Z',paint('glass'))+
-        c(168,103,4,'#edb27d')+l('M164 100h9',amber,3)+l('M167 111v4m1 -4 9 3',ink,5)+
-        tyre(48)+tyre(134)+tyre(176)+jack(91)+jack(219)+
+        carrier+
         // Hoist rope, block, closed throat and master link at the load centreline.
         l('M351 14V40M359 14V40',ink,1.9)+c(355,14,9,gold)+c(355,14,3,steel)+r(345,34,20,14,gold)+stripe(345,34,20,8)+
         l('M355 48v4c-12 7 3 15 6 5',ink,4)+l('M356 52l5 5',steel,2)+eye(355,63)+
         (ok?cone(240,125,.55)+cone(461,125,.55):cone(248,124,.5))+
         (ok?person(516,200,.72,'guide')+plate(512,76,84,'양중 신호수',teal)+l('M484 96q-6 4 0 9M479 91q-11 9 0 19',teal,2.4):'');
       if(k==='pipe'){
+        art+=r(285,192,140,8,paint('wood'),2)+p('M293 192v-10l17 10M417 192v-10l-17 10',gold)+
+          (ok?line('M298 104L355 65L412 104',amber,4)+g(355,140,spiralPipe()):
+            line('M355 63V97',red,4)+g(343,139,spiralPipe(false),1,9)+c(355,97,10,'none',red,3))+
+          plate(83,215,124,ok?'고임목 · 받침판':'차량 고정 미흡',tone);
+      }else if(k==='straight'){
         const support=x=>g(x,192,r(-25,0,50,7,paint('wood'),1)+p('M-25 0v-9l12 9M25 0v-9L13 0',gold,ink,1.6));
         const belt=x=>g(x,0,r(-5,-14,10,29,gold,2)+l('M-3 -12V13',wh,1)+l('M-5 -10l10 5','#ab680a',2)+eye(0,-14));
         const pipe=r(-103,-13,206,26,rubber,10)+l('M-95 -7H96','#7994a9',3)+l('M-95 3H100','#f79333',2)+
@@ -1897,6 +2133,7 @@ const fieldDesk = (() => {
     document.body.dataset.desk=view;
     if(view==='field'){
       if(last==='safety'){sceneScope='';fieldChoices.replaceChildren();}
+      if(last==='planner'&&Object.hasOwn(whole,current)&&(!activeDrawing||realDrawing(current)&&current===activeDrawing)){scene=current;sceneScope=fieldKey();}
       openField(first,selected);
     }
     else if(view==='planner'){
@@ -1915,7 +2152,7 @@ const fieldDesk = (() => {
         phase=first&&Object.hasOwn(phases,params.get('phase'))?params.get('phase'):stage;
         lot=lastLot[trade]??0;
       }
-      if(last==='field'&&['dig','pull','pipe','body','drum','empty','lid'].includes(scene)){
+      if(last==='field'&&['dig','pull','pipe','straight','body','drum','empty','lid'].includes(scene)){
         lastLot[trade]=lot;
         trade=whole[scene]?.trade??({dig:'pipe',pull:'pull',empty:'pull',lid:'body'})[scene];
         lot=lastLot[trade]??0;

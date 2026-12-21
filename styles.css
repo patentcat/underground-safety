@@ -1266,3 +1266,60 @@ details > :last-child:not(summary) { margin-bottom: 6px; }
 @media print { #desk-print .scene-step { font-size:8pt; padding:1.2mm; margin:1mm 0; } }
 #field-choices .scene-rest summary::after { content:none; }
 #field-choices .scene-rest[open] summary { color:#224a75; }
+/* Live work plan sections and drawing sheet */
+#lp-output { min-width:0; }
+#lp-output .dv-alerts p,.lp-plate p,#lp-output .dv-row>* { overflow-wrap:anywhere; }
+#lp-output .dv-status { position:sticky; top:0; z-index:2; }
+.lp-plots { display:grid; gap:7px; margin:6px 0; }
+.lp-plate { margin:0; padding:5px 6px; background:white; border:1px solid #c2d2e1; border-radius:6px; min-width:0; }
+.lp-plate figcaption,.lp-guide { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:3px; }
+.lp-plate figcaption { font-size:15px; font-weight:750; line-height:1.4; color:#163e68; margin:0 0 3px; }
+.lp-plate figcaption span,.lp-plate small { display:block; font-size:12px; font-weight:500; color:#455f75; }
+.lp-plate svg { display:block; width:100%; margin:2px auto; font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif; }
+.lp-plate p { margin:3px 0; color:#294766; font-size:13px; white-space:pre-wrap; }
+.lp-guide { background:#f0f5fb; padding:5px 8px; border:1px solid #d6e3ef; border-radius:4px; color:#224c75; font-size:13px; }
+.lp-guide button { background:white; border:1px solid #b3c7dc; color:#144981; border-radius:4px; font-size:13px; padding:4px 8px; }
+.lp-guide button:hover,.lp-guide button[aria-pressed=true] { background:#1e518b; color:white; }
+#planner .desk-title { gap:7px; }
+#planner .desk-layout { grid-template-columns:minmax(0,1.22fr) minmax(430px,1fr); }
+#planner .desk-input .df-sec { scroll-margin-top:105px; }
+#planner .df-grid input,#planner .df-grid select { width:100%; min-width:0; }
+#planner .desk-input .df-sec h3 button { display:none; }
+#lp-output .dv-row { grid-template-columns:1.32fr 1fr 1fr .85fr 1fr; }
+#lp-output .dv-row>* { min-width:0; }
+#lp-output[data-sheet=loads] .lp-plots,#lp-output[data-sheet=route] .lp-eval,#lp-output[data-sheet=route] .lp-side {display:none;}
+#lp-output .lp-urgent { color:#98241b; margin:4px 0; font-weight:700; }
+@media screen and (max-width:940px){
+  #planner .desk-input .df-sec h3 button { display:inline-block; margin-left:auto; font-size:12px; padding:3px 8px; }
+  #planner .desk-input .df-sec h3 { flex-wrap:wrap; }
+  #lp-output .dv-status {position:static;}
+  #lp-output .dv-stats b { overflow-wrap:anywhere; }
+  #lp-output { scroll-margin-top:115px; }
+  #lp-output .lp-plate svg { max-width:620px; }
+  #lp-output .dv-row { gap:2px; font-size:11.8px; }
+  .lp-guide button {padding:4px 6px; font-size:12px;}
+}
+@media print{
+  #desk-print .lp-plots { grid-template-columns:repeat(2,minmax(0,1fr)); gap:2mm; margin:1.5mm 0; break-inside:avoid; }
+  #desk-print .lp-plate { padding:1mm 1.4mm; print-color-adjust:exact; }
+  #desk-print .lp-plate figcaption { font-size:9pt; padding-bottom:.5mm; }
+  #desk-print .lp-plate figcaption span,#desk-print .lp-plate p,#desk-print .lp-plate small { font-size:7.5pt; }
+  #desk-print .lp-plate p {margin:.6mm 0;}
+  #desk-print .lp-plate svg { width:100%; }
+  #desk-print .lp-drawings { break-inside:avoid; }
+  #desk-print .record-check h2 { overflow-wrap:anywhere; }
+  #desk-print .lp-sheet .record-section dl div { grid-template-columns:32mm minmax(0,1fr); }
+  #desk-print .lp-sheet dt,#desk-print .lp-sheet dd { padding:.8mm 1mm; }
+  #desk-print .lp-sheet dl { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #desk-print .lp-sheet .dv-row>* { overflow-wrap:anywhere; }
+  #desk-print .lp-sheet .record-hold { overflow-wrap:anywhere; padding:1mm; }
+  #desk-print .lp-sheet .dv-row { padding:.7mm 1mm; }
+  #desk-print .lp-sheet .signs { padding:2.5mm 1mm; margin-top:1.3mm; }
+  #desk-print .lp-sheet .lp-signoff { break-inside:avoid; }
+  #desk-print .lp-sheet .lp-plate p {display:none;}
+  #desk-print .lp-sheet .lp-plate small {font-size:7pt;}
+  #desk-print .lp-sheet .record-check {break-inside:auto;}
+  #desk-print .lp-sheet .lp-document {break-inside:avoid;}
+  #desk-print .lp-sheet .record-section:last-of-type { break-inside:auto; }
+  #desk-print .lp-sheet .record-wide { break-inside:avoid; }
+}
