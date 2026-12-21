@@ -41,6 +41,12 @@ const resultsTitle = document.querySelector('#checklist');
 const workDate = document.querySelector('#work-date');
 const schedule = document.querySelector('#schedule');
 const scheduleActions = document.querySelector('#schedule-actions');
+const dayGroups = [...schedule.querySelectorAll('.schedule-row')].map(row => {
+  const count = document.createElement('span');
+  count.className = 'schedule-count';
+  row.firstElementChild.append(count);
+  return { count, inputs: [...row.querySelectorAll('input[type="checkbox"]')] };
+});
 const milestoneDates = [...schedule.querySelectorAll('[data-date-offset]')];
 const dateLabel = document.querySelector('#schedule-date');
 const dateFormatter = new Intl.DateTimeFormat('ko-KR', {
@@ -110,13 +116,26 @@ function selectionLink() {
   return url.href;
 }
 
+let feedbackTimer;
+function closeFeedback() {
+  clearTimeout(feedbackTimer);
+  shareField.hidden = true;
+  shareFeedback.textContent = '';
+  copyButton.focus({ preventScroll: true });
+}
+document.querySelector('#close-feedback').addEventListener('click', closeFeedback);
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && shareFeedback.textContent) closeFeedback();
+});
 copyButton.addEventListener('click', async () => {
+  clearTimeout(feedbackTimer);
   const link = selectionLink();
   try {
     await navigator.clipboard.writeText(link);
     shareField.hidden = true;
+    feedbackTimer = setTimeout(() => { shareFeedback.textContent = ''; }, 3500);
     shareFeedback.textContent = link === selectionLink()
-      ? '공유 링크를 복사했습니다.'
+      ? '단계·공종·예정일 링크를 복사했습니다. 체크 결과는 공유되지 않습니다.'
       : '이전 선택이 복사되었습니다. 현재 선택을 공유하려면 다시 복사하세요.';
   } catch {
     if (link !== selectionLink()) return;
@@ -133,6 +152,15 @@ function updateChecklist() {
   const total = visible.length;
   const checked = visible.filter(input => input.checked).length;
   status.textContent = `${checked} / ${total} 확인`;
+  const selected = new Set(visible);
+  for (const { count, inputs } of dayGroups) {
+    const active = inputs.filter(input => selected.has(input));
+    count.hidden = active.length < 2;
+    if (count.hidden) continue;
+    const done = active.filter(input => input.checked).length;
+    count.textContent = done === active.length ? '모두 확인' : '확인 ' + done + ' / ' + active.length;
+    count.classList.toggle('done', done === active.length);
+  }
   progress.max = total;
   progress.value = checked;
   resetButton.disabled = !checks.some(input => input.checked);
@@ -162,7 +190,10 @@ resetButton.addEventListener('click', () => {
   for (const input of checks) input.checked = false;
   updateChecklist();
 });
-document.querySelector('#print-site').addEventListener('click', () => window.print());
+for (const button of document.querySelectorAll('#print-site, #print-top')) {
+  button.addEventListener('click', () => window.print());
+}
+document.querySelector('.head-actions').hidden = false;
 
 let openedForPrint = [];
 window.addEventListener('beforeprint', () => {
@@ -203,15 +234,6 @@ function openLinkedSection() {
 window.addEventListener('hashchange', openLinkedSection);
 document.addEventListener('click', event => {
   const link = event.target.closest('a[href^="#"]');
-  if (link?.dataset.pickStage && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
-    event.preventDefault();
-    stageOptions.find(input => input.value === link.dataset.pickStage).checked = true;
-    showSelection();
-    if (window.location.hash !== '#work-picker') window.location.hash = 'work-picker';
-    document.querySelector('#work-picker-title').focus({ preventScroll: true });
-    workPicker.scrollIntoView({ block: 'start' });
-    return;
-  }
   if (link && link.hash === window.location.hash) openLinkedSection();
 });
 workPicker.hidden = false;
