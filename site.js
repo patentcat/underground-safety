@@ -1336,6 +1336,199 @@ const fieldDesk = (() => {
     return '<svg class="field-art" role="img" aria-label="'+title+' 모범 배치 개념도. 번호별 설명은 점검표에 있습니다." viewBox="0 0 560 300">'+art+
       points.map(([x,y],i)=>'<g data-dot="'+i+'">'+c(x,y,15,color,white,3)+t(x,y+5,i+1,white,16)+'</g>').join('')+'</svg>';
   }
+  // The two panels use a common projection. Each observation retains its own report reference.
+  const debrief={
+    space:['맨홀 진입 전','방호를 먼저 설치하고 출입설비와 측정 기록을 함께 확인합니다.','개구부·사다리·기록을 서로 다른 보고에서 모았습니다. 환기가 작동해도 측정과 구조 준비를 생략할 수 없습니다.',
+      ['개구부 방호','맨홀 개구부 주변의 접근 통제가 미흡했습니다.','발을 헛디디거나 통행인이 추락할 수 있습니다.','개방 전에 작업구역을 확보하고 견고한 추락 방호와 통제 출입구를 설치합니다. 보행로를 따로 둡니다.','09.16 · 2쪽','접근 통제 미흡','방호 울타리',[124,154,124,154]],
+      ['승강설비','고정 사다리를 철거하고 이동식 사다리를 고정하지 않았습니다.','내려갈 때 사다리가 밀릴 수 있습니다.','승인된 승강설비를 고정하고 상·하단 지지와 미끄럼 방지를 확인합니다. 필요한 추락·구조 장비를 갖춥니다.','09.03 · 4~5쪽','사다리 미고정','고정·지지 확인',[301,162,301,162]],
+      ['측정과 구조','맨홀 가스 측정 기록이 빠졌고 자급식 호흡기구도 없었습니다.','진입 가능 여부를 검증하기 어렵고 구조가 늦어집니다.','측정자·위치·시각·수치와 판정을 현장에 기록합니다. 적합한 구조용 호흡보호구와 회수장치를 준비하고 감시인을 배치합니다.','09.22 · 3~4쪽','기록·호흡기구 누락','기록·구조 준비',[485,149,485,149]]],
+    truck:['정차 후 지지장치 전개','차량을 먼저 움직이지 않게 한 다음 지지장치를 조작합니다.','차량 고정과 지지장치 전개는 서로 다른 시점입니다. 지지력·반력과 실제 전개 조건을 확인해야 합니다.',
+      ['구름 방지','작업차량에 고임목을 설치하지 않았습니다.','정차한 차량이 작업자 쪽으로 밀릴 수 있습니다.','주차제동 후 규격 고임목을 전 바퀴 앞뒤에 밀착합니다. 운전석 반대쪽 바퀴까지 확인합니다.','09.09 · 4~5쪽','고임목 없음','전 바퀴 앞뒤 고정',[189,208,189,208]],
+      ['지반과 받침','연약지반에서 아웃트리거 받침이 미흡했습니다.','잭이 침하하면 차체가 기울어집니다.','지반·단부 이격을 검토하고 적합한 받침판에 중심을 맞춥니다. 지면과 전면 접촉, 수평과 침하를 확인합니다.','09.09 · 4~5쪽','받침판 미흡','지반 검토·전면 밀착',[478,177,478,177]],
+      ['조작 순서','고임목 설치와 아웃트리거 전개를 동시에 했습니다.','바퀴와 지지장치 사이에서 손발이 끼일 수 있습니다.','고임목 설치 완료와 인원 이탈을 확인한 뒤 2인 1조로 전개합니다. 조작 전후 신호를 맞추고 인터록을 확인합니다.','09.29 · 5~6쪽','동시 조작','고정 후 전개',[334,87,334,87]]],
+    lift:['인양 직전 · 훅과 슬링','해지장치가 닫히는지 확인하고 손상된 용구는 인양 전에 격리합니다.','9월 28일 보고의 훅 개방 고정과 조치 후 사진을 참고했습니다. 슬링과 계획서 사례는 별도 지적이며 그림은 무부하 점검 상태입니다.',
+      ['안전걸쇠','크레인 훅의 해지장치가 열린 채 고정돼 있었습니다.','줄이 느슨해지면 연결구가 훅에서 이탈할 수 있습니다.','사용을 중지하고 임의 고정을 해소한 뒤 정상 복귀와 완전 닫힘을 확인합니다. 결함 장비는 수리·확인 전 사용하지 않습니다.','09.28 · 3~4쪽','열린 채 고정','완전 닫힘·복귀',[172,119,172,119]],
+      ['슬링벨트','관로 굴착·포설 현장에서 찢어진 슬링벨트를 사용했습니다.','손상이 확대되면 하중이 낙하할 수 있습니다.','손상품은 표시 후 격리합니다. 대체품의 태그·허용하중과 실제 걸이법, 각도·모서리 보호를 다시 확인합니다.','09.10 · 11~12쪽','찢어진 섬유','교체품·태그 대조',[324,166,324,166]],
+      ['계획과 현물','작업계획서와 실제 장비·중량물·계획도가 달랐습니다.','계산한 허용하중과 실제 조건이 달라집니다.','품목·중량·장비·반경·체결 방법과 이동 경로를 현물과 맞춥니다. 변경 시 재검토·승인 후 작업자에게 공유합니다.','09.28 · 3~4쪽','계획·현물 불일치','변경 검토·일치',[508,40,508,40]]],
+    dig:['관로 터파기 · 굴착기 주변','교통신호수와 굴착기 유도자를 구분하고 장비 반경과 굴착 가장자리를 비웁니다.','9월 5일 촬영분은 9월 4~6일 합본에 실렸습니다. 9월 9일 보고의 버킷 안전핀 시정 전후도 함께 재현했습니다.',
+      ['장비 유도','중장비별 유도자가 없고 작업반경 통제가 미흡했습니다.','장비가 회전하거나 후진할 때 사람이 부딪힐 수 있습니다.','작업반경을 구획하고 장비별 유도자를 시야가 확보된 안전한 위치에 둡니다. 신호가 끊기면 즉시 정지합니다.','09.04~06 · 6~7쪽','유도·통제 미흡','반경 밖 전담 유도',[87,158,87,158]],
+      ['버킷 체결','굴착기 버킷에 안전핀이 설치되지 않았습니다.','작업 중 부착물이 이탈할 수 있습니다.','안전한 정지 상태에서 해당 형식의 잠금장치와 안전핀 체결을 제조사 절차로 확인합니다. 이상이 있으면 사용을 보류합니다.','09.09 · 6~7쪽','안전핀 누락','잠금·핀 체결',[426,124,426,124]],
+      ['굴착 가장자리','굴착부 근처에 낙하할 수 있는 물건이 놓여 있었습니다.','공구와 자재가 아래 작업자를 덮칠 수 있습니다.','가장자리를 비우고 공구·토사·자재를 분리 보관합니다. 추락·낙하 방호와 흙막이, 배수를 함께 점검합니다.','09.14 · 5~6쪽','단부에 공구 방치','단부 비움·방호',[467,207,467,207]]],
+    pull:['포설 준비 · 드럼 대기와 전력구 출입','대기 드럼의 구름을 막고 전력구 출입 전 보호구와 통로를 확인합니다.','대기 중인 드럼과 구동 전 전력구를 따로 그렸습니다. 포설대에 안착한 후에는 축 고정·제동을 확인하고 풀링 전 전 구간에서 철수합니다.',
+      ['드럼 보관','케이블 드럼이 구르지 않도록 하는 조치가 미흡했습니다.','드럼이 굴러 협착되거나 케이블이 손상될 수 있습니다.','안정된 지면에 드럼을 세우고 측판이 앞뒤로 구르지 않도록 적합한 고임·고정장치를 설치합니다. 권선부에 직접 고정하지 않습니다.','09.08 · 4~5쪽','구름 방지 없음','측판부 구름 방지',[143,197,143,197]],
+      ['출입 전 보호구','안전모를 쓰지 않은 작업자와 방염복 미착용자가 있었습니다.','낙하물과 전기작업 중 화상 위험이 커집니다.','작업자별 지급과 착용을 확인합니다. 안전모 턱끈과 방염복 상·하의 등 해당 보호구를 갖춘 뒤 출입 절차를 밟습니다.','09.08 · 4~5쪽','보호구 누락','지급·착용 확인',[329,96,329,96]],
+      ['전력구 통로','전력구 내부 작업공간의 정리정돈이 미흡했습니다.','비상시 대피와 구조에 지장이 생깁니다.','공구와 자재를 통로 밖에 정리하고 퇴로를 확보합니다. 풀링 전에는 맨홀·전력구 내부 전원 퇴거를 확인합니다.','09.30 · 8·10쪽','이동로 장애물','통로 확보·퇴거',[493,205,493,205]]],
+    electric:['지중케이블 작업 · 대상 확인과 방호','대상 케이블을 확정하고 정전·방호와 보호구를 확인하기 전 절단하지 않습니다.','9월 3일 보고의 서로 다른 확인 지점을 모았습니다. 상추적은 대상 식별 절차입니다. 정전 확인과 검전·접지는 별도로 시행합니다.',
+      ['대상 판별','지중케이블 절단 시 상추적판별기를 사용하지 않았습니다.','다른 회선을 절단하면 감전과 정전으로 이어질 수 있습니다.','판별 장비를 확보하고 승인된 절차로 도면·회선·양단과 대상을 대조합니다. 대상이 불명확하면 절단을 보류합니다.','09.03 · 4~5쪽','상추적 미실시','대상 교차 확인',[49,145,49,145]],
+      ['접속점 방호','공사용 개폐기 엘보 접속점의 절연방호가 누락됐습니다.','접근 중 충전부에 접촉할 위험이 있습니다.','권한 있는 작업자가 전원 상태와 작업 범위를 확인한 뒤 해당 전압·설비용 방호를 적용합니다. 접근한계와 통제를 유지합니다.','09.03 · 4·6쪽','엘보 방호 누락','접속점 방호 확인',[370,169,370,169]],
+      ['방염복','맨홀 내 케이블 작업자가 방염복을 착용하지 않았습니다.','아크 발생 시 화상 피해가 커질 수 있습니다.','작업 전 방염복과 작업별 보안면·절연장갑 등 보호구의 등급·손상·착용 상태를 확인합니다. 밀폐공간 출입 절차도 적용합니다.','09.03 · 4~5쪽','방염복 미착용','작업별 보호구',[524,166,524,166]]],
+    traffic:['도로 작업 · 사람과 차량 분리','양방향 통제가 필요한 구간에서 양 끝의 신호와 보행자 동선을 함께 확인합니다.','신호수 위치와 통제 거리는 승인된 교통처리계획을 따릅니다. 그림은 서로 다른 현장의 지적을 한 구간에 재구성한 예시입니다.',
+      ['신호수 배치','양방향 통제가 필요한 구간에서 한쪽에만 신호수를 배치했습니다.','반대편에서 들어오는 차량과 신호가 충돌할 수 있습니다.','승인 계획에 맞춰 양 끝에 신호수를 배치하고 교신·정지 신호를 시험합니다. 안전한 대기 위치와 대피로를 확보합니다.','09.29 · 5~6쪽','한쪽만 배치','양 끝 교신 확인',[434,76,434,76]],
+      ['보행자 횡단부','보도에 놓인 바이패스케이블에 보행자 보호덮개가 없었습니다.','보행자가 걸려 넘어지거나 케이블이 손상될 수 있습니다.','우선 보행 동선과 분리합니다. 불가피한 횡단은 승인된 적합한 방호 덮개·경사부와 안내를 설치하고 우회로를 유지합니다.','09.03 · 4·6쪽','케이블 노출','횡단부 방호',[331,213,331,213]],
+      ['작업자 통로','작업자 이동 구간에 자재와 공구가 방치됐습니다.','작업자가 장애물을 피해 차량 쪽으로 나갈 수 있습니다.','지정 보관구역으로 옮기고 통로를 비웁니다. 양방향에서 끊김과 단차를 확인한 후 통제를 조정합니다.','09.14 · 3~4쪽','통로 적치','통로 분리·정돈',[133,200,133,200]]]
+  };
+
+  // Layered SVG twins. Inspection notes are separate from the illustrative geometry.
+  function twin(k,ok,print=false){
+    const data=debrief[k],points=data.slice(3),id='cmp'+k+(ok?'y':'n')+(print?'p':'');
+    const ink='#1c3449',dark='#102a3d',steel='#728aa0',light='#d7e4ed',wh='#fff',red='#c23225',blue='#236db1',cyan='#55bad7',amber='#ffbe31',orange='#f27229',teal='#08695c',tone=ok?teal:red;
+    const paint=name=>'url(#'+id+name+')';
+    const colors={metal:['#dbe8f1','#95acc2','#688297'],cab:['#f9fcff','#d8e8f4','#acc2d5'],rubber:['#425364','#283747','#112031'],glass:['#b1e2ec','#5087a3','#295972'],gold:['#ffe483','#ffb62a','#d4790b'],coat:['#479dd2','#1963ac','#124280'],road:['#e8eff5','#dce5ed','#c4d2df'],dirt:['#edce9e','#d9b281','#b28964'],wood:['#f9db9c','#d8a85d','#ad733e']};
+    let defs=Object.entries(colors).map(([name,cs])=>'<linearGradient id="'+id+name+'" x1="0" y1="0" x2="0.16" y2="1">'+cs.map((cc,i)=>'<stop offset="'+(i/2)+'" stop-color="'+cc+'"/>').join('')+'</linearGradient>').join('');
+    const r=(x,y,w,h,f,rad=3,s=ink,sw=1.7)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+f+'" rx="'+rad+'" stroke="'+s+'" stroke-width="'+sw+'"/>';
+    const p=(path,f='none',s=ink,w=2,d='')=>'<path d="'+path+'" stroke="'+s+'" fill="'+f+'" stroke-width="'+w+'" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="'+d+'"/>';
+    const l=(path,s=ink,w=2,d='')=>p(path,'none',s,w,d);
+    const e=(x,y,a,b,f,s='none',w=1.5)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+a+'" ry="'+b+'" fill="'+f+'" stroke="'+s+'" stroke-width="'+w+'"/>';
+    const c=(x,y,a,f,s=ink,w=1.8)=>e(x,y,a,a,f,s,w);
+    const g=(x,y,body,scale=1,angle=0)=>'<g transform="translate('+x+' '+y+') rotate('+angle+') scale('+scale+')">'+body+'</g>';
+    const txt=(x,y,str,size=12,f=ink)=>'<text x="'+x+'" y="'+y+'" fill="'+f+'" text-anchor="middle" font-size="'+size+'" font-weight="800">'+str+'</text>';
+    const plate=(x,y,w,str,bg=ink)=>g(x,y,r(-w/2,-10,w,21,bg,4,wh,1)+txt(0,5,str,12,wh));
+    const rep=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+    const shadow=(x,y,w,h=6)=>e(x,y,w,h,'#193c5528');
+    const cone=(x,y,s=1)=>g(x,y,shadow(2,1,17,4)+r(-14,-4,28,6,ink,2)+p('M-10 -4L-2 -33H2L10 -4Z',orange,ink,1.3)+p('M-7 -13L-5 -19H5L7 -13Z',wh,'none')+l('M-2 -30L-7 -8','#ffb583',1.6),s);
+    const stripe=(x,y,w,h=9)=>g(x,y,r(0,0,w,h,amber,1,ink,1.2)+rep(Math.floor((w-3)/15),i=>p('M'+(i*15+2)+' '+h+'l5 -'+h+'h7l-5 '+h+'Z',ink,'none')));
+    const fence=(x,y,w,h=53)=>g(x,y,r(0,-h,w,h,'#fff9ea38',1,ink,2)+rep(Math.floor(w/15),i=>l('M'+(8+i*15)+' -'+(h-4)+'v'+(h-8),steel,1.5))+stripe(0,-h,w)+stripe(0,-10,w)+[0,w].map(a=>r(a-2,-h-6,4,h+8,amber,1)+r(a-8,0,16,4,ink,1)).join(''));
+    const lightBlue=paint('cab'),gold=paint('gold'),metal=paint('metal'),rubber=paint('rubber');
+    const hat=g(0,-87,p('M-13 0Q-13 -15 0 -15Q13 -15 13 0Z',gold)+l('M-16 0H16',ink,4)+l('M-15 -1h30',amber,2)+l('M-4 -11v8M4 -11v8','#f4a41d',1.5));
+    function person(x,y,s=1,mode='signal'){
+      const miss=mode==='missing'||mode==='casual',full=mode==='gear',signal=mode==='signal'||mode==='guide';
+      const cloth=miss?'#9c9d9e':paint('coat');
+      let v=shadow(0,0,27,5)+p('M-14 -42h28l4 35H6L0 -31 -5 -7H-17Z',cloth)+l('M-11 -6l-7 1m30 -1h7',dark,8)+
+        p('M-13 -70L-25 -54l4 18 8 -2 -2 -14 6 -7M12 -70l10 14 5 -14 7 3 -9 24 -15 -10',cloth)+
+        c(-19,-34,4,amber)+c(31,-71,4,amber)+r(-15,-71,31,34,cloth,6)+
+        (signal?p('M-14 -69l8 -2 7 17 6 -17 8 3 1 29H-15Z','#ff812b')+l('M-9 -70l6 18m12 -17L3 -52M-13 -46H14','#f4ffab',5):l('M-13 -50H13M0 -68v30','#c6d6df',2))+
+        c(0,-83,12,'#e2ac77')+p('M-10 -86v7l6 6h7l7 -6v-7','none',ink,1.8)+
+        (mode==='missing'?p('M-11 -84q-2 -16 15 -11q9 1 7 10l-8 -3 -6 5Z',ink):hat)+
+        (full?r(-13,-85,26,18,'#82cae3',5)+l('M-7 -82l7 11M0 -82l6 8',wh,1.6)+l('M-12 -29h8m10 0h8','#cfdfeb',3):'')+
+        (mode==='signal'?l('M32 -75l6 -21',red,7)+l('M34 -81l4 -15','#ff9b5b',3):r(24,-86,13,18,ink)+r(26,-84,9,6,'#9eddc9',1)+l('M25 -87v-8',ink,3));
+      return g(x,y,v,s);
+    }
+    const toolbox=(x,y,s=1)=>g(x,y,shadow(0,9,32)+r(-24,-14,48,23,orange)+r(-26,-15,52,9,'#e16324')+l('M-9 -15v-5h18v5',ink,4)+r(-17,-8,6,7,metal,1)+r(11,-8,6,7,metal,1),s);
+    const tool=(x,y,s=1)=>g(x,y,l('M-19 0h36',ink,7)+l('M-19 0h36',steel,4)+r(10,-8,13,17,metal,2)+l('M-17 0h15',amber,7),s,-21);
+    const hill=()=>p('M0 60L44 33l30 17 48 -21 64 28 81 -16 43 17 43 -25 49 18 46 -36 112 47v25H0Z','#d2e3ec','none')+rep(11,i=>g(4+i*52,65,r(0,-19-i%3*7,38,33+i%3*7,'#ccdbe5',1,'#bccfdb',.9)+rep(4,j=>r(4+j*8,-14-i%3*7,5,7,'#ebf3f8',0,'none'))))+l('M0 77H560','#b6cad8',3)+p('M0 80H560V268H0Z',paint('road'),'none')+l('M0 227H560M1 114H559','#f7fafc',3,'29 18');
+    let art=hill();
+    if(k==='space'){
+      art+=l('M0 98L137 81H550',wh,6)+l('M0 107L137 90H560','#acbfcf',2)+
+        fence(141,124,182,45)+shadow(240,183,134,48)+
+        e(238,165,102,43,'#748395',ink,3)+e(238,161,95,39,'#c5d2d5',ink,2)+e(238,161,85,33,'#112c40',ink,2)+
+        p('M159 173q82 -49 158 0l-6 5q-68 -38 -146 0Z','#3b5161','none')+
+        e(77,201,51,20,steel,ink,2)+e(77,197,50,19,metal,ink,2)+e(77,197,36,14,'none',ink)+
+        rep(5,i=>l('M'+(57+i*10)+' 187v20',steel,2))+
+        g(0,0,r(20,104,70,47,gold,7)+c(49,127,20,light)+rep(6,i=>l('M49 127l'+(17*Math.cos(i*Math.PI/3))+' '+(17*Math.sin(i*Math.PI/3)),steel,6))+c(49,127,5,ink)+
+        l('M91 126C141 126 186 132 198 174',ink,23)+l('M91 126C141 126 186 132 198 174',cyan,19)+l('M91 126C141 126 186 132 198 174','#2471aa',18,'2 5'))+
+        g(265,164,l('M-13 -66v93M13 -66v93',ink,6)+l('M-13 -66v93M13 -66v93',metal,3)+rep(7,i=>l('M-12 '+(i*13-60)+'h25','#acbccc',4))+(ok?r(-21,-10,17,12,gold,2)+r(5,-10,17,12,gold,2)+l('M-22 -3l-9 -11M23 -3l11 -12',ink,3):''),1,ok?6:26)+
+        (ok?l('M139 202L219 26L322 203M219 26L241 118',dark,9)+l('M139 202L219 26L322 203M219 26L241 118',amber,5)+
+        r(206,18,25,15,gold)+c(220,38,6,steel)+l('M220 42V168',dark,3)+r(156,108,28,30,metal)+c(170,122,9,rubber)+l('M170 122h-24v12',ink,4)+
+        fence(115,220,129,47)+fence(282,220,67,47)+r(243,173,39,49,light,3,ink,2)+stripe(243,175,39,7)+stripe(243,211,39,7)+c(274,196,3,ink)+p('M323 123L350 172V220L323 172Z','#fff9ea38',ink,3)+l('M323 125l27 48M323 164l27 48',amber,6)+p('M141 124l-26 49v47l26 -50Z','#f9dea33b',ink,3)+l('M141 124l-26 49M141 165l-26 49',amber,5):cone(124,214)+cone(341,203))+
+        person(404,169,.97,'watch')+r(441,49,86,90,lightBlue,5)+r(447,55,74,77,wh)+r(467,48,31,11,metal)+txt(484,77,'측정 기록',12)+
+        rep(3,i=>g(452,88+i*16,r(0,-5,9,9,wh,1,steel,1)+l('M15 0H63',steel,1.3)+(ok?l('M1 -2l4 4 7 -9',teal,2.5)+l('M17 -3h33',blue,2.5):'')))+
+        (ok?r(432,172,82,51,'#176798',7)+l('M458 172v-6h30v6',ink,5)+r(442,182,16,34,metal,7)+r(451,177,5,5,amber)+l('M457 183q18 -16 27 5',ink,3)+p('M475 191q13 -13 22 0l-2 16 -16 2Z','#b4dbe6')+c(484,204,5,rubber):r(433,178,81,43,'#fbe5e2',5,red,1)+txt(474,205,'미비치',14,red))+
+        cone(22,216,.84)+cone(535,224,.93);
+    }
+    if(k==='truck'){
+      const wheel=x=>g(x,171,c(0,0,32,rubber)+c(0,0,24,'#404c56')+c(0,0,18,metal)+c(0,0,8,ink)+rep(8,i=>c(13*Math.sin(i*Math.PI/4),13*Math.cos(i*Math.PI/4),2,light,ink,.65))+
+        (ok?p('M-51 32h31v-15h-7ZM51 32H20v-15h7Z',gold)+l('M-48 31h27M22 31h27',ink,2):''));
+      art+=p('M0 183L560 163V268H0Z',paint('dirt'),'none')+rep(31,i=>e(i*19,192+i%5*9,5,1.3,'#bca07c'))+
+        shadow(248,204,211,13)+r(91,122,352,38,blue)+r(74,145,364,20,rubber)+r(206,98,238,37,lightBlue)+stripe(205,132,233)+
+        p('M58 157v-48L90 63h105v93Z',lightBlue)+p('M70 111l26 -40h78v40Z',paint('glass'))+l('M112 72v37M174 111v32h-45',ink,2)+
+        r(146,118,19,5,rubber)+r(54,149,30,13,metal)+r(62,126,23,11,gold)+r(102,54,51,9,amber)+r(205,62,54,58,metal)+
+        l('M231 77H416',ink,25)+l('M231 77H416',gold,20)+c(231,77,14,steel)+l('M239 98l64 -19',ink,7)+l('M239 98l64 -19',metal,4)+
+        [122,316].map(wheel).join('')+
+        r(374,130,91,21,metal)+r(397,128,56,9,ink)+r(426,106,27,59,gold)+stripe(426,118,27,13)+stripe(426,143,27,13)+
+        r(431,166,17,29,metal)+r(416,191,46,11,rubber)+
+        (ok?r(394,201,91,12,'#ba8042',2)+r(397,201,84,4,'#ffd69c',1)+l('M401 216h77',teal,3):p('M405 201q35 14 68 -1l-8 11 -50 1Z','#825b3f','#a5764b',2)+l('M405 209l-14 4 -5 6m87 -9 16 5',ink,1.8))+
+        plate(339,39,ok?109:97,ok?'다음 · 전개':'전개 중',tone)+plate(146,39,112,ok?'먼저 · 고정':'설치 중',tone)+
+        (ok?l('M215 37h66m-9 -6 9 6 -9 6',tone,3):l('M237 30l15 15m-15 0 15 -15',red,5))+person(505,179,.94,'guide')+cone(43,219)+cone(523,224);
+    }
+
+    if(k==='lift'){
+      art=r(0,0,560,270,'#eef3f8',0,'none')+rep(24,i=>l('M'+(i*25)+' 0V240','#dce7f1',.8))+rep(10,i=>l('M0 '+i*25+'h560','#dce7f1',.8))+
+        l('M199 17V226M393 17V226','#a0b9cb',1.4,'5 5')+
+        g(90,21,l('M-18 -25v32M18 -25V7',ink,7)+r(-45,0,90,47,gold,11)+stripe(-39,12,78,16)+
+        c(-30,37,4,metal)+c(30,37,4,metal)+r(-17,46,34,18,rubber)+
+        p('M-9 63Q-6 81 -27 89C-73 109 -60 175 -9 179Q44 184 53 121L56 97L43 107Q27 146 4 148C-17 151 -33 126 -12 112Q18 95 10 64Z',gold,ink,3)+
+        l('M-42 120q-8 43 30 49','#fff0a2',4)+
+        (ok?p('M8 78l45 23 -5 9L4 90Z',metal,ink,2.4):p('M6 78l11 2 -17 46 -9 -5Z',metal)+l('M-9 104l17 5m-20 1 17 5',red,5))+
+        c(7,83,6,metal)+c(7,83,2,ink)+
+        (ok?l('M44 91l6 6 12 -14',teal,4):l('M28 77l12 13m-12 0 13 -13',red,4)))+
+        g(286,21,
+          p('M-28 86C-63 -3 46 -6 29 73L18 110H-21ZM-11 73C-24 26 20 22 10 68L3 85H-7Z','#f2b331',ink,2.6)+
+          r(-27,86,54,121,'#f6b84a',4)+
+          rep(8,i=>l('M'+(-21+i*6)+' 88v114','#bf8037',1.4,'3 3'))+
+          p('M-22 93l43 73M22 93l-43 73M-22 93h44v73h-44Z','none','#693e26',2,'4 3')+
+          (ok?r(11,94,52,43,wh,2,blue)+r(12,95,50,14,blue,1,blue)+txt(37,106,'WLL',11,wh)+l('M18 117H56M18 123H55M18 129H40',steel,2):p('M28 112L-3 124l11 5 -11 12 32 -8Z','#f0f5fa','#aa241d',2)+rep(5,i=>l('M'+(7+i*4)+' '+(118-i)+'l-5 9','#793e16',2))))+
+        g(408,41,r(0,0,134,163,metal,7)+r(6,7,122,150,wh)+r(38,-3,54,16,steel)+txt(67,35,'인양 계획',15)+
+        ['품목 · 중량','반경 · 장비','체결 · 동선'].map((v,i)=>g(14,56+i*26,r(0,-9,13,13,wh,2,steel,1)+txt(62,3,v,12)+(ok?l('M2 -3l4 5 10 -13',teal,3):l('M1 -8l10 10m-10 0 10 -10',red,2.7)))).join('')+
+        l('M17 128h93m-93 8h41',steel,2))+
+        plate(96,216,113,'훅 입구 확대')+plate(293,215,117,'벨트 가장자리')+plate(475,215,107,'현물 대조');
+    }
+    if(k==='dig'){
+      art+=p('M0 149h560v110H0Z',paint('dirt'),'none')+p('M220 213l118 -22 222 1v73H217Z','#815f48')+
+        p('M223 212l110 -16v67H224Z',metal)+rep(5,i=>l('M'+(242+i*18)+' '+(211-i*2.6)+'v57',ink,3))+
+        p('M335 196h225v80H335Z','#6b523d')+rep(9,i=>l('M'+(340+i*26)+' 197v66','#957557',5))+
+        g(102,13,r(16,107,181,43,rubber,21)+r(26,113,160,30,steel,15)+rep(6,i=>c(44+25*i,128,10,metal))+
+        r(8,63,135,47,gold,11)+r(77,24,53,64,metal,5)+r(83,31,40,47,paint('glass'))+r(19,74,48,23,rubber)+rep(6,i=>l('M'+(25+7*i)+' 78v14',steel,2))+
+        l('M130 77L200 8L277 100',ink,22)+l('M130 77L200 8L277 100',gold,17)+c(200,8,8,metal)+c(131,77,6,metal)+
+        l('M159 83L205 28l48 71',ink,7)+l('M159 83L205 28l48 71',metal,4)+r(262,92,38,16,steel,4)+
+        p('M265 104l-17 26 8 15 62 -2 -9 -7 -17 -32Z',metal)+c(278,101,6,rubber)+
+        (ok?l('M273 101h19',amber,5)+c(291,101,3,wh):''),.92)+
+        g(483,69,c(0,0,53,wh,ink,2)+r(-39,-21,78,44,metal,9)+r(-16,-32,32,65,steel,6)+c(0,0,14,rubber)+
+        (ok?r(-30,-5,60,11,gold)+l('M25 -11v24',ink,3)+c(25,-12,5,amber):c(0,0,7,'#111c27'))+txt(0,47,'핀 확대',11))+
+        l('M369 106L432 81',ink,1.5,'4 3')+
+        (ok?person(51,163,.92,'guide')+cone(95,167)+cone(306,171,.85)+fence(328,201,197,33)+toolbox(50,215,.7):
+        r(26,84,65,74,'#ffeddf',9,red,2)+txt(59,118,'유도자',13,red)+txt(59,137,'미배치',13,red)+tool(443,184,1.1)+toolbox(508,173,.82))+
+        l('M103 156Q113 5 270 5Q360 0 418 126',tone,2,'6 5')+plate(219,214,98,'굴착 단부');
+    }
+    if(k==='pull'){
+      art=r(0,0,560,264,'#e6edf2',0,'none')+r(0,109,269,139,'#c9c9bd',0,'none')+rep(24,i=>shadow((i*67)%255,119+(i*29)%110,6,1.5))+
+        r(269,0,291,237,'#435568',0,'none')+p('M270 232L361 98H477L560 232Z','#939faa','none')+
+        rep(4,i=>g(0,0,p('M269 '+(54+i*34)+'L362 '+(74+i*9)+'H475L560 '+(54+i*34),'none',dark,11)+p('M269 '+(53+i*34)+'L362 '+(73+i*9)+'H475L560 '+(53+i*34),'none',steel,3)))+
+        rep(4,i=>r(385+i*6,10+i*16,64-i*12,6,wh,3,'none'))+
+        g(109,122,shadow(15,68,104,10)+e(58,0,49,71,paint('wood'),ink,2)+r(1,-53,63,106,ink)+rep(11,i=>l('M'+(2+i*6)+' -52q-14 53 0 104','#596a7b',4))+
+        e(0,0,54,71,paint('wood'),ink,2)+e(-5,0,49,67,'#dfba77',ink,2)+rep(7,i=>l('M'+(-41+i*12)+' -42v86','#bd8e51',1.6))+
+        e(-4,0,22,26,metal,ink,2)+e(-4,0,12,15,rubber,ink,2)+rep(6,i=>c(-4+17*Math.cos(i*Math.PI/3),21*Math.sin(i*Math.PI/3),2,light,ink,1))+
+        (ok?p('M-79 70h45V48l-9 -8ZM78 70H34V48l8 -8ZM130 70h-39V49l9 -9Z',gold):l('M-60 84h-31m8 -5l-8 5 8 5M58 84h43m-8 -5l8 5 -8 5',red,3)))+
+        person(372,196,1.04,ok?'gear':'missing')+
+        (ok?l('M410 225l23 -85m-14 12 14 -12 10 20',wh,5)+r(491,119,56,6,lightBlue)+toolbox(517,112,.67):toolbox(443,183)+tool(394,215)+l('M521 148Q429 168 453 213T384 198Q383 169 444 225',ink,4))+
+        plate(129,24,115,'대기 드럼')+plate(424,23,145,'전력구 · 구동 전');
+    }
+
+    if(k==='electric'){
+      art=r(0,0,560,260,'#edf3f7',0,'none')+
+        r(10,24,186,201,lightBlue,8)+r(203,24,201,201,metal,8)+r(414,24,135,201,lightBlue,8)+
+        plate(102,42,133,'절단 전 식별')+plate(304,42,135,'개폐기 접속부')+plate(481,42,94,'전기작업')+
+        rep(3,i=>g(0,i*27,l('M23 77H181',ink,20)+l('M23 73H181','#68798b',4)+r(35,67,9,20,[orange,wh,blue][i],1)))+
+        (ok?g(127,158,r(-61,-4,63,55,ink,7)+r(-53,3,47,23,'#b5e5df')+txt(-29,19,'대조',12,teal)+c(-32,37,6,amber)+l('M1 26q42 26 35 -13',ink,4)+r(26,-5,19,25,metal,5)+c(36,-7,13,amber)+c(36,-7,7,lightBlue)+c(36,-7,4,ink)):
+        r(42,162,122,47,'#fff3ee',6,red)+txt(103,191,'판별기 미보유',14,red))+
+        r(216,61,176,149,rubber,8)+rep(3,i=>g(248+i*56,108,l('M0 9v80',dark,16)+l('M-3 12v76',steel,3)+c(0,0,21,steel,ink,3)+r(-9,-6,18,38,ink)+c(0,-1,13,ink,light,1)+
+        (ok?r(-20,-21,40,50,'#e4833d',9)+r(-15,21,30,12,gold,4)+l('M-13 -12v30','#ffc471',4):c(0,-1,7,steel))))+
+        (ok?txt(304,191,'방호 상태 확인',12,wh):txt(304,191,'미방호',12,'#ffac95'))+
+        person(476,203,1.32,ok?'gear':'casual');
+    }
+    if(k==='traffic'){
+      art=r(0,0,560,244,'#c4d2dd',0,'none')+r(0,16,560,151,'#647689',0,'none')+
+        l('M1 29H559M1 158H559',wh,3)+l('M0 88H560',wh,3,'22 19')+
+        r(0,170,560,68,'#d9e8e9',0,'none')+
+        p('M154 152L208 91H386L440 152Z','#cba779')+fence(206,151,185,36)+
+        rep(6,i=>cone(200+i*40,100,.64))+cone(159,155,.77)+cone(430,156,.77)+cone(180,128,.67)+cone(413,128,.67)+
+        l('M10 67H534m-14 -7 14 7 -14 7M534 44H17l14 -6m-14 6 14 7',wh,3)+
+        person(79,145,.92)+plate(82,26,93,'시점')+plate(482,26,93,'종점')+
+        (ok?person(482,145,.92)+l('M123 27Q278 4 430 27',cyan,2,'5 5'):r(455,70,64,65,'#ffede2',7,red)+txt(487,99,'신호수',13,red)+txt(487,117,'없음',13,red))+
+        l('M283 154v83M293 154v83',ink,7)+
+        (ok?r(263,166,50,70,rubber,4)+stripe(266,175,44,13)+stripe(266,211,44,13)+
+        l('M22 198H241m-9 -7 9 7 -9 7M323 198H534m-9 -7 9 7 -9 7',teal,4):
+        toolbox(170,204)+tool(108,183)+l('M41 209H89m-8 -7 8 7 -8 7',red,4))+
+        txt(425,223,'보행 통로',13,ink);
+    }
+    const flags=points.map(([, , , , ,bad,good,xy],i)=>{
+      const [x,y]=xy.slice(ok?2:0);
+      return '<g data-pin="'+i+'">'+c(x,y,16,tone,wh,3)+txt(x,y+6,i+1,17,wh)+'</g>';
+    }).join('');
+    const caption=points.map((a,i)=>g(7+183*i,248,r(0,-11,178,24,tone,4,'none')+txt(89,6,(i+1)+'  '+a[ok?6:5],13,wh))).join('');
+    const desc=points.map(row=>row[ok?6:5]).join(', ');
+    return '<svg class="cmp-art" viewBox="0 0 560 268" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+safe(data[0]+' · '+(ok?'개선 예시':'기동팀 지적 재현')+' · '+desc)+'"><defs>'+defs+'</defs><rect width="560" height="268" fill="#f6fafc"/>'+art+flags+r(0,235,560,33,wh,0,'none')+caption+'</svg>';
+  }
+
   let scene='space',sceneScope='';
   const marked=new Set();
   const fieldChoices=el('field-choices');
@@ -1347,10 +1540,11 @@ const fieldDesk = (() => {
     el('scenes').style.setProperty('--ink',color);
     fieldChoices.innerHTML=switches(nameMap,scene,'data-scene');
     const links=scene==='lift'?'<a href="#planner">계획서 작성</a>':scene==='space'?'<a href="#confined-details">측정·구조 기준</a>':scene==='dig'||scene==='pull'?'<a href="#inspection">감리 검측표</a>':'';
-    sceneBody.innerHTML='<div class="field-title"><h3>'+title+'　'+sub+'</h3><b id="field-count" aria-live="polite"></b></div>'+
+    sceneBody.innerHTML=comparison()+'<p class="field-stop"><b>중지 조건</b> '+stop+'</p><p class="field-evidence"><b>촬영·기록</b> '+evidence+'</p>'+
+      '<details class="field-checks" open><summary><span>'+title+' · 현장 체크리스트와 배치도</span><b id="field-count" aria-live="polite"></b></summary>'+
       '<div class="field-grid"><div class="field-picture">'+siteDrawing(scene)+'<p>교육용 개념도 · 축척 없음　번호별 설명을 확인하세요.</p></div><div class="field-list">'+
       points.map(([, ,name,body],i)=>'<label data-mark="'+i+'"><b>'+(i+1)+'</b><span><strong>'+name+'</strong> '+body+'</span><input type="checkbox" aria-label="'+name+' 확인" '+(marked.has(scene+i)?'checked':'')+'></label>').join('')+
-      '</div></div><p class="field-stop"><b>중지 조건</b> '+stop+'</p><p class="field-evidence"><b>촬영·기록</b> '+evidence+'</p>'+
+      '</div></div></details>'+
       '<div class="field-end"><span>근거　'+source+'</span><a href="#task-'+code+'">일정표 '+code+'</a>'+links+'<button id="field-clear" type="button" class="button">이 장면 초기화</button></div>';
     countField();
   };
@@ -1363,11 +1557,12 @@ const fieldDesk = (() => {
   }
   function sceneContent(){
     const [title,sub,,source,stop,evidence,,...points]=scenes[scene];
-    const heading='100점 현장 예시 · '+title;
-    printOnly('<h1>'+heading+'<small>교육용 · 축척 없음</small></h1><h2>'+sub+'</h2>'+siteDrawing(scene)+
-      points.map(([, ,name,body],i)=>'<p class="field-paper">'+(marked.has(scene+i)?'☑':'□')+' <b>'+(i+1)+'　'+name+'</b>　'+body+'</p>').join('')+
+    const heading='지적 사례와 개선 예시 · '+title;
+    printOnly('<h1>'+heading+'<small>교육용 재현 그림 · 축척 없음</small></h1>'+comparison(true)+
       '<p class="record-hold"><b>중지 조건</b>　'+stop+'</p><p><b>촬영·기록</b>　'+evidence+'</p>'+
-      '<p>근거　'+source+'　모범 사례입니다. 확인 개수는 공식 점수나 작업 승인을 의미하지 않습니다.</p>'+
+      '<h3>작업 전 확인 · '+sub+'</h3>'+
+      points.map(([, ,name,body],i)=>'<p class="cmp-paper">'+(marked.has(scene+i)?'☑':'□')+' <b>'+name+'</b>　'+body+'</p>').join('')+
+      '<p>근거　'+source+'　사례를 교육용으로 재구성했습니다. 그림과 체크 개수는 공식 점수나 작업 승인을 의미하지 않습니다.</p>'+
       '<div class="signs">현장　　　　　　　　　　 확인일　　　　　　　　　　 확인자　　　　　　　　　　 </div>',heading);
   }
   fieldChoices.onclick=e=>{if(e.target.dataset.scene){scene=e.target.dataset.scene;showField();}};
@@ -1395,6 +1590,48 @@ const fieldDesk = (() => {
     sceneScope=key;
     showField();
   }
+
+  function comparison(print=false) {
+    const [title,lead,note,...rows]=debrief[scene];
+    const panels=[false,true].map(ok=>'<div class="cmp-side '+(ok?'fix':'fault')+'"><div class="cmp-bar"><span>'+(ok?'✓':'×')+'</span>'+(ok?'100점 현장 · 개선 예시':'안전기동팀 · 실제 지적 재현')+'</div>'+twin(scene,ok,print)+'</div>').join('');
+    const table=rows.map(([label,observed,risk,action,source],i)=>
+      '<div class="cmp-line" data-issue="'+i+'"><div class="cmp-key"><b>'+(i+1)+'</b><div><strong>'+label+'</strong><small>'+source+'</small></div></div>'+
+      '<div class="cmp-find"><strong>'+observed+'</strong><span>'+risk+'</span></div><div class="cmp-act">'+action+'</div></div>').join('');
+    return '<div class="cmp"><div class="cmp-top"><h3>'+title+'</h3><span>'+lead+'</span>'+(print?'':'<button type="button" class="button" id="cmp-open">그림 확대</button>')+'</div>'+
+      '<div class="cmp-pair">'+panels+'</div>'+
+      '<div class="cmp-head"><span>확인 위치 · 보고일</span><span>지적 내용과 위험</span><span>현장 개선 방법</span></div>'+table+
+      '<p class="cmp-note"><b>2026년 안전점검기동팀 일일보고 · PDF 쪽수</b>　'+note+'</p></div>';
+  }
+  const detailDialog=document.createElement('dialog');
+  detailDialog.id='cmp-zoom';
+  detailDialog.setAttribute('aria-labelledby','zoom-title');
+  document.body.append(detailDialog);
+  detailDialog.addEventListener('close',()=>{if(!detailDialog.open)detailDialog.replaceChildren();});
+  function enlarge(){
+    detailDialog.innerHTML='<div class="cmp-top"><h3 id="zoom-title">'+debrief[scene][0]+' · 사례 재현</h3><button class="button" type="button" autofocus>닫기</button></div><div class="cmp-zoom-body"></div>';
+    const pair=sceneBody.querySelector('.cmp-pair').cloneNode(true);
+    for(const item of pair.querySelectorAll('[id]'))item.id+='zoom';
+    for(const item of pair.querySelectorAll('[fill],[stroke]'))for(const attr of ['fill','stroke']){
+      const value=item.getAttribute(attr);
+      if(value&&value.startsWith('url(#'))item.setAttribute(attr,value.slice(0,-1)+'zoom)');
+    }
+    detailDialog.querySelector('.cmp-zoom-body').append(pair);
+    detailDialog.querySelector('button').onclick=()=>detailDialog.close();
+    detailDialog.showModal();
+    detailDialog.scrollTop=0;
+  }
+  function highlight(i) {
+    for(const item of sceneBody.querySelectorAll('[data-pin],[data-issue]'))item.classList.toggle('cmp-active',i!==undefined&&(item.dataset.pin??item.dataset.issue)===i);
+  }
+  sceneBody.addEventListener('pointerover',e=>{
+    const item=e.target.closest('[data-pin],[data-issue]');
+    if(item)highlight(item.dataset.pin??item.dataset.issue);
+    else if(e.pointerType==='mouse')highlight();
+  });
+  sceneBody.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')highlight();});
+  sceneBody.addEventListener('click',e=>{
+    if(e.target.closest('#cmp-open'))enlarge();
+  });
   el('lp-jump').onclick=()=>el('lp-output').scrollIntoView({behavior:'instant'});
   let nativePrint=false,planScope='',inspectionScope='';
   function print(native=false){

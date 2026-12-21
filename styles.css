@@ -1136,3 +1136,88 @@ details > :last-child:not(summary) { margin-bottom: 6px; }
   #role-cards .role-extra summary { padding:1mm 0; }
   #role-cards .role-extra small { break-before:avoid; }
 }
+/* Side by side inspection reconstructions */
+.cmp,.cmp-zoom-body { --warn:#ac271d; --pass:#086857; }
+.cmp-top,.cmp-bar,.cmp-key { display:flex; align-items:center; gap:9px; }
+.cmp-top { margin:7px 0; flex-wrap:wrap; }
+.cmp-top h3 { margin:0; color:var(--navy); font-size:17px; }
+.cmp-top>span { font-size:14px; color:#38526b; }
+.cmp-top button { margin-left:auto; min-height:30px; }
+.cmp-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.cmp-side { min-width:0; overflow:hidden; border-radius:7px; border:1px solid var(--edge); background:white; }
+.cmp-side.fault { --edge:#edbab2; --face:#ffefec; --accent:var(--warn); }
+.cmp-side.fix { --edge:#9cd1c6; --face:#e4f6f2; --accent:var(--pass); }
+.cmp-bar { background:var(--face); color:var(--accent); padding:6px 10px; font-size:15px; font-weight:800; line-height:1.3; }
+.cmp-bar span,.cmp-key>b { display:inline-grid; place-items:center; background:var(--accent); color:white; border-radius:50%; width:21px; height:21px; line-height:1; flex:none; }
+.cmp-art { display:block; width:100%; max-height:318px; margin:auto; font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif; }
+.cmp-line,.cmp-head { display:grid; grid-template-columns:minmax(170px,.57fr) minmax(0,1.13fr) minmax(0,1.55fr); align-items:center; gap:12px; padding:6px 10px; border-bottom:1px solid #dce4ec; }
+.cmp-head { font-weight:750; font-size:13px; margin-top:6px; border-top:1px solid #c1cfde; background:#f1f5fa; }
+.cmp-head span:nth-child(2),.cmp-find strong { color:#962518; }
+.cmp-head span:last-child { color:var(--pass); }
+.cmp-key b { --accent:#25496f; font-size:13px; }
+.cmp-key small,.cmp-find span { display:block; color:#4d6176; font-size:13px; }
+.cmp-act { color:#162e40; line-height:1.48; }
+.cmp-note { font-size:12.5px; color:#425771; margin:6px 0; }
+.cmp-active[data-issue] { background:#eef5ff; }
+.cmp-active[data-pin] ellipse { stroke:#ffda50; stroke-width:5px; }
+.field-checks { margin-top:8px; }
+.field-checks summary { border-left:4px solid var(--ink); padding:7px 10px; font-weight:750; color:var(--ink); background:#f1f5fa; cursor:pointer; }
+#field-count { float:right; }
+.field-checks .field-grid { padding:6px 0; }
+#cmp-zoom { width:min(98vw,2000px); max-width:none; max-height:94dvh; padding:0 12px 12px; border:1px solid #bccbdd; border-radius:8px; color:var(--navy); }
+#cmp-zoom .cmp-top { padding:9px 0; position:sticky; top:0; z-index:1; margin:0; background:white; }
+#cmp-zoom::backdrop { background:#101f33b8; }
+#cmp-zoom .cmp-art { max-height:none; }
+#cmp-zoom .cmp-pair { grid-template-columns:1fr; }
+#cmp-zoom .cmp-side { width:min(100%,1350px); margin-inline:auto; }
+@media screen and (min-width:1650px) {
+  #cmp-zoom .cmp-pair { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media screen and (max-width:940px) {
+  .cmp-line,.cmp-head { grid-template-columns:minmax(125px,.6fr) 1fr 1.25fr; gap:8px; font-size:13px; }
+  .cmp-pair { gap:6px; }
+  .cmp-bar { font-size:13px; }
+  .cmp-top { gap:4px 10px; }
+  .cmp-top>span { flex-basis:100%; order:3; font-size:13px; }
+}
+@media screen and (max-width:700px) {
+  .cmp-head { display:none; }
+  .cmp-line { grid-template-columns:1fr; padding:8px 0; gap:4px; }
+  .cmp-key>div { display:flex; align-items:center; justify-content:space-between; flex:1; }
+  .cmp-key>div strong { font-size:14px; }
+  .cmp-find,.cmp-act { padding:4px 6px 4px 9px; border-left:3px solid #e78779; }
+  .cmp-act { border-color:#269d8a; }
+  .cmp-act::before { content:'개선　'; font-weight:750; color:var(--pass); }
+  .cmp-bar { font-size:12px; padding:6px; gap:5px; }
+  .cmp-bar span { width:16px; height:16px; }
+  .cmp-top h3 { font-size:15px; flex:1; }
+  .field-checks summary { font-size:13px; }
+  #cmp-zoom .cmp-zoom-body { overflow-x:auto; }
+  #cmp-zoom .cmp-pair { min-width:520px; }
+  #cmp-zoom .cmp-zoom-body::before { content:'좌우로 밀어서 그림의 양쪽 끝을 확인하세요.'; display:block; font-size:12px; padding-bottom:5px; }
+}
+@media screen and (max-width:525px) {
+  #scenes .desk-title span { order:3; }
+  #scenes .desk-title h2 { flex-basis:auto; font-size:17px; }
+  #scenes .desk-title .primary { font-size:12px; padding:5px 8px; margin-left:auto; }
+  .cmp-pair { grid-template-columns:1fr; }
+  .cmp-bar { font-size:13px; }
+  .cmp-art { max-height:226px; }
+  #field-count { float:none; display:block; padding-left:13px; }
+}
+@media print {
+  #cmp-zoom { display:none!important; }
+  #desk-print .cmp { print-color-adjust:exact; }
+  #desk-print .cmp-top { margin:1mm 0; }
+  #desk-print .cmp-top h3 { font-size:10pt; margin:0; }
+  #desk-print .cmp-top span { font-size:8pt; }
+  #desk-print .cmp-pair { gap:2mm; }
+  #desk-print .cmp-bar { padding:1mm; font-size:8pt; }
+  #desk-print .cmp-bar span,#desk-print .cmp-key b { width:4mm; height:4mm; font-size:7pt; }
+  #desk-print .cmp-head,#desk-print .cmp-line { grid-template-columns:30mm 1.1fr 1.38fr; padding:1.2mm; gap:2mm; font-size:7.8pt; break-inside:avoid; }
+  #desk-print .cmp-key { gap:1mm; }
+  #desk-print .cmp-key small,#desk-print .cmp-find span,#desk-print .cmp-note { font-size:7.3pt; }
+  #desk-print .cmp-act { line-height:1.3; }
+  #desk-print p.cmp-paper { font-size:8.5pt; padding:1mm 0; margin:1mm 0; line-height:1.38; border-bottom:.5pt solid #ccd9e3; break-inside:avoid; }
+  #desk-print .signs { padding:3mm 1mm; }
+}
