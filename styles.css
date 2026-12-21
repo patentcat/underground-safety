@@ -1221,3 +1221,48 @@ details > :last-child:not(summary) { margin-bottom: 6px; }
   #desk-print p.cmp-paper { font-size:8.5pt; padding:1mm 0; margin:1mm 0; line-height:1.38; border-bottom:.5pt solid #ccd9e3; break-inside:avoid; }
   #desk-print .signs { padding:3mm 1mm; }
 }
+/* Match the scene navigation to the checklist and keep the plan details within the same document. */
+#scene-scope,.scene-tools { display:flex; align-items:center; flex-wrap:wrap; gap:5px; font-size:13px; }
+#scene-scope { background:#f6f9fc; padding:5px 9px; border-block:1px solid #dae3ee; }
+#scene-scope strong { border-right:1px solid #b9cada; padding-right:9px; margin-right:3px; }
+#scene-scope b { color:var(--work-ink); background:var(--work-tint); border-radius:3px; padding:2px 7px; }
+#scene-scope a { margin-left:auto; font-weight:700; }
+#field-choices { margin:6px 0; }
+#field-choices .desk-switch { gap:5px; }
+#field-choices span { color:#4c6178; font-size:13px; font-weight:700; min-width:64px; }
+#field-choices button { padding:5px 10px; font-size:14px; }
+#field-choices .scene-matches button:not([aria-pressed=true]) { background:#f3f7ff; border-color:#a7c0e3; }
+#field-choices .scene-matches+.scene-rest { margin:4px 0; }
+#field-choices .scene-rest summary { color:#435c75; cursor:pointer; font-size:12px; font-weight:700; margin:0; padding:4px 0; background:none; border:none; width:fit-content; }
+@media screen and (min-width:761px) {
+  #field-choices .scene-rest[open] summary { float:left; margin-right:8px; }
+  #field-choices .scene-rest[open] { display:flow-root; }
+}
+#field-choices .scene-matches+.scene-rest button { font-size:13px; padding:3px 8px; }
+#field-choices button[aria-pressed=true] { background:var(--ink); }
+.scene-step { margin:6px 0; padding:6px 9px; border-left:3px solid var(--ink,#365982); background:#f1f5fc; color:#15354e; font-size:14px; }
+.scene-step b { color:var(--ink,#16395f); margin-right:5px; }
+.scene-tools { margin:7px 0; }
+.scene-tools summary,.scene-tools button,.scene-tools a { padding:4px 9px; font-size:13px; background:white; font-weight:700; color:#144f90; border:1px solid #afc4da; border-radius:5px; text-decoration:none; line-height:1.5; cursor:pointer; }
+.scene-tools summary { width:fit-content; }
+.scene-tools details[open] { width:100%; }
+.scene-detail { display:grid; grid-template-columns:2fr 3fr; align-items:center; margin-top:6px; gap:10px; padding:7px; border:1px solid #c6d9eb; }
+.scene-detail figure { margin:0; }
+.scene-detail svg { width:100%; max-height:240px; font:600 15px "Malgun Gothic",sans-serif; fill:#233e5a; }
+.scene-detail p { margin:5px 0; }
+@media screen and (max-width:740px) {
+  .scene-detail { grid-template-columns:1fr; }
+  #field-choices span { min-width:0; font-size:12px; }
+  #field-choices button,#field-choices .scene-matches+.scene-rest button { font-size:12.5px; padding:5px 7px; }
+  #field-choices .desk-switch { gap:4px; }
+  #scenes .desk-title { padding:5px 0; gap:3px; }
+  #scenes .desk-title span { font-size:11.5px; }
+  #field-choices .scene-rest:not([open]) { margin-bottom:0; }
+  .scene-tools .scene-detail a { white-space:normal; border:0; padding:0 2px; }
+  #scene-scope { font-size:12px; gap:3px; padding:4px; }
+  #scene-scope b { padding:2px 4px; }
+  .scene-step { font-size:13px; }
+}
+@media print { #desk-print .scene-step { font-size:8pt; padding:1.2mm; margin:1mm 0; } }
+#field-choices .scene-rest summary::after { content:none; }
+#field-choices .scene-rest[open] summary { color:#224a75; }
