@@ -1614,3 +1614,129 @@ details > :last-child:not(summary) { margin-bottom: 6px; }
 .ai-alert .eq-policy{font-size:.86em;font-weight:550}
 @media(max-width:720px){.ai-alert{flex-wrap:wrap;gap:2px 6px}.ai-alert strong{flex:1 1 78%}.ai-alert .revision{margin-left:auto}}
 @media print{.ai-alert strong br{display:none}.ai-alert .eq-policy{margin-left:1em}}
+/* Horizontal cable pull worksheet */
+@media screen {
+ body[data-desk=cable-plan] main>:not(#cable-plan):not(#desk-tabs){display:none!important}
+}
+.desk-tabs a[data-desk-nav=cable-plan]{--tab:#006774}
+#cable-plan{--ink:#066677;--tint:#e8f5f8;word-break:keep-all;overflow-wrap:anywhere;line-height:1.45;font-size:14px}
+#cable-plan .desk-title{gap:6px 9px;padding:7px 0}
+#cable-plan .desk-title h2{flex-basis:auto}
+.cp-select{font-weight:700;font-size:13px}
+#cable-plan .button,#eq-pull{font-size:13px;min-height:30px;padding:4px 10px}
+.cp-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:12px;align-items:start}
+#cp-out,#cp-form{min-width:0;scroll-margin-top:108px}
+.cp-context,.cp-dist,.cp-bend,.cp-compare-heading,.cp-compare{display:flex;align-items:center;gap:7px}
+.cp-context{font-size:13px;color:#864309;background:#fff7e8;border-left:3px solid #d48126;padding:5px 10px;margin-bottom:8px}
+.cp-context span{font-weight:800;color:#194c6a;margin-right:6px}
+#cp-jump{display:none;margin-left:auto;flex-shrink:0}
+#cable-plan .df-sec{padding:9px 11px}
+#cable-plan .df-sec h3 :is(button,span):last-child{margin-left:auto}
+#cable-plan .df-sec h3>span{font-size:13px;color:#385a76}
+#cable-plan .df-sec p,.cp-info p,.cp-foot,.cp-figure figcaption{margin:5px 0 0;font-size:12.5px;color:#445872}
+#cable-plan a{color:#135592;text-decoration:underline}
+.cp-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:7px}
+.cp-w2{grid-column:span 2}
+.cp-w3{grid-column:span 3}
+.cp-w4{grid-column:1/-1}
+#cp-form label{display:flex;flex-direction:column;gap:2px;min-width:0;justify-content:flex-end}
+#cp-form label>span,.cp-compare-heading{color:#324c6b;font-size:12.5px;font-weight:750}
+#cp-form :is(input,select){width:100%;font-variant-numeric:tabular-nums}
+#cp-form input[inputmode=decimal]{font-weight:650}
+#cp-form input::placeholder{font-weight:400}
+#cp-form .cp-model{background:#edf5fc;color:#355878;font-size:12.5px;padding:5px 8px}
+.cp-span{margin-top:7px;border:1px solid #cddeec;border-radius:5px;overflow:hidden}
+.cp-dist{padding:5px 7px;background:#f0f6fa}
+.cp-dist b,.cp-bend b{color:#105279;font-size:14px;min-width:34px}
+#cp-form .cp-dist label{flex:1 1 155px;gap:6px;flex-direction:row;align-items:center;justify-content:start}
+#cp-form .cp-dist input{width:95px;flex:1 1 65px;max-width:150px}
+.cp-dist button{flex-shrink:0}
+.cp-bend{padding:5px 7px;align-items:end;border-top:1px solid #dde7f0}
+.cp-bend b{color:#6e4695;align-self:center}
+.cp-bend label{flex:1}
+.cp-bend label:last-of-type{flex:.6;min-width:54px}
+#cp-form .cp-bend button{font-size:18px;padding:2px 8px;min-height:34px}
+.cp-span button:disabled{opacity:.5;cursor:default}
+.cp-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:6px;margin:7px 0;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+.cp-stats div{border-left:3px solid #1f67ae;background:#eef5fe;color:#114f95;padding:6px 9px}
+.cp-stats div+div{border-color:#c86018;background:#fff4e9;color:#994511}
+.cp-stats div:last-child{border-color:#0d7b83;background:#eaf7fa;color:#055c69}
+.cp-stats :is(span,small){display:block}
+.cp-stats strong{font-size:21px;line-height:1.3;letter-spacing:-.45px}
+.cp-stats small{font-size:12px;color:#445772;font-weight:550}
+.cp-state{padding:7px 9px;margin:6px 0;color:#814704;background:#fff6e1;font-size:12.5px;border-left:3px solid #c28519}
+.cp-state strong{margin-right:6px;font-size:14px}
+.cp-bad,.cp-table tr.cp-hit td{color:#9e281e;background:#ffede9;border-color:#cd4637}
+.cp-ok{background:#eaf3fc;color:#194e82;border-color:#3773b4}
+.cp-compare-heading{justify-content:space-between;margin:8px 0 3px}
+.cp-compare-heading span{font-size:12px;font-weight:500}
+.cp-compare>*{flex:1;text-align:center;background:#fff;border-radius:4px;border:1px solid #c2d2df;padding:6px 2px;color:#3f5572;font-size:13px;line-height:1.35}
+.cp-compare .chosen{background:#edf8fb;color:#025664;border-color:#067888;box-shadow:inset 0 -2px #067888}
+.cp-figure{margin:8px 0 0}
+.cp-figure svg{width:100%;display:block;max-height:425px}
+.cp-table{width:100%;border-collapse:collapse;margin:6px 0;font-size:13px;font-variant-numeric:tabular-nums;line-height:1.32}
+.cp-table th,.cp-table td{padding:5px 6px;text-align:right;border-bottom:1px solid #dce5ec}
+.cp-table th{background:#f0f5fa;color:#385677;font-size:12px}
+.cp-table :is(th,td):first-child{text-align:left}
+.cp-table small{display:block;font-size:11px}
+.cp-table .cp-high{color:#944610;background:#fff5e9}
+.cp-candidates{margin-top:7px}
+.cp-candidates summary,.cp-info summary{font-weight:750;color:#194d74;cursor:pointer;font-size:14px}
+.cp-models button{background:none;border:0;padding:2px 0;color:#175792;text-decoration:underline;font-weight:700;text-align:left}
+.cp-models button:hover{color:#a4400f}
+@media(max-width:1050px){
+ .cp-layout{grid-template-columns:1fr}
+ #cp-jump{display:inline-block}
+ #cable-plan .desk-title .primary{margin-left:auto}
+ .cp-context{flex-wrap:wrap}
+}
+@media screen and (max-width:720px){
+ #desk-tabs>div[role=group]{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ #desk-tabs a[data-desk-nav]{display:flex;justify-content:center;font-size:clamp(10px,3.2vw,13px);padding:7px 0}
+ #cable-plan .desk-title .cp-select{margin-left:auto}
+ #cable-plan .desk-title button{flex:1 1 auto;font-size:12px;padding:4px 6px}
+ #cable-plan h2{font-size:17px}
+ #cable-plan .df-sec{padding:8px}
+ .cp-context{font-size:12px;padding:5px 7px;gap:2px}
+ .cp-context b{order:3;flex-basis:100%}
+ .cp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .cp-w3{grid-column:span 2}
+ #cp-form label>span{font-size:12px}
+ .cp-dist,.cp-bend{gap:4px;padding:5px}
+ .cp-dist b,.cp-bend b{min-width:24px;font-size:12px}
+ #cable-plan .cp-span .button{font-size:12px;padding:4px 6px}
+ #cp-form .cp-dist input{max-width:100px}
+ #cp-form .cp-dist label{gap:3px}
+ #cp-form .cp-bend label>span{font-size:11px}
+ .cp-stats{gap:3px;font-size:10.5px}
+ .cp-stats div{padding:4px;border-left-width:2px}
+ .cp-stats strong{display:block;font-size:17px}
+ .cp-stats small{font-size:10.5px}
+ .cp-table th,.cp-table td{font-size:11.5px;padding:6px 2px}
+ .cp-compare>*{font-size:12px}
+ .cp-compare strong{display:block}
+ .cp-figure{overflow-x:auto}
+ .cp-figure svg{min-width:480px}
+ .cp-figure figcaption:before{content:"그림을 좌우로 밀어 보세요. ";font-weight:bold}
+ .cp-select select{max-width:145px!important}
+}
+@media print{
+ #desk-print .cp-print{font-size:8.5pt;line-height:1.35;print-color-adjust:exact;overflow-wrap:anywhere}
+ #desk-print .cp-print h3{margin:2.4mm 0 1mm;font-size:10pt;break-after:avoid}
+ #desk-print .cp-page{break-before:page}
+ #desk-print .cp-print :is(.cp-state,.cp-compare,.cp-stats,.cp-figure,tr){break-inside:avoid}
+ #desk-print .cp-print .cp-figure svg{max-height:103mm}
+ #desk-print .cp-print .cp-figure figcaption{font-size:8pt;margin:1mm 0 2mm}
+ #desk-print .cp-print :is(p,small,.cp-compare>*,.cp-state,.cp-stats){font-size:8pt}
+ #desk-print .cp-print .cp-stats strong{font-size:12pt}
+ #desk-print .cp-print .cp-state strong{font-size:9pt}
+ #desk-print .cp-print .cp-table :is(th,td){height:auto;font-size:8pt;padding:.9mm;width:auto}
+ #desk-print .cp-print .cp-segments td small{display:inline;margin-left:1mm;font-size:7.5pt}
+}
+.cp-chart{margin:6px 0;border:1px solid #cfdfef;border-radius:5px;padding:3px 6px}
+.cp-chart svg{display:block;width:100%;max-height:154px}
+.cp-chart figcaption{font-size:12px;color:#3d546c;padding-left:6px}
+@media screen and (max-width:720px){.cp-chart svg text{font-size:16px}.cp-chart figcaption{font-size:11px}.cp-figure svg{min-width:0;max-height:unset}.cp-figure figcaption:before{content:''}.cp-figure .cp-full{display:none}}
+@media screen and (min-width:721px),print{.cp-figure .cp-mobile{display:none}}
+@media print{#desk-print .cp-chart{break-inside:avoid;margin:1mm 0;padding:0} #desk-print .cp-chart svg{height:28mm}#desk-print .cp-chart figcaption{font-size:7.5pt}}
+.cp-mobile strong,.cp-mobile b{display:block;font-size:13px;margin-top:4px}.cp-mobile b{color:#9d3518}
