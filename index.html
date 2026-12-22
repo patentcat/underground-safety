@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="시공사·감리·공사담당자를 위한 지중공사 안전관리 안내입니다. 착공부터 준공까지의 관리 단계와 공종별 위험·조치·기록을 확인합니다.">
   <meta name="theme-color" content="#ffffff">
-  <title>지중공사 안전관리 | 안전 점검·현장 그림·인양 계획·감리</title>
+  <title>지중공사 안전관리 | 안전 점검·현장 그림·인양 계획·장비 제원·감리</title>
   <meta name="robots" content="noindex,nofollow">
   <link rel="canonical" href="https://patentcat.github.io/underground-safety/">
-  <link rel="stylesheet" href="./styles.css?v=19">
+  <link rel="stylesheet" href="./styles.css?v=20">
 </head>
 <body id="top">
-  <div class="ai-alert" role="note"><span aria-hidden="true">!</span><strong>현장 보조자료입니다. 최신 법령과 계약·승인 도서, 발주처 통보가 우선합니다.</strong> <small class="revision">2026-12-22 개정</small></div>
+  <div class="ai-alert" role="note"><span aria-hidden="true">!</span><strong>본 자료는 업무수행을 위해 AI로 작성되었습니다. 정확한 자료는 직접 찾아보시기 바랍니다.<br><span class="eq-policy">현장 보조자료입니다. 최신 법령과 계약·승인 도서, 발주처 통보가 우선합니다.</span></strong> <small class="revision">2026-12-22 개정</small></div>
   <a class="skip-link" href="#main">본문으로 이동</a>
   <header class="topbar">
     <div class="shell">
@@ -43,6 +43,7 @@
         <a href="#work-picker" data-desk-nav="safety">안전 체크리스트</a>
         <a href="#scenes" data-desk-nav="field">100점 현장 비교</a>
         <a href="#planner" data-desk-nav="planner">중량물 작업계획서</a>
+        <a href="#equipment" data-desk-nav="equipment">장비 제원</a>
         <a href="#inspection" data-desk-nav="inspection">감리 · 검측</a>
       </div>
       <small id="desk-hint">업무별 기록과 인쇄는 해당 탭에서 진행하세요.</small>
@@ -57,6 +58,25 @@
         <p><b>업무와 증빙</b>　12월 안전보건관계자별 업무 Guide 및 역할별 체크리스트 3종을 기준으로 사전신고, 작업허가, TBM, 위험성평가, 장구 점검·교육, 작업사진과 준공 확인을 보완했습니다. 표기한 쪽수는 PDF 순서입니다. <a href="#roles">역할별 정기 점검 보기</a></p>
         <p><b>관련 조문</b>　<a href="https://www.law.go.kr/LSW/lsLinkCommonInfo.do?chrClsCd=010202&amp;lsJoLnkSeq=1028542851" target="_blank" rel="noopener noreferrer">건설기계 접촉 방지</a> · <a href="https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&amp;lsJoLnkSeq=1030668601" target="_blank" rel="noopener noreferrer">정전전로 작업</a> · <a href="https://www.law.go.kr/LSW/lsLinkCommonInfo.do?chrClsCd=010202&amp;lsJoLnkSeq=1029039371" target="_blank" rel="noopener noreferrer">밀폐공간 감시인</a></p>
       </details>
+    </section>
+    <section id="equipment" class="shell desk" hidden aria-labelledby="eq-title">
+      <div class="desk-title"><h2 id="eq-title">장비 제원</h2><div class="desk-switch" id="eq-switch" role="group" aria-label="장비 구분"></div><button id="eq-print" type="button" class="button primary">제원 확인표 인쇄 · PDF</button></div>
+      <div class="eq-layout">
+        <div>
+          <div id="eq-table"></div>
+          <section class="df-sec" aria-live="polite" id="eq-detail"></section>
+          <button id="eq-apply" type="button" class="button" hidden></button>
+          <section class="eq-review"><h3>반입·작업 전 확인</h3><div id="eq-guide"></div></section>
+        </div>
+        <section class="df-sec eq-record">
+          <h3><small>현장 기록</small><span id="eq-form-title"></span><button class="button" id="eq-reset" type="button">기록 비우기</button></h3>
+          <p id="eq-note"></p>
+          <label id="eq-slots" hidden>채널별 개별 기록 <select id="eq-slot" aria-label="MCM 확인표 선택"><option value="1">확인표 1</option><option value="2">확인표 2</option><option value="3">확인표 3</option><option value="4">확인표 4</option><option value="5">확인표 5</option><option value="6">확인표 6</option></select> <small>각 표에 실제 채널을 기입하세요.</small></label>
+          <div id="eq-form"></div>
+          <p role="status" id="eq-status"></p>
+          <p class="eq-small">기록은 형식별로 이 화면에만 유지됩니다. 새로고침 전에 인쇄하거나 PDF로 저장하세요. 선택 링크에는 공개 형식과 공종·단계만 담깁니다.</p>
+        </section>
+      </div>
     </section>
     <section id="planner" class="shell desk" hidden aria-labelledby="lp-title">
       <div class="desk-title"><h2 id="lp-title">중량물 취급 작업계획서</h2><div id="lp-types" class="desk-switch" role="group" aria-label="인양 품목"></div>
@@ -823,7 +843,7 @@
           <details class="learn materials" id="materials">
             <summary>실제 쓰는 자재 제원·인도 조건 <span>케이블 150·300 m 중량 · 파형관 롤 길이 · 누가 내리는지</span></summary>
             <p class="lesson-caution"><strong>드럼 표지와 납품서가 먼저입니다.</strong> 같은 규격이라도 비교한 제조사 사이에서 케이블 무게가 최대 17% 달랐습니다. 아래 무게는 그 가운데 무거운 쪽으로 계산했으니 계획 단계에서만 쓰고, 인양 전에는 드럼 표지의 실중량·총중량으로 바꿉니다.</p>
-            <h4>1. 케이블 한 드럼의 무게</h4>
+            <p class="no-print"><a href="#equipment" data-open-eq="mw080">드럼 권취차 치수·적재량</a> · <a href="#equipment" data-open-eq="ks1256">카고크레인 반경별 제원</a> · <a href="#equipment" data-open-eq="mcm">MCM 공법</a></p><h4>1. 케이블 한 드럼의 무게</h4>
             <div class="resource-table-wrap" tabindex="0" role="region" aria-label="22.9 kV 지중케이블 규격별 무게(한 드럼에 한 가닥)"><table class="resource-table"><caption>22.9 kV 지중케이블 규격별 무게(한 드럼에 한 가닥)</caption><thead><tr><th scope="col">종류·규격</th><th scope="col" class="num">150 m kg</th><th scope="col" class="num">300 m kg</th><th scope="col">m당 kg</th><th scope="col">외경 mm</th><th scope="col">품목번호</th><th scope="col">현장 하차도가 되는 기준 길이</th></tr></thead><tbody><tr><th scope="row">TR CNCE-W <b>325㎟ 구리</b></th><td class="num">845</td><td class="num"><b>1,689</b></td><td>5.22~5.63</td><td>52~53</td><td>105223</td><td>500 m 이상</td></tr><tr><th scope="row">TR CNCE-W/AL <b>400㎟ 알루미늄</b></th><td class="num">536</td><td class="num"><b>1,071</b></td><td>3.49~3.57</td><td>51~53</td><td>121317</td><td>500 m 이상 · 사전발주제</td></tr><tr><th scope="row">TR CNCE-W <b>60㎟ 구리</b></th><td class="num">245</td><td class="num"><b>489</b></td><td>1.39~1.63</td><td>34~35</td><td>105221</td><td>1,000 m 이상</td></tr><tr><th scope="row">TR CNCE-W/AL <b>95㎟ 알루미늄</b></th><td class="num">218</td><td class="num"><b>435</b></td><td>1.33~1.45</td><td>35~37</td><td>121315</td><td>1,000 m 이상 · 사전발주제</td></tr><tr><th scope="row">FR CNCO-W <b>325㎟ 구리</b></th><td class="num">779</td><td class="num"><b>1,557</b></td><td>5.17~5.19</td><td>51~52</td><td>105215</td><td>500 m 이상</td></tr><tr><th scope="row">FR CNCO-W/AL <b>400㎟ 알루미늄</b></th><td class="num">506</td><td class="num"><b>1,011</b></td><td>3.37</td><td>54</td><td>–</td><td>한 제조사 값 · 조건 확인</td></tr><tr><th scope="row">FR CNCO-W <b>60㎟ 구리</b></th><td class="num">240</td><td class="num"><b>480</b></td><td>1.52~1.60</td><td>36~37</td><td>105213</td><td>500 m 이상</td></tr><tr><th scope="row">FR CNCO-W/AL <b>95㎟ 알루미늄</b></th><td class="num">195</td><td class="num"><b>390</b></td><td>1.30</td><td>38</td><td>–</td><td>한 제조사 값 · 조건 확인</td></tr><tr class="mat-sub"><th scope="row">TR CNCE-W <b>200㎟ 구리</b></th><td class="num">567</td><td class="num"><b>1,134</b></td><td>3.42~3.78</td><td>44~45</td><td>105222</td><td>1,000 m 이상</td></tr><tr class="mat-sub"><th scope="row">TR CNCE-W/AL <b>240㎟ 알루미늄</b></th><td class="num">387</td><td class="num"><b>774</b></td><td>2.55~2.58</td><td>44~46</td><td>121316</td><td>1,000 m 이상</td></tr><tr class="mat-sub"><th scope="row">TR CNCE-W <b>600㎟ 구리</b></th><td class="num">1,419</td><td class="num"><b>2,838</b></td><td>8.22~9.46</td><td>61~62</td><td>105224</td><td>500 m 이상</td></tr></tbody></table></div>
             <ul class="mat-notes">
               <li><strong>주로 쓰는 규격</strong> 구리 325㎟와 알루미늄 400㎟를 가장 많이 쓰고, 구리 60㎟와 알루미늄 95㎟도 씁니다. 현장에서 다루는 길이는 150 m와 300 m가 일반적입니다.</li>
@@ -976,8 +996,8 @@
                 <div class="schedule-item" id="task-EQP-012" data-kind="1" data-work-content="lift" data-work-color="lift"><div class="check-row"><label><input type="checkbox" id="schedule-eqp-012"><span class="job-tag">인양</span><span class="item-name"><span class="critical" aria-label="중요">★</span>슬링벨트 분기 색·점검일·손상 확인 <span class="ref-code">EQP-012</span></span><span class="schedule-kind">현장+서류</span><span class="quick-note">해당 분기 첫 달 육안검사 후 지정 색상 테이프와 점검일을 표시합니다</span></label></div><details><summary aria-label="슬링벨트 분기 색·점검일·손상 확인 상세">상세</summary><p><b class="owner">시공사</b> 해당 분기 첫 달 육안검사 후 지정 색상 테이프와 점검일을 표시합니다. 사용 직전에도 라벨, 베임·마모, 봉제부, 열·약품 손상을 확인하고 불량품은 격리합니다.</p><p>분기별 점검 표시는 1분기 적색 · 2분기 황색 · 3분기 녹색 · 4분기 청색입니다. 테이프는 용량 표시가 아닙니다.</p><p class="resource-notes">작업 준비사항 EQP-012 · 슬링벨트 파단 예방 조치 · 분기별 점검 · <a href="#lift-math">분기 색과 슬링 선정</a></p></details></div>
                 <div class="schedule-item" id="task-EQP-022" data-kind="1" data-work-content="lift dig pull" data-work-color="lift"><div class="check-row"><label><input type="checkbox" id="schedule-eqp-022"><span class="job-tag">인양·굴착·포설</span><span class="item-name"><span class="critical" aria-label="중요">★</span>작업차량 고임목·아웃트리거·받침판 <span class="ref-code">EQP-022</span></span><span class="schedule-kind">현장+서류</span><span class="quick-note">고임목 275×185×200 mm 이상 · 아웃트리거 2인 1조</span></label></div><details><summary aria-label="작업차량 고임목·아웃트리거·받침판 상세">상세</summary><p><b class="owner">시공사</b> 지지력과 굴착 가장자리 이격을 검토합니다. 차량 이동을 방지하고 제원표와 실제 아웃트리거 인출량, 수평, 받침판과 침하 여부를 확인합니다.</p><p>주차제동 후 전 바퀴 앞뒤에 규격 고임목을 설치합니다. 아웃트리거는 2인 1조로 조작하고 인터록을 임의 해제하지 않습니다. 받침판의 전면 접지와 수평을 확인하고 경계석 위에는 설치하지 않습니다. 출발 전 고임목은 후크 공구 또는 연결줄로 회수합니다.</p><p><strong>고임목 규격</strong> 길이 275 mm·너비 185 mm·높이 200 mm 이상이며 파손품은 쓰지 않습니다. 받침목은 별도 인원이 다루고 아웃트리거 조작과 동시에 하지 않습니다. 철거는 풋브레이크·주변 확인 → 아웃트리거 → 받침목 → 고임목 순으로 합니다.</p><p class="resource-notes">정오표 5·10쪽 · 작업 준비사항 EQP-022</p></details></div>
                 <div class="schedule-item" id="task-EQP-023" data-kind="1" data-work-content="lift" data-work-color="lift"><div class="check-row"><label><input type="checkbox" id="schedule-4-4"><span class="job-tag">인양</span><span class="item-name"><span class="critical" aria-label="중요">★</span>훅 해지장치·샤클 핀·달기구 점검 <span class="ref-code">EQP-023</span></span><span class="schedule-kind">현장+서류</span><span class="quick-note">슬링·샤클 손상 여부, 훅 작동과 받침 상태</span></label></div><details><summary aria-label="훅 해지장치·샤클 핀·달기구 점검 상세">상세</summary><p><b class="owner">시공사</b> 훅 해지장치 작동, 샤클 핀의 완전 체결과 풀림 방지, 마모·변형·표시, 손상 방지 보호대 및 연결부 간섭을 실물로 확인합니다.</p><p>이음·꼬임·소선 파단과 벨트 찢김을 확인하고 이상품은 격리합니다. 지정 4점 인양 대상 맨홀·지상기기는 인상점별 연결과 허용 방향을 확인합니다.</p><p class="resource-notes">정오표 14~15·29쪽 · 작업 준비사항 EQP-023 · <a href="#method-note">샤클 핀·걸이 방식 그림</a></p></details></div>
-                <div class="schedule-item" id="task-EQP-024" data-kind="1" data-work-content="lift" data-work-color="lift"><div class="check-row"><label><input type="checkbox" id="schedule-eqp-024"><span class="job-tag">인양</span><span class="item-name"><span class="critical" aria-label="중요">★</span>이동식크레인 안전장치 작동 확인 <span class="ref-code">EQP-024</span></span><span class="schedule-kind">현장+서류</span><span class="quick-note">장비 검사·정비 기록, 과부하·권과 방지 등 해당 안전장치의 작동을 확인합니다</span></label></div><details><summary aria-label="이동식크레인 안전장치 작동 확인 상세">상세</summary><p><b class="owner">시공사</b> 장비 검사·정비 기록, 과부하·권과 방지 등 해당 안전장치의 작동을 확인합니다. 우회·해제 또는 이상이면 사용을 중지합니다.</p><p>장비와 조종자격을 대조하고 권과·과부하 방지, 비상정지와 제동장치의 기능을 확인합니다.</p><p class="resource-notes">정오표 11쪽 · 12월 Guide 64쪽 · 작업 준비사항 EQP-024</p></details></div>
-                <div class="schedule-item" id="task-EQP-013" data-kind="1" data-work-content="pull" data-work-color="pull"><div class="check-row"><label><input type="checkbox" id="schedule-4-2"><span class="job-tag">포설</span><span class="item-name"><span class="critical" aria-label="중요">★</span>윈치·장력계·비상정지 기능 <span class="ref-code">EQP-013</span></span><span class="schedule-kind">현장+서류</span><span class="quick-note">드럼·롤러·활차 고정 상태와 자재 반입 준비</span></label></div><details><summary aria-label="윈치·장력계·비상정지 기능 상세">상세</summary><p><b class="owner">시공사</b> 윈치 고정, 장력계 상태와 검교정, 표시값의 단위·설정 및 비상정지 수단을 확인합니다. 윈치가 즉시 멈추는지 시험하고, 이번 작업의 <a href="#task-DAY-015">케이블 허용장력</a>을 시작 전에 적어 둡니다. 케이블 포설장력과 인양 줄걸이 장력을 구분합니다.</p><p class="resource-notes">작업 준비사항 EQP-013</p></details></div>
+                <div class="schedule-item" id="task-EQP-024" data-kind="1" data-work-content="lift" data-work-color="lift"><div class="check-row"><label><input type="checkbox" id="schedule-eqp-024"><span class="job-tag">인양</span><span class="item-name"><span class="critical" aria-label="중요">★</span>이동식크레인 안전장치 작동 확인 <span class="ref-code">EQP-024</span></span><span class="schedule-kind">현장+서류</span><span class="quick-note">장비 검사·정비 기록, 과부하·권과 방지 등 해당 안전장치의 작동을 확인합니다</span></label></div><details><summary aria-label="이동식크레인 안전장치 작동 확인 상세">상세</summary><p><b class="owner">시공사</b> 장비 검사·정비 기록, 과부하·권과 방지 등 해당 안전장치의 작동을 확인합니다. 우회·해제 또는 이상이면 사용을 중지합니다.</p><p>장비와 조종자격을 대조하고 권과·과부하 방지, 비상정지와 제동장치의 기능을 확인합니다.</p><p class="no-print"><a href="#equipment" data-open-eq="ks1256">카고크레인 반경별 제원</a> · <a href="#equipment" data-open-eq="p43">차량 치수</a></p><p class="resource-notes">정오표 11쪽 · 12월 Guide 64쪽 · 작업 준비사항 EQP-024</p></details></div>
+                <div class="schedule-item" id="task-EQP-013" data-kind="1" data-work-content="pull" data-work-color="pull"><div class="check-row"><label><input type="checkbox" id="schedule-4-2"><span class="job-tag">포설</span><span class="item-name"><span class="critical" aria-label="중요">★</span>윈치·장력계·비상정지 기능 <span class="ref-code">EQP-013</span></span><span class="schedule-kind">현장+서류</span><span class="quick-note">드럼·롤러·활차 고정 상태와 자재 반입 준비</span></label></div><details><summary aria-label="윈치·장력계·비상정지 기능 상세">상세</summary><p><b class="owner">시공사</b> 윈치 고정, 장력계 상태와 검교정, 표시값의 단위·설정 및 비상정지 수단을 확인합니다. 윈치가 즉시 멈추는지 시험하고, 이번 작업의 <a href="#task-DAY-015">케이블 허용장력</a>을 시작 전에 적어 둡니다. 케이블 포설장력과 인양 줄걸이 장력을 구분합니다.</p><p class="no-print"><a href="#equipment" data-open-eq="cw1">윈치 제원</a> · <a href="#equipment" data-open-eq="pto">풀링 차량</a> · <a href="#equipment" data-open-eq="mcm">MCM 회선별 확인</a></p><p class="resource-notes">작업 준비사항 EQP-013</p></details></div>
                 <div class="schedule-item" id="task-EQP-015" data-kind="1" data-work-content="pull" data-work-color="pull"><div class="check-row"><label><input type="checkbox" id="schedule-eqp-015"><span class="job-tag">포설</span><span class="item-name">윤활제 적합성·수량 <span class="ref-code">EQP-015</span></span><span class="schedule-kind">현장+서류</span><span class="quick-note">케이블 외피와 관종에 적합한지 제조사 지침으로 확인하고 필요한 양을 준비합니다</span></label></div><details><summary aria-label="윤활제 적합성·수량 상세">상세</summary><p><b class="owner">시공사</b> 케이블 외피와 관종에 적합한지 제조사 지침으로 확인하고 필요한 양을 준비합니다. 바닥 유출·미끄럼을 방지합니다.</p><p class="resource-notes">작업 준비사항 EQP-015</p></details></div>
                 <div class="schedule-item" id="task-EQP-016" data-kind="1" data-work-content="pull" data-work-color="pull"><div class="check-row"><label><input type="checkbox" id="schedule-eqp-016"><span class="job-tag">포설</span><span class="item-name">드럼·케이블 받침대와 제동장치 <span class="ref-code">EQP-016</span></span><span class="schedule-kind">현장+서류</span><span class="quick-note">드럼 총중량과 치수에 맞는 받침대의 정격, 지반 수평, 축 이탈방지와 제동 기능을 확인합니다</span></label></div><details><summary aria-label="드럼·케이블 받침대와 제동장치 상세">상세</summary><p><b class="owner">시공사</b> 드럼 총중량과 치수에 맞는 받침대의 정격, 지반 수평, 축 이탈방지와 제동 기능을 확인합니다.</p><p>받침대 정격은 케이블과 빈 드럼을 더한 총중량으로 비교합니다. TR CNCE-W 325㎟ 300 m 한 드럼은 빈 드럼 400 kg을 어림한 계산으로 약 2.1 t입니다. 드럼 표지의 총중량·굴림 방향·케이블 끝 위치를 확인합니다. <a href="#materials">규격별 무게</a></p><p class="resource-notes">작업 준비사항 EQP-016</p></details></div>
                 <div class="schedule-item" id="task-EQP-017" data-kind="1" data-work-content="space pull" data-work-color="space"><div class="check-row"><label><input type="checkbox" id="schedule-eqp-017"><span class="job-tag">밀폐·포설</span><span class="item-name"><span class="critical" aria-label="중요">★</span>감리 포함 개인 무전기·시험통화 <span class="ref-code">EQP-017</span></span><span class="schedule-kind">현장+서류</span><span class="quick-note">해당 통신지침에 따라 감리와 작업자에게 1인 1대를 확보하고 신호수는 별도 통신 기준을 확인합니다</span></label></div><details><summary aria-label="감리 포함 개인 무전기·시험통화 상세">상세</summary><p><b class="owner">시공사</b> 해당 통신지침에 따라 감리와 작업자에게 1인 1대를 확보하고 신호수는 별도 통신 기준을 확인합니다. 지상·지하 간 시험통화, 호출명과 복명복창을 점검합니다.</p><p class="resource-notes">작업 준비사항 EQP-017</p></details></div>
@@ -1555,7 +1575,7 @@
       <div class="shell">
         <div class="section-head"><h2>공종별 핵심 수칙</h2></div>
         <article class="card field-feature" id="pulling" data-work-content="pull">
-          <div><p class="kicker">케이블 포설</p><h3>당기는 동안 맨홀·전력구를 비웁니다</h3><p>장력방향·회전부·활차 주변을 구획합니다. 장력이 걸리는 활차 고정이나 줄걸이에 PP로프를 쓰지 않고, 현장 절차에 맞는 고정용구·허용장력·장력계를 확인합니다.</p></div>
+          <div><p class="kicker">케이블 포설</p><h3>당기는 동안 맨홀·전력구를 비웁니다</h3><p>장력방향·회전부·활차 주변을 구획합니다. 장력이 걸리는 활차 고정이나 줄걸이에 PP로프를 쓰지 않고, 현장 절차에 맞는 고정용구·허용장력·장력계를 확인합니다.</p><p class="no-print"><a href="#equipment" data-open-eq="cw1">윈치 제원</a> · <a href="#equipment" data-open-eq="pto">풀링 차량</a> · <a href="#equipment" data-open-eq="mcm">MCM 회선별 확인</a></p></div>
           <ol class="timeline" aria-label="장비 정지에서 재개까지">
             <li class="timeline-step"><strong>정지 요청</strong><small>책임자와 장비 담당자에게 알림</small></li>
             <li class="timeline-step"><strong>완전 정지 확인</strong><small>윈치·캐터필러 등 전 장비 정지 및 재가동 통제</small></li>
@@ -1655,6 +1675,6 @@
     </div>
   </footer>
   <article id="desk-print"></article>
-  <script src="./site.js?v=17"></script>
+  <script src="./site.js?v=18"></script>
 </body>
 </html>

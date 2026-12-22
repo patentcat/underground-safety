@@ -768,7 +768,7 @@ copyButton.addEventListener('click', async () => {
     shareField.hidden = true;
     feedbackTimer = setTimeout(() => { shareFeedback.textContent = ''; }, 3500);
     shareFeedback.textContent = link === selectionLink()
-      ? '선택 링크를 복사했습니다. 입력한 계획서·검측값과 체크 결과는 공유되지 않습니다.'
+      ? '선택 링크를 복사했습니다. 현장 입력값과 체크 결과는 공유되지 않습니다.'
       : '이전 선택이 복사되었습니다. 현재 선택을 공유하려면 다시 복사하세요.';
   } catch {
     if (link !== selectionLink()) return;
@@ -1042,12 +1042,12 @@ const fieldDesk = (() => {
   }
   let showing=false;
   const exampleBox=el('lp-example');
-  const groups={crane:['장비 조건 예시',chartExamples],pin:['샤클 규격표',gearPins],path:['동선 예시',routeOptions]};
+  const groups={crane:['연습 전용',chartExamples],pin:['샤클 규격표',gearPins],path:['동선 예시',routeOptions]};
   function library(key){
     const [label,choices]=groups[key];
     return '<div class="lp-library"><label>'+label+'<select data-library="'+key+'" id="lp-lib-'+key+'"><option value="">'+(key==='pin'?'Green Pin BN 선택':'묶음 선택 · 가상값')+'</option>'+
       choices.map(([name],i)=>'<option value="'+i+'">'+name+'</option>').join('')+'</select></label>'+
-      (key==='pin'?sourceLink('pin','제조사 표'):'<span>'+(key==='crane'?'붐·반경·정격·훅만 교체':'A 위치·반경·방위와 B 방위만 교체')+'</span>')+'</div>';
+      (key==='pin'?sourceLink('pin','제조사 표'):'<span>'+(key==='crane'?'가상 장비로 전환':'A 위치·반경·방위와 B 방위만 교체')+'</span>')+'</div>';
   }
   const transferKeys=[...stampKeys,'machine','crane'];
   function transferable(job){
@@ -1069,6 +1069,13 @@ const fieldDesk = (() => {
     if(!keys.length)return;
     const summary=keys.map(k=>fields.find(f=>f.key===k).label+'  '+plans[job][k]).join('\n');
     if(!window.confirm(jobs[job]+'의 공통정보를 빈칸과 예시 칸에만 복사할까요?\n'+summary+'\n담당자 지정과 장비 조건은 다시 확인하세요.'))return;
+    if(keys.includes('machine')||keys.includes('crane')){
+      const unconfirmed=['chartRadius','capacity','hook','extra','boom','support','chart'];
+      if(unconfirmed.some(k=>state()[k]&&!draft().pending.has(k))) {
+        if(!window.confirm('장비 정보를 가져오면 현재 품목의 붐·지지·정격표·훅과 공제량을 비웁니다. 계속할까요?'))return;
+      }
+      for(const k of unconfirmed){delete state()[k];draft().pending.delete(k);}
+    }
     for(const k of keys){state()[k]=plans[job][k];draft().pending.delete(k);}
     if(keys.includes('crane')||keys.includes('machine')){
       state().chartOk='';state().dynamic='';
@@ -1199,7 +1206,13 @@ const fieldDesk = (() => {
     e.target.value='';
     readPlan();
     const keys=Object.keys(data);
-    if((keys.some(k=>state()[k]&&!draft().pending.has(k))||key==='pin'&&state().direction==='side')&&!window.confirm('직접 입력한 다음 항목을 교체할까요?\n'+fields.filter(f=>keys.includes(f.key)).map(f=>f.label).join(' · ')))return;
+    if(key==='crane'&&(matchedCrane()||['machine','crane','chart','chartOk','capacity','support'].some(k=>state()[k]&&!draft().pending.has(k)))){
+      if(!window.confirm('연습용 가상 제원으로 바꾸면 선택한 형식과 장비·지반·운전원·첨부 기록이 지워집니다. 전환할까요?'))return;
+      clearEquipment();
+      state().machine='이동식크레인';draft().pending.add('machine');
+      state().support='아웃트리거 전개';draft().pending.add('support');
+      state().extra='0';draft().pending.add('extra');
+    }else if((keys.some(k=>state()[k]&&!draft().pending.has(k))||key==='pin'&&state().direction==='side')&&!window.confirm('직접 입력한 다음 항목을 교체할까요?\n'+fields.filter(f=>keys.includes(f.key)).map(f=>f.label).join(' · ')))return;
     for(const [k,v] of Object.entries(data)){
       state()[k]=v;draft().pending.add(k);
     }
@@ -1262,11 +1275,11 @@ const fieldDesk = (() => {
   function f(key,label,unit='',type='n',hint='',wide=1) {
     const v=state()[key]??'';
     fields.push({key,label,unit,type});
-    const list=comboValues(key);
+    const list=key==='machine'&&matchedCrane()?null:comboValues(key);
     const a=' id="lp-'+key+'" data-lp="'+key+'" autocomplete="off"';
     const box=typeof type==='object' ? '<select'+a+'>'+options(type,v)+'</select>'
       : type==='memo'? '<textarea'+a+' maxlength="800" rows="2" placeholder="'+safe(hint)+'">'+safe(v)+'</textarea>'
-      : '<input'+a+' type="'+(type==='date'?'date':'text')+'" '+(type==='n'||type==='z'?'inputmode="decimal" maxlength="14"':'maxlength="160"')+' value="'+safe(v)+'" placeholder="'+safe(hint || (type==='z'?'없으면 0':''))+'">';
+      : '<input'+a+(key==='machine'&&matchedCrane()?' readonly title="실제 장비 형식 선택에서 변경하세요"':'')+' type="'+(type==='date'?'date':'text')+'" '+(type==='n'||type==='z'?'inputmode="decimal" maxlength="14"':'maxlength="160"')+' value="'+safe(v)+'" placeholder="'+safe(hint || (type==='z'?'없으면 0':''))+'">';
     const menu=list?'<select class="lp-choices" data-pick="'+key+'" aria-label="'+safe(label)+' 예시 선택"><option value="">직접 입력</option>'+list.map(v=>Array.isArray(v)?v:[v,v+(unit?' '+unit:'')]).map(([v,t])=>'<option value="'+safe(v)+'">'+safe(t)+'</option>').join('')+'</select>':'';
     return '<div class="df span-'+wide+'"><label for="lp-'+key+'">'+label+(unit?'<small>'+unit+'</small>':'')+'</label>'+(menu?'<div class="lp-combo">'+box+menu+'</div>':box)+'</div>';
   }
@@ -1277,7 +1290,13 @@ const fieldDesk = (() => {
   const cap=(key,label)=>f(key,label,'t');
   const chunk=(number,title,body,note='')=>'<section class="df-sec"><h3><small>'+number+'</small>'+title+'</h3><div class="df-grid">'+body+'</div>'+(note?'<p>'+note+'</p>':'')+'</section>';
   const statusChoices={'':'미확인',yes:'일치 확인',no:'불일치 · 보류'};
-  function renderPlan() {
+  // Replacing a focused field can emit a late change from the old form.
+  let renderingPlan=false;
+  function renderPlan(){
+    renderingPlan=true;
+    try{renderPlanFields();}finally{renderingPlan=false;}
+  }
+  function renderPlanFields() {
     const d=state(),dr=current==='drum',mh=current==='body',roll=current==='pipe',sp=dr&&d.mode==='spread';
     fields=[];initialSelect();
     el('lp-types').innerHTML=switches(jobs,current,'data-job');
@@ -1335,11 +1354,12 @@ const fieldDesk = (() => {
       jump.textContent=i===4?'동선 보기 ↓':'현장 그림 ↓';
       const sec=head.closest('.df-sec');
       const group=({1:'crane',3:'pin',4:'path'})[i];
-      if(group)head.insertAdjacentHTML('afterend',library(group));
+      if(group)head.insertAdjacentHTML('afterend',(group==='crane'?cranePicker():'')+library(group));
       if(i===2&&!mh&&(!dr||sp))sec.insertAdjacentHTML('beforeend',anglePanel());
       head.insertAdjacentHTML('beforeend','<button type="button" hidden data-confirm-set class="button"></button>');
       head.append(jump);
     }
+    el('lp-real').value=matchedCrane()?.id||'';
     evaluate();setSheet(showing);
   }
   const positive=n=>Number.isFinite(n)&&n>0;
@@ -1456,7 +1476,10 @@ const fieldDesk = (() => {
       need(d.carrierFit==='yes'&&text('carrierRef')&&n('carrier')&&n('carrierCap'),'파형관의 승인된 지지구·적재 허용값·실중량과 끝단 구속을 대조하세요.');
       stop(d.carrierFit==='no','코일 지지·구속 조건이 일치하지 않습니다.');
     }
-    const validChart=!borrowed.length&&!pathFacts.over&&pathFacts.complete&&!!op&&!!ref&&op<=ref&&d.chartOk==='yes'&&!!n('boom')&&text('chart')&&text('crane')&&text('support');
+    const selectedCrane=matchedCrane();
+    const outside=!!selectedCrane&&Math.max(op,ref,pathFacts.ra,pathFacts.rb)>selectedCrane.radius;
+    stop(outside,'선택 형식의 공개 주붐 최대반경을 벗어납니다. 장비 형식과 작업범위도를 재검토하세요.');
+    const validChart=!outside&&!borrowed.length&&!pathFacts.over&&pathFacts.complete&&!!op&&!!ref&&op<=ref&&d.chartOk==='yes'&&!!n('boom')&&text('chart')&&text('crane')&&text('support');
     const rate=n('remaining'),delta=n('sideAngle');
     const sideValid=d.direction==='side'&&delta&&delta<=90&&rate&&rate<=100&&text('sideDoc');
     const adjusted=d.direction==='axial'?tons('shackle'):sideValid?scale(tons('shackle'),rate/100):null;
@@ -1634,9 +1657,19 @@ const fieldDesk = (() => {
   };
   form.addEventListener('input',e=>{
     if(!e.target.dataset.lp)return;
+    const previousMachine=matchedCrane();
     readPlan();
     el('lp-message').textContent='';
     const k=e.target.dataset.lp;
+    if(k==='machine'&&previousMachine!==matchedCrane()){
+      const match=matchedCrane();
+      form.querySelector('.lp-real').outerHTML=cranePicker();
+      if(previousMachine||match){
+        for(const key of ['boom','chartRadius','capacity','chart','hook','extra','support','crane','ground']){
+          el('lp-'+key).value='';state()[key]='';draft().pending.delete(key);
+        }
+      }
+    }
     draft().touched=true;
     draft().pending.delete(k);
     const reset=key=>{if(el('lp-'+key)){el('lp-'+key).value='';state()[key]='';}};
@@ -1654,6 +1687,7 @@ const fieldDesk = (() => {
     if(e.target.tagName!=='SELECT')evaluate();
   });
   form.addEventListener('change',e=>{
+    if(renderingPlan)return;
     const key=e.target.dataset.lp;
     if(!key)return;
     readPlan();
@@ -2833,13 +2867,243 @@ const fieldDesk = (() => {
     if(e.target.closest('#cmp-open'))enlarge();
   });
   el('lp-jump').onclick=()=>el('lp-output').scrollIntoView({behavior:'instant'});
+  // Public catalogue points only. Keep equipment identifiers, field readings and load charts out of URLs.
+  const equipmentKinds={winch:'윈치·풀러',truck:'풀링·철거 차량',mcm:'MCM 공법',reel:'드럼 권취차',crane:'카고크레인',base:'차량 치수'};
+  const equipmentSources={
+    cw:['청우에스이 · 릴와인더 풀라','https://www.cwse.co.kr/comm/shop/item.php?it_id=1423784572'],
+    zeck:['ZECK · 2026 카탈로그에서 형식 검색','https://www.zeck-gmbh.com/katalog/zeck-katalog-en.pdf'],
+    su:['수성케이블 · 윈치차량 보유 사양','https://suseongcable.com/equipment'],
+    ms:['M’s Works · 특장차 기본 사양','https://m-s-works.com/link/product.html'],
+    nb:['노부하라전공 · 보유 장비 원문','https://nobuhara-pli.com/equipments/'],
+    kea:['산업통상자원부 고시 제2015-46호 · 전력신기술 제100호','https://www.kea.kr/sub_news/announce.php?b_name=announce&mode=view&number=2344'],
+    k12:['광림 · KS1256G-Ⅱ 주요제원','https://www.kanglim.com/product/details?ca_id=01&idx=49'],
+    k20:['광림 · KS2056H 주요제원','https://www.kanglim.com/product/details?ca_id=0101&idx=37'],
+    k23:['광림 · KS2300 계열 주요제원','https://www.kanglim.com/product/details?ca_id=01&idx=38'],
+    hd:['현대자동차 · 2026.05 파비스 직진식 패키지','https://www.hyundai.com/ccontents/carmng/CP00000304/pavise-2026-05-spec.pdf'],
+    cable:['일진전기 · 초고압 케이블 설치 및 시공, 30쪽 (검토 항목 참고)','https://www.iljinelectric.com/assets/files/pdf/uhv_cable_kr.pdf#page=30'],
+    law:['안전보건규칙 제147조 · 설계기준 준수','https://www.law.go.kr/LSW/lsLinkCommonInfo.do?lsJoLnkSeq=1016700525']
+  };
+  const eqSource=k=>'<a target="_blank" rel="noopener noreferrer" href="'+safe(equipmentSources[k][1])+'">'+equipmentSources[k][0]+' ↗</a>';
+  const forceText=kgf=>fmt(kgf)+' kgf ≈ '+(kgf*0.00980665).toFixed(2)+' kN';
+  const dims=arr=>arr.map(fmt).join(' × ')+' mm';
+  const cw=(id,reels,weight)=>({id,kind:'winch',name:'청우에스이 CW24-10T'+reels+'R',src:'cw',tag:'국내 제조사',max:98.0665,speed:69,row:['10,000 kgf','69 m/min',fmt(weight)+' kg'],
+    facts:[['최대 견인력',forceText(10000)],['최고 속도','69 m/min'],['장비 중량',fmt(weight)+' kg'],['구성','캡스턴 2개 · 릴 '+reels+'개'],['엔진','디젤 105 PS / 3,600 rpm'],['전장 × 전폭 × 전고','6,100 × 2,000 × 1,700 ¹']],
+    note:'¹ 원문에 치수 단위가 없습니다. 도면과 실측값으로 확인하세요. 로드셀은 한쪽 또는 양쪽에 장착할 수 있어 실제 채널과 장력·속도 기록 기능을 확인합니다.'});
+  const zeck=(id,name,kn,speed,full,size,weight,diameter)=>({id,kind:'winch',name,src:'zeck',tag:'해외 제조사',row:[kn+' kN',speed+' km/h','약 '+fmt(weight)+' kg¹'],max:kn,speed:speed*1000/60,atMax:full*1000/60,
+    facts:[['최대 견인력',kn+' kN'],['최대 견인 시 속도',full+' km/h = '+fmt(full*1000/60)+' m/min'],['최고 속도',speed+' km/h ≈ '+fmt(speed*1000/60)+' m/min'],['장비 중량','약 '+fmt(weight)+' kg · 로프 제외'],['캡스턴','2개 · Ø'+diameter+' mm'],['전장 × 전폭 × 전고','약 '+size+' m']],
+    note:'최대 견인 시의 속도와 최고 속도를 구별하세요. 운반 중량에 로프·부속품을 반영하고 실제 운전점의 성능을 확인합니다.'});
+  const craneModel=(id,name,src,stages,r,h,points)=>({id,name,src,kind:'crane',radius:r,tag:'국내 제조사',points,row:[fmt(points[1][1])+' kg',r+' m',h+' m'],
+    facts:[['장착 가능 차량','5 t 이상'],['붐','6각 '+stages+'단'],['최대 작업반경',r+' m'],['최대 작업높이',h+' m']],
+    note:(id==='ks2306'?'최대반경은 20.5 m이고 마지막 하중 공시점은 20.3 m입니다. ':'')+'제조사 주요제원 중 괄호 밖 수치입니다. 장착 차급은 인양능력이 아닙니다. 대표점 사이 보간이나 외삽을 하지 마세요.'});
+  const chassis=(id,name,length,wb,deck)=>({id,name:'파비스 '+name,src:'hd',kind:'base',tag:'국내 제조사',row:[fmt(length),fmt(wb),fmt(deck)],
+    facts:[['현대 파비스 4×2','5.5 t 카고크레인 패키지 · 직진식'],['전장 × 전폭 × 전고',dims([length,2400,2865])],['축간거리',fmt(wb)+' mm'],['적재함 장 × 폭 × 고',dims([deck,2280,400])],['표기 최대적재량','5.5 t'],['차량총중량 (GVW)','15.5 t']],
+    note:'기본 패키지의 대표값입니다. 크레인 장착 후 완성차의 적재량·전고·축하중과 지지대 전개 폭은 등록증과 실제 장비에서 확인하세요. 특정 크레인과의 조합은 미확인입니다.'});
+  const reelTruck=(id,weight,lwh,flange,payload)=>({id,kind:'reel',name:'M’s Works '+id.toUpperCase(),src:'ms',tag:'일본 제조사',flange,row:[weight+' t',payload,fmt(flange)+' mm'],
+    facts:[['전장 × 전폭 × 전고',dims(lwh)],['차량총중량',weight+' t'],['드럼 측판 지름','1,800 ~ '+fmt(flange)+' mm'],['최대적재량 표기',payload]],
+    note:'권취용 특장차의 기본 사양입니다. 적재량을 구동력이나 인양 허용값으로 사용하지 마세요. 드럼 전체 폭·축경과 지지부 호환성은 제작도에서 별도로 확인합니다.'});
+  const equipmentList=[
+    cw('cw1',1,4200),cw('cw2',2,4500),
+    zeck('z414','ZECK SPW 3.5 E Z414',35,4,1.2,'3.3 × 1.7 × 1.7',1300,350),
+    zeck('z431','ZECK SPW 7.5 Z431',75,4.7,1.5,'4.3 × 2.2 × 1.9',2700,450),
+    {id:'pto',kind:'truck',name:'수성케이블 유압 윈치차',tag:'국내 보유사',src:'su',row:['풀링','미공개','미공개'],
+      facts:[['구동','차량 PTO · 유압'],['견인부','대형 캡스턴'],['조작·계측','전자식 풋스위치 · 장력계'],['안전장치','비상정지 · 유압식 아웃트리거']],
+      note:'공개 안내에 모델별 장력·속도와 차량 치수가 없습니다. 반입 업체의 명판 사진, 속도별 견인력표와 완성차 도면을 받으세요.'},
+    {id:'mu030',kind:'truck',name:'M’s Works MU030',tag:'일본 제조사',src:'ms',row:['윈치차','7 t ¹','미공개'],
+      facts:[['최대 장력','7 t (원문 표기)'],['전장 × 전폭 × 전고',dims([5390,1960,2800])],['권취량','Ø18 mm · 600 m'],['거리·장력 기록','10인치 화면 · CF 저장']],
+      note:'제작사 기본 사양입니다. 최대 장력의 단위와 운전 조건은 해당 차량의 성능표로 확인하세요. 다른 차량이나 MCM에 이 값을 적용하지 마세요.'},
+    ...['isuzu','hino'].map((id,i)=>({id,kind:'truck',tag:'일본 보유사',src:'nb',name:i?'Hino 13 t 철거차':'Isuzu 4 t 윈치차',row:[i?'철거':'풀링','8,000 kgf','3,500 kgf'],
+      facts:[['윈치 최대 견인력',forceText(8000)],['최고 속도 시 견인력',forceText(3500)],['기본 차량',i?'Hino 13 t':'Isuzu 4 t'],i?['드럼 구동 최대 인장력',forceText(5000)]:['차량 중량','6.7 t']],
+      note:'해외 보유 차량 사례입니다. 최고 속도의 수치는 공개되지 않았습니다. '+(i?'드럼 구동력과 윈치 견인력을 합산하지 않습니다.':'기본 차급과 실제 차량 중량을 구분하세요.')})),
+    {id:'mcm',kind:'mcm',name:'MCM 다회선 포설',tag:'공법 고시',src:'kea',facts:[['동시 신설','최대 2회선'],['인입롤러 선출장치','최대 6드럼'],['속도 제어','계산장력과 포설장력 비교 후 자동 조절'],['적용 범위','동일 경과지 신설·철거, 철거·탈피·절단 병행']],
+      note:'Multi Cable Machine의 고시상 공법 범위입니다. 차량별 허용장력·속도·크기·자동정지 성능은 고시만으로 확인할 수 없습니다. 실제 장비 자료를 별도로 요청하세요.'},
+    reelTruck('mw080',8,[5975,2100,2250],3000,'2.5 t 이상'),
+    reelTruck('mw140',14.5,[6655,2480,2500],3200,'6 t'),
+    reelTruck('mw200',20,[7220,2480,2550],3200,'8 t'),
+    craneModel('ks1256','광림 KS1256G-Ⅱ','k12',6,18.7,21.7,[[2,6600],[6,2350],[10,1210],[18.7,300]]),
+    craneModel('ks2056','광림 KS2056H','k20',6,20.3,23.3,[[2.4,7100],[6,2700],[12,1050],[20.3,400]]),
+    craneModel('ks2306','광림 KS2306','k23',6,20.5,23.3,[[2,7600],[6,3280],[12,1380],[20.3,600]]),
+    craneModel('ks2307','광림 KS2307','k23',7,22.8,25.8,[[2,7600],[6,3300],[12,1300],[22.8,400]]),
+    craneModel('ks2307t','광림 KS2307T','k23',7,22.8,25.8,[[2,7600],[6,3300],[12,1350],[22.8,400]]),
+    chassis('p43','장축',7800,4300,5300),chassis('p49','초장축',8750,4900,6250),chassis('p54','초장축플러스 7.0',9500,5400,7000)
+  ];
+  const eqById=id=>equipmentList.find(e=>e.id===id);
+  const eqCranes=equipmentList.filter(e=>e.points);
+  const eqRecords=new Map();
+  const eqKey=e=>e.kind==='mcm'?'mcm-'+el('eq-slot').value:e.id;
+  let unit=equipmentList[0],eqChosen='',eqOpened=false;
+  const eqTableTitles={winch:['최대 견인력','최고 속도','장비 중량'],truck:['용도','최대 장력','최고속 시'],reel:['총중량','최대적재량','측판 최대경'],crane:['6 m 하중','최대반경','최대높이'],base:['전장 mm','축간 mm','적재함 길이 mm']};
+  const eqGuides={
+    winch:['최대 견인력과 최고 속도는 서로 다른 조건일 수 있습니다. 운전 속도에서 허용되는 견인력을 확인하세요.','로프 규격·권취층과 본체 고정 방식을 대조하고, 굴곡부 측압·최소 곡률반경을 별도로 검토합니다.','장력계 교정, 비상정지와 무전 시험을 기록합니다. 견인 중 맨홀·전력구 내부와 로프 반동 구역을 비웁니다.'],
+    truck:['완성차 등록증·축하중·진입로와 지지대 설치 공간을 확인하고, 차량 고정과 로프 반력 지지 방식을 검토합니다.','계획 속도에서의 견인력과 제동·장력기록 기능을 확인합니다. 회전체 접근을 막고 포설·철거 구역을 구분합니다.','비상정지 시험과 전 구간 통신을 확인합니다. 견인 중 맨홀·전력구 내부와 로프 반동 구역을 비웁니다.'],
+    mcm:['반입 장비의 회선·채널·드럼 배치를 도면에 표시합니다. 신설·철거 경로와 절단부, 드럼 회전부를 구획합니다.','자동 속도 제어와 초과장력 긴급정지는 각각 확인합니다. 채널별 센서 교정·설정 근거와 제조사 절차에 따른 작동시험 기록을 받습니다.','포설 중 맨홀·전력구 내부를 비웁니다. 통신 두절·이상 장력 시 전 장비를 정지하고 재가동을 통제합니다.'],
+    reel:['반입 차량 등록증과 제작도에서 드럼 측판 간격·축·지지구·잠금 방식과 실제 적재 한계를 확인합니다.','빈 드럼과 케이블을 포함한 총중량, 차량 축하중과 운행 중 드럼 구름·이탈 방지 조치를 대조합니다.','회전부와 끼임 구역 접근을 통제합니다. 제동·비상정지와 무전 시험 후 승인된 절차로 권취합니다.'],
+    crane:['장비번호와 검사증, 제조사 사용설명서 및 해당 형식의 전 작업범위 하중표를 받습니다.','붐 길이·인출 폭·선회 방향·작업반경별 정격과 훅·부속품 공제 기준을 전 경로에서 대조합니다.','지지반력·지내력·받침판과 굴착단 이격을 검토합니다. 하부 출입을 통제하고 계획서에 도면과 근거를 첨부합니다.'],
+    base:['차량등록증과 특장 완료 후 제원도를 받아 적재상태의 총중량·축하중과 전고를 대조합니다.','회전 궤적·경사·상부 장애물과 진입로 폭을 확인합니다. 작업 시 지지대·받침판과 회전부가 차지하는 폭을 따로 잽니다.','도면에 작업 구획과 보행자 우회로, 굴착단·맨홀·지하 구조물 위치를 표시합니다.']
+  };
+  const eqIsPull=e=>['truck','winch','mcm'].includes(e.kind);
+  function eqTable(e){
+    const k=e.kind;
+    if(k==='mcm')return '<div class="eq-process"><b>① 드럼·인입롤러</b><span>→</span><b>② 구간별 장력 계측</b><span>→</span><b>③ 속도 제어</b></div>';
+    return '<table class="eq-compare"><thead><tr><th scope="col">형식 선택</th>'+eqTableTitles[k].map(t=>'<th scope="col">'+t+'</th>').join('')+'</tr></thead><tbody>'+
+      equipmentList.filter(o=>o.kind===k).map(o=>'<tr class="'+(o===e?'is-chosen':'')+'"><th scope="row"><button type="button" data-eq-id="'+o.id+'" aria-pressed="'+(e===o)+'">'+o.name+'</button></th>'+o.row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>'+
+      '<p class="eq-small">'+({winch:'¹ ZECK 중량은 로프 제외 · 1 kgf = 0.00980665 kN',truck:'¹ MU030은 원문 단위 · 최고속 시 열은 해당 속도의 견인력입니다.',reel:'기본 특장 사양 · 차량총중량과 드럼 적재 한계를 구분하세요.',base:'직진식 패키지 대표 치수 · 특장 완성차 실측 필요',crane:'6 m 하중은 대표 하중능력입니다. 작업계획서에는 실제 장비 정격표를 사용하세요.'}[k])+'</p>';
+  }
+  function eqDetail(e,paper=false){
+    const bars=e.points?'<div class="eq-bars"><strong>작업반경별 하중능력 · 공개된 4개 지점만 표시</strong>'+e.points.map(([r,w])=>'<div><span>'+r+' m</span><i><b style="width:'+w/76+'%"></b></i><strong>'+fmt(w)+' kg</strong></div>').join('')+'</div>':'';
+    const second=eqIsPull(e)?'cable':e.points?'law':'';
+    return '<h3><small>'+e.tag+'</small>'+e.name+'</h3><div class="eq-facts">'+e.facts.map(([a,v])=>'<div><span>'+a+'</span><b>'+v+'</b></div>').join('')+'</div>'+bars+
+      '<p class="eq-note">'+e.note+'</p><div class="eq-refs">'+eqSource(e.src)+(second?eqSource(second):'')+'</div>'+
+      (paper?'<p class="eq-small">'+safe(equipmentSources[e.src][1])+'</p>':'');
+  }
+  function eqFields(e){
+    const list=[['site','현장·개소 / 확인일','현장명 · 일자'],['serial','반입 형식·장비번호','명판·등록증 대조'],['doc','장비 제원표 근거','문서명·개정일·쪽'],['size','실제 장 × 폭 × 고 (mm)','특장 완료 후 치수']];
+    if(eqIsPull(e)){
+      if(e.kind==='mcm')list.push(['lines','동시 회선 수','회선','n'],['drums','거치 드럼 수','드럼','n']);
+      list.push(['channel','회선·장력계 채널','비교할 측정 위치 1곳'],['speed','계획 속도 (m/min)','실제 운전점','n'],
+        ['rated','운전점 허용 견인력 (kN)','속도·권취층 반영','n'],['cable','케이블·인입구 허용 (kN)','인입 방법별 작은 값','n'],
+        ['gear','로프·연결구 한계 (kN)','동일 위치로 환산','n'],['plan','계산 최대장력 (kN)','해당 채널','n'],
+        ['stop','장력 정지 설정 (kN)','승인된 설정값','n'],['peak','기록 최대장력 (kN)','작업 후 기록','n'],
+        ['bend','굴곡부 검토 근거','측압·곡률·고정부 반력'],['test','정지 시험·검교정','일자·결과·기록 번호']);
+      if(e.kind==='mcm')list.push(['layout','배치·신설/철거 구분','드럼 번호·도면'],['log','채널별 장력 기록','센서 번호·기록 파일']);
+    }else if(e.points)list.push(['boom','붐 길이·선회 구역','작업 위치와 방향'],['radius','경로상 최대 반경 (m)','A → 경유 → B','n'],['support','지지 조건','전개 폭·받침·지반'],['chart','정격표 위치·공제 기준','페이지·행·훅 포함 여부']);
+    else if(e.kind==='reel')list.push(['diameter','드럼 측판 지름 (mm)','실측 지름','n'],['axle','드럼 폭·축경 (mm)','치수 및 제작도 대조'],['mass','반입 총 적재물 (kg)','드럼·케이블·부속','n'],['payload','실차 허용적재량 (kg)','등록증·구성 확인','n'],['restraint','드럼 지지·이탈 방지','지지대·잠금·고정'],['test','제동·비상정지','시험일·결과']);
+    else list.push(['gross','운행 총중량·축하중','등록증·계근표 대조'],['width','작업 시 점유 폭 (mm)','지지대·받침판 포함','n'],['access','진입 가능 공간','높이·유효폭·회전'],['zone','설치 구역','작업 차량·보행로 구획']);
+    return [...list,['finding','보완 사항·첨부','제원표·시험기록·도면'],['reviewer','확인자','소속·성명']];
+  }
+  function eqCheck(e,d){
+    const n=k=>inputNum(d[k]),msg=[];
+    const invalid=eqFields(e).filter(([k,,,t])=>t&&d[k]&&!n(k)).map(([,label])=>label);
+    if(invalid.length)msg.push('양수로 입력하세요 (소수점 4자리까지) · '+invalid.join(', '));
+    if(e.kind==='mcm'){
+      for(const [k,limit,label] of [['lines',2,'회선'],['drums',6,'드럼']])if(n(k)&&(!Number.isInteger(n(k))||n(k)>limit))msg.push(label+' 수가 고시상 범위와 다릅니다.');
+    }
+    if(eqIsPull(e)){
+      if(e.speed&&n('speed')>e.speed)msg.push('계획 속도가 공개 최고 속도를 초과합니다.');
+      if(e.atMax&&n('speed')>e.atMax&&Math.max(n('rated'),n('plan'),n('peak'))>=e.max)msg.push('최대 견인 시 속도를 초과합니다. 속도별 성능표를 대조하세요.');
+      const limits=['rated','cable','gear'].map(n).filter(Boolean);
+      const minimum=Math.min(...limits);
+      if(e.max&&n('rated')>e.max)msg.push('운전점 허용값이 공개 최대 견인력을 초과합니다.');
+      for(const [k,label] of [['plan','계산장력'],['stop','정지 설정'],['peak','기록장력']]){
+        if(n(k)&&n(k)>=minimum)msg.push(label+'이 입력한 한계에 도달하거나 초과합니다.');
+        else if(e.max&&n(k)>e.max)msg.push(label+'이 공개 최대 견인력을 초과합니다.');
+      }
+      if(n('stop')&&n('plan')>=n('stop'))msg.push('계산장력이 정지 설정 이상입니다.');
+      if(n('stop')&&n('peak')>=n('stop'))msg.push('기록장력이 정지 설정 이상입니다. 정지 이력과 원인을 확인하세요.');
+      if(msg.length)return '검토 보류 · '+msg.join(' ');
+      if(e.kind==='mcm'&&(!n('lines')||!n('drums')))return '회선 수와 드럼 수를 확인하세요. 장력은 채널별로 대조합니다.';
+      if(limits.length!==3||!n('plan')||!n('stop')||!n('speed')||!d.channel)return '비교 대기 · 채널과 속도, 허용값 3개, 계산장력, 정지 설정을 입력하세요.';
+      return '입력한 세 한계 중 최솟값 '+minimum+' kN · 정지값 추천이나 작업 승인에 사용할 수 없습니다. 응답 지연·측압·곡률·반력을 별도로 검토하세요.';
+    }
+    if(e.kind==='reel'){
+      if(n('diameter')&&(n('diameter')<1800||n('diameter')>e.flange))msg.push('측판 지름이 공개 범위를 벗어납니다.');
+      if(n('payload')&&n('mass')>n('payload'))msg.push('총 적재물이 입력한 허용적재량을 초과합니다.');
+    }
+    if(e.points&&n('radius')>e.radius)msg.push('공개 주붐 최대반경을 초과합니다. 실제 구성과 작업범위도를 다시 확인하세요.');
+    if(msg.length)return '검토 보류 · '+msg.join(' ');
+    if(e.kind==='reel')return '측판·축 호환성, 총중량, 축하중과 고정 방법을 실차에서 확인하세요.';
+    return e.points?'실제 하중 검토는 중량물 작업계획서에서 진행합니다.':'설치 가능 여부는 작업 구획도와 현장 실측으로 판단합니다.';
+  }
+  const eqGuide=e=>'<ol class="eq-guide">'+eqGuides[e.kind].map(line=>'<li>'+line+'</li>').join('')+'</ol>';
+  const eqHint=e=>eqIsPull(e)?'같은 위치·같은 장력 기준으로 환산한 값만 비교합니다. 회선·채널별로 각각 인쇄하세요. 견인력은 인양용 하중이 아닙니다.':'현장 조건과 반입 장비가 일치하는지 원본을 확인하세요.';
+  function updateEquipment(){
+    const value=eqCheck(unit,eqRecords.get(eqKey(unit)));
+    el('eq-status').textContent=value;
+    el('eq-status').classList.toggle('warn',value.startsWith('검토 보류'));
+  }
+  function showEquipment(e){
+    unit=e;eqOpened=true;
+    shareField.hidden=true;shareFeedback.textContent='';
+    const form=el('eq-form');
+    el('eq-slots').hidden=e.kind!=='mcm';
+    if(!eqRecords.has(eqKey(e)))eqRecords.set(eqKey(e),{});
+    const d=eqRecords.get(eqKey(e));
+    el('equipment').dataset.kind=e.kind;
+    el('eq-switch').innerHTML=switches(equipmentKinds,e.kind,'data-eq-kind');
+    el('eq-table').innerHTML=eqTable(e);
+    el('eq-detail').innerHTML=eqDetail(e);
+    el('eq-guide').innerHTML=eqGuide(e);
+    el('eq-note').textContent=eqHint(e);
+    el('eq-apply').hidden=!e.points;
+    el('eq-apply').textContent=e.points?e.name+' 형식만 작업계획서에 넣기':'';
+    el('eq-form-title').textContent=e.name;
+    form.innerHTML=eqFields(e).map(([k,label,hint,t])=>'<label class="df"><span>'+label+'</span><input autocomplete="off" data-record="'+k+'" id="eq-'+k+'" '+(t?'inputmode="decimal" maxlength="14"':'maxlength="80"')+' placeholder="'+hint+'" value="'+safe(d[k])+'"></label>').join('');
+    updateEquipment();
+  }
+  el('eq-slot').onchange=()=>showEquipment(unit);
+  el('eq-form').oninput=ev=>{
+    const k=ev.target.dataset.record;
+    if(!k)return;
+    eqRecords.get(eqKey(unit))[k]=ev.target.value.trim();
+    updateEquipment();
+  };
+  el('eq-reset').onclick=()=>{
+    if(!window.confirm(unit.name+' 현재 확인표만 비울까요?'))return;
+    eqRecords.delete(eqKey(unit));showEquipment(unit);
+  };
+  el('equipment').addEventListener('click',ev=>{
+    const pick=ev.target.closest('[data-eq-id],[data-eq-kind]');
+    if(!pick)return;
+    const id=pick.dataset.eqId,kind=pick.dataset.eqKind;
+    const next=id?eqById(id):equipmentList.find(e=>e.kind===kind);
+    if(next===unit||!next)return;
+    showEquipment(next);
+    el('equipment').querySelector(id?'[data-eq-id="'+id+'"]':'[data-eq-kind="'+kind+'"]').focus({preventScroll:true});
+  });
+  function printEquipment(){
+    const e=unit,d=eqRecords.get(eqKey(e));
+    printOnly('<article class="eq-paper"><h1>반입 장비 제원 확인표<small>'+equipmentKinds[e.kind]+(e.kind==='mcm'?' 기록 '+el('eq-slot').value:'')+' · 작업 승인용 아님</small></h1>'+eqDetail(e,true)+
+      '<h3>반입 장비 및 현장 기록</h3><p>'+eqHint(e)+'</p><dl>'+eqFields(e).map(([k,title])=>'<div><dt>'+title+'</dt><dd>'+safe(d[k]||'　')+'</dd></div>').join('')+'</dl><p class="eq-note">'+safe(eqCheck(e,d))+'</p><h3>반입·작업 전 확인</h3>'+eqGuide(e)+'</article>','반입 장비 제원 확인표 · '+e.name);
+  }
+  el('eq-print').onclick=printEquipment;
+  const machineName=e=>'카고크레인 · '+e.name;
+  const matchedCrane=()=>eqCranes.find(e=>machineName(e)===state().machine);
+  const equipmentKeys=['machine','crane','support','hook','extra','boom','chartRadius','capacity','chartOk','chart','ground','conditions','dynamic','license','driver','inspection','insurance','safety','wind','attachments'];
+  function clearEquipment(){
+    for(const key of equipmentKeys){delete state()[key];draft().pending.delete(key);}
+  }
+  function applyCrane(e){
+    readPlan();
+    if(matchedCrane()===e)return true;
+    if(equipmentKeys.some(k=>state()[k]&&!draft().pending.has(k))&&!window.confirm('현재 품목의 장비·훅·공제량·제원표·지반·운전원·검사 및 첨부 기록과 추가 검토 결과를 비우고 형식을 바꿀까요? 공사 정보와 인양 동선은 유지합니다.'))return false;
+    clearEquipment();
+    if(e)state().machine=machineName(e);
+    draft().touched=true;renderPlan();
+    return true;
+  }
+  function cranePicker(){
+    const c=matchedCrane();
+    return '<div class="lp-real"><div class="lp-library"><label>실제 장비 형식<select id="lp-real"><option value="">직접 입력 · 장비 선택 해제</option>'+
+      eqCranes.map(e=>'<option value="'+e.id+'"'+(e===c?' selected':'')+'>'+e.name+'</option>').join('')+'</select></label><a href="#equipment" id="lp-compare" data-open-eq="'+(c?.id||'ks1256')+'">장비 제원 비교 ↗</a></div>'+
+      (c?'<div class="lp-points">'+c.points.map(([r,w])=>'<span>'+r+' m <b>'+fmt(w)+' kg</b></span>').join('')+'</div><p>공개 대표 하중능력입니다. 실제 정격총하중은 반입 장비의 하중표에서 확인하세요. '+eqSource(c.src)+'</p>':'')+'</div>';
+  }
+  function setCraneFocus(){
+    el('lp-real').focus({preventScroll:true});
+    el('lp-real').scrollIntoView({block:'center',behavior:'instant'});
+  }
+  form.addEventListener('change',ev=>{
+    if(ev.target.id==='lp-real'){
+      if(!applyCrane(eqById(ev.target.value)))ev.target.value=matchedCrane()?.id||'';
+      setCraneFocus();
+    }
+  });
+  el('eq-apply').onclick=()=>{
+    if(!unit.points)return;
+    eqChosen=unit.id;
+    location.hash='planner';
+  };
+  document.addEventListener('click',ev=>{
+    const a=ev.target.closest('a[data-open-eq]');
+    if(!a||ev.ctrlKey||ev.metaKey||ev.shiftKey||ev.altKey)return;
+    const e=eqById(a.dataset.openEq);
+    if(e)showEquipment(e);
+  });
   let nativePrint=false,planScope='',inspectionScope='';
   function print(native=false){
     if(printing)return true;
     if(view==='safety')return false;
     nativePrint=native;
     try {
-      if(view==='planner')printPlan();else if(view==='field')sceneContent();else printQi();
+      if(view==='equipment')printEquipment();else if(view==='planner')printPlan();else if(view==='field')sceneContent();else printQi();
     }finally {nativePrint=false;}
     return true;
   }
@@ -2849,7 +3113,7 @@ const fieldDesk = (() => {
   let initial=true;
   function open(hash){
     const last=view;
-    view=hash==='#planner'?'planner':hash==='#scenes'?'field':hash==='#inspection'?'inspection':'safety';
+    view=hash==='#equipment'?'equipment':hash==='#planner'?'planner':hash==='#scenes'?'field':hash==='#inspection'?'inspection':'safety';
     const first=initial;
     initial=false;
     if(last!==view){shareField.hidden=true;shareFeedback.textContent='';}
@@ -2860,6 +3124,7 @@ const fieldDesk = (() => {
     el('scenes').hidden=view!=='field';
     el('planner').hidden=view!=='planner';
     el('inspection').hidden=view!=='inspection';
+    el('equipment').hidden=view!=='equipment';
     for(const a of tabs.querySelectorAll('a')){
       if(a.dataset.deskNav===view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
     }
@@ -2870,7 +3135,11 @@ const fieldDesk = (() => {
       return false;
     }
     document.body.dataset.desk=view;
-    if(view==='field'){
+    if(view==='equipment'){
+      const requested=first&&eqById(params.get('eq'));
+      showEquipment(requested||(eqOpened?unit:selected.includes('lift')&&!selected.includes('pull')?eqCranes[0]:equipmentList[0]));
+    }
+    else if(view==='field'){
       if(last==='safety'){sceneScope='';fieldChoices.replaceChildren();}
       if(last==='planner'&&Object.hasOwn(whole,current)&&(!activeDrawing||realDrawing(current)&&current===activeDrawing)){scene=current;sceneScope=fieldKey();}
       openField(first,selected);
@@ -2883,6 +3152,15 @@ const fieldDesk = (() => {
       else if(first&&Object.hasOwn(jobs,job))selectJob(job);
       else if(planScope!==key)selectJob(Object.hasOwn(jobs,activeDrawing)?activeDrawing:chosen==='pull'?'drum':chosen==='body'?'body':'pipe');
       planScope=key;
+      if(first&&eqById(params.get('model'))?.points)applyCrane(eqById(params.get('model')));
+      if(eqChosen){
+        const model=eqById(eqChosen);
+        eqChosen='';
+        if(model?.points&&applyCrane(model)){
+          setSheet(false);
+          requestAnimationFrame(()=>requestAnimationFrame(setCraneFocus));
+        }
+      }
     }else{
       const key=selected.join('/')+'-'+stage;
       if(inspectionScope!==key){
@@ -2906,12 +3184,14 @@ const fieldDesk = (() => {
     if(view!=='safety'){
       url.hash=view==='field'?'scenes':view;
       url.searchParams.delete('date');
-      if(view==='field'){
+      if(view==='equipment')url.searchParams.set('eq',unit.id);
+      else if(view==='field'){
         if(scene==='lift'&&activeDrawing)url.searchParams.set('detail','1');
         url.searchParams.set('scene',scene);
       }
       else if(view==='planner'){
         url.searchParams.set('job',current);
+        if(matchedCrane())url.searchParams.set('model',matchedCrane().id);
         if(showing)url.searchParams.set('sheet','standard');
         if(draft().id!==firstTemplate(current)&&!(templateList[current][Number(draft().id)]?.[2]==='past'))url.searchParams.set('preset',draft().id);
       }
