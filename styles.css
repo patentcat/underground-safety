@@ -1440,3 +1440,79 @@ details > :last-child:not(summary) { margin-bottom: 6px; }
  #desk-print .std-doc .std-head>div:first-child{max-width:65%;}
 }
 #lp-carry{max-width:188px;font-size:13px;color:#15447a;border-color:#b9ccdf;}
+
+/* 적정공기 기준, 쉬는 날 안내, 저장 안내 */
+.limit-list { display:flex; flex-wrap:wrap; gap:4px 6px; margin:5px 0; padding:0; list-style:none; }
+.limit-list li { margin:0; padding:3px 9px; border:1px solid #9fc3b4; border-left:3px solid #15675b; border-radius:5px; background:#f1faf6; font-size:.89rem; }
+.limit-list b { color:#0d5146; }
+.measurement-limits p { margin:4px 0 0; font-size:.89rem; }
+.off-note { display:inline-block; padding:1px 6px; border-radius:4px; background:#fdecea; color:#96231a; font-size:.8rem; font-weight:700; line-height:1.45; }
+.off-note[hidden] { display:none; }
+.schedule-row .off-note { margin:2px 0 0; }
+.schedule-row .off-note:not([hidden]) { display:table; }
+.saved-note { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; margin:0 0 8px; padding:6px 10px; border:1px solid #b9cdea; border-radius:6px; background:#f2f7ff; font-size:.88rem; }
+.saved-note[hidden], .saved-note [hidden] { display:none; }
+.saved-note button { min-height:36px; padding:4px 12px; border:1px solid #8fa9cc; border-radius:6px; background:#fff; color:#17457f; font:inherit; font-weight:600; cursor:pointer; }
+.ai-alert .revision { font-size:.8rem; font-weight:600; white-space:nowrap; }
+#qi-saved.qi-stale { padding:4px 8px; border-radius:5px; background:#fdecea; color:#96231a; font-weight:700; }
+/* 자재 제원표 */
+.materials { margin:0 0 10px; border:1px solid #b9cdea; border-radius:6px; background:#fff; }
+.materials > summary { border-radius:6px; background:#f2f7ff; font-weight:700; }
+.materials h4 { margin:12px 10px 4px; color:var(--navy); font-size:.98rem; }
+.materials .resource-table { font-size:.86rem; }
+.materials .resource-table caption { padding:0 0 3px; color:var(--muted); font-size:.82rem; text-align:start; }
+.materials .resource-table :is(th,td) { word-break:keep-all; }
+.materials .resource-table .num { white-space:nowrap; }
+.materials .resource-table .num { padding-inline-end:18px; text-align:end; }
+.materials .resource-table .num b { color:#0d4a86; }
+.materials .mat-sub :is(th,td) { background:#fafbfd; color:#4a5d73; }
+.materials .mat-notes { margin:6px 10px; padding-left:18px; }
+.materials .mat-notes li { margin:3px 0; }
+.materials .mat-codes summary { min-height:30px; color:#154d95; font-weight:600; }
+.schedule-date-rules small a { display:inline-block; padding-block:3px; }
+@media screen and (min-width:761px) { #lp-example { width:min(420px,100%); } }
+#cost-duties ul, #council-cycle ul, #closing-papers ul { margin-block:4px 8px; }
+/* 누르는 영역: PC 24px 이상, 휴대전화 44px 안팎. 인쇄 배치에는 적용하지 않는다. */
+@media screen {
+  .pills-view .schedule-item .check-row input, .check-row input, .field-list input[type="checkbox"] { width:20px; height:20px; }
+  .checklist .check-row label { grid-template-columns:20px minmax(0,1fr); }
+  .due-reminder a, .check-scope a, .joint-head a, .field-end a, #scene-scope a, .lp-library a { display:inline-flex; align-items:center; min-height:26px; gap:4px; }
+}
+@media screen and (max-width:760px) {
+  .materials .resource-table { font-size:.84rem; }
+  .materials .resource-table:not(.mat-text) { min-width:600px; }
+  .materials .mat-text :is(th[scope=row],thead th:first-child) { min-width:84px; }
+  .materials .resource-table :is(th,td) { padding:5px 7px; }
+  .materials .resource-table:not(.mat-text) :is(th[scope=row],thead th:first-child) { position:sticky; left:0; min-width:112px; background:#f3f7fd; }
+  .materials .resource-table-wrap { border-right:2px solid #b9cdea; }
+}
+@media screen and (max-width:760px), screen and (pointer:coarse) {
+  .pills-view .schedule-item .check-row input, .checklist .check-row input, .field-list input[type="checkbox"] { width:24px; height:24px; }
+  .checklist .check-row label { grid-template-columns:24px minmax(0,1fr); min-height:44px; }
+  .pills-view .schedule-item .check-row label { min-height:44px; }
+  .pills-view .schedule-item .check-row input { align-self:center; margin:0; }
+  .pills-view .schedule-item summary { min-height:44px; width:34px; top:0; }
+  .pills-view .schedule-item .check-row label { padding-right:34px; }
+  .button, .desk-switch button, .work-options label, .work-shortcuts button, .combo-presets :is(button,a), .day-tools button, .saved-note button, .role-picker button, #desk-tabs a { min-height:44px; }
+  .combo-presets a, #desk-tabs a, .coverage-link, .due-reminder a, .field-end a, .check-scope a { display:inline-flex; align-items:center; min-height:44px; }
+  .detail-card > summary, .schedule-date-rules summary, .materials summary { min-height:44px; padding-block:11px; }
+}
+@media print {
+  .materials:not([open]) { display:none; }
+  .materials .resource-table { font-size:8pt; }
+  .schedule-row .off-note { margin-left:0; font-size:8pt; }
+  .limit-list li { padding:.4mm 1.5mm; font-size:8.5pt; }
+  #desk-print .brief h1 { font-size:13pt; margin:0 0 1.5mm; }
+  #desk-print .brief h1 small { font-size:8pt; }
+  #desk-print .brief-line { margin:0 0 1.5mm; padding:1.5mm 0; border-bottom:.7pt solid #506177; font-size:9pt; }
+  #desk-print .brief-limits { grid-template-columns:1fr; margin-bottom:2mm; }
+  #desk-print .brief-limits div { grid-template-columns:22mm 1fr; }
+  #desk-print .brief-limits :is(dt,dd) { padding:.8mm 1.2mm; font-size:8.2pt; line-height:1.35; }
+  #desk-print .brief-list { columns:2; column-gap:5mm; }
+  #desk-print .brief-list section { margin-bottom:1.6mm; }
+  #desk-print .brief-list h3 { margin:0 0 .5mm; padding:.5mm 1mm; background:#eaf1fa; font-size:8.6pt; print-color-adjust:exact; }
+  #desk-print .brief-list h3 span { font-size:7.6pt; font-weight:500; }
+  #desk-print .brief-list ul { margin:0; padding:0; list-style:none; }
+  #desk-print .brief-list li { margin:0; padding:.35mm 0 .35mm 4mm; text-indent:-4mm; font-size:8.4pt; line-height:1.32; break-inside:avoid; }
+  #desk-print .brief-list li b { color:#a0391b; }
+}
