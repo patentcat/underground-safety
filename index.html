@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#ffffff">
   <title>지중공사 안전관리 | 안전 점검·현장 그림·인양 계획·감리</title>
   <link rel="canonical" href="https://patentcat.github.io/underground-safety/">
-  <link rel="stylesheet" href="./styles.css?v=16">
+  <link rel="stylesheet" href="./styles.css?v=17">
 </head>
 <body id="top">
   <div class="ai-alert" role="note"><span aria-hidden="true">!</span><strong>본 자료는 업무수행을 위해 AI로 작성되었습니다. 정확한 자료는 직접 찾아보시기 바랍니다.</strong></div>
@@ -59,15 +59,26 @@
     </section>
     <section id="planner" class="shell desk" hidden aria-labelledby="lp-title">
       <div class="desk-title"><h2 id="lp-title">중량물 취급 작업계획서</h2><div id="lp-types" class="desk-switch" role="group" aria-label="인양 품목"></div>
-        <button type="button" class="button desk-jump" id="lp-jump">현장 그림·계산 ↓</button><button type="button" class="button primary" id="lp-print">계획서·그림 인쇄 · PDF</button></div>
+        <button type="button" class="button desk-jump" id="lp-jump">현장 그림·계산 ↓</button><button type="button" class="button primary" id="lp-print">표준계획서 인쇄 · PDF</button></div>
+      <div class="lp-start">
+        <label for="lp-example">대표 작업</label><select id="lp-example" aria-describedby="lp-origin"></select>
+        <button id="lp-reload" type="button" class="button">다시 적용</button>
+        <button id="lp-text" type="button" class="button">문구만 사용</button>
+        <button id="lp-empty" type="button" class="button">빈 양식</button>
+        <select id="lp-carry" aria-label="다른 품목의 공통정보 가져오기" hidden></select>
+        <div class="lp-shortcuts"><button id="lp-next" type="button" class="button"></button><button id="lp-doc" type="button" class="button" aria-expanded="false" aria-controls="lp-pages">표준계획서 보기</button></div>
+        <div id="lp-origin"></div>
+      </div>
+      <div id="lp-pages" hidden></div>
       <div id="lp-body"></div>
-      <div class="desk-bottom"><button type="button" class="button" id="lp-clear">이 품목 입력 초기화</button>
+      <div class="desk-bottom"><button type="button" class="button" id="lp-blank-print">빈 표준서식 인쇄</button><button type="button" class="button" id="lp-clear">이 품목 입력 초기화</button>
         <button type="button" class="button" id="lp-store">작성본 저장</button>
         <button type="button" class="button" id="lp-restore">작성본 불러오기</button><input type="file" accept=".json" id="lp-file" hidden>
-        <span id="lp-message" role="status"></span><button type="button" class="button primary" id="lp-print2">계획서·그림 인쇄 · PDF</button>
+        <span id="lp-message" role="status"></span><button type="button" class="button primary" id="lp-print2">표준계획서 인쇄 · PDF</button>
       </div>
       <p class="desk-tip">작성본은 선택한 품목 1건을 이 기기에 JSON 파일로 저장합니다. 현장정보가 포함되므로 사내 보관 기준을 따르세요. 새로고침하면 저장하지 않은 입력은 사라집니다.</p>
-      <details class="desk-info"><summary>계산 범위와 확인 근거</summary>
+      <details class="desk-info"><summary>산정 근거와 참고자료</summary>
+        <div id="lp-sources"></div>
         <p>나선형 파형관은 코일 한 롤을 받치는 전용 지지구를 가정합니다. 해당 제품의 취급 지침과 지지구 도면을 대조하세요. <a href="https://www.iplex.co.nz/assets/Uploads/Iplex-PE-Coil-Safe-Handling.pdf" target="_blank" rel="noopener noreferrer">Iplex 코일 취급</a> · <a href="https://www.vinidex.com.au/resources/technical-resources/pe-pressure-pipe/pe-handling-and-storage/" target="_blank" rel="noopener noreferrer">Vinidex 풀림·반발 예방</a> · <a href="https://www.law.go.kr/LSW/lsLinkCommonInfo.do?lsJoLnkSeq=1016700525" target="_blank" rel="noopener noreferrer">안전보건규칙 제147조</a></p>
         <p>질량 1 kg의 표준중력 하중은 1 kgf입니다. 대칭 2줄의 정적 장력은 W ÷ (2 sin θ)이고, θ는 수평각입니다. 각도가 다른 줄, 장척·편심·충격·다중 인양은 별도 검토합니다. 이 화면은 수평각 30~90°의 정의된 구성만 비교합니다. 제조사의 더 좁은 한계가 우선합니다. <a href="#lift-math">장력 도해</a> · <a target="_blank" rel="noopener noreferrer" href="https://www.unirope.com/products/slings/wire-rope-slings/rigging-guidelines/sling-angles-and-angularity-factors/">각도계수</a></p>
         <p>작업경로 중 가장 불리한 위치에서 해당 붐·인출량·지지 상태의 정격총하중을 사용합니다. 훅·달기구 포함 기준으로만 비교하며 순하중표에서 중복 공제하지 마세요. 여러 작업조건은 각각 검토합니다. <a target="_blank" rel="noopener noreferrer" href="https://www.worksafe.qld.gov.au/__data/assets/pdf_file/0018/130950/mobile-crane-code-of-practice-2024.pdf#page=15">이동식크레인 제원표 확인</a></p>
@@ -644,7 +655,7 @@
                 <p class="sample-end">첨부 예시　M-03 제작도·인양점 검토서 · 콘크리트 강도 자료 · 클러치 잠금 사진 · 지반·굴착부 검토도 · <a href="https://precast.org/theprecastshow/wp-content/uploads/sites/5/CP4-Rigging-Lifting-Considerations_FINAL.pdf#page=20">NPCA 4점 인양 사례</a></p>
               </article>
               <div class="common-plan">
-                <p><b>세 작성본의 공통 기입 예시</b>　작업지휘자 김○○가 작업순서와 출입 통제를 확인하고, 양중신호수 이○○만 운전원 박○○에게 이동 신호를 전달합니다. 누구든 위험을 발견하면 정지 신호를 보냅니다. 교통 유도는 별도 배치합니다. 현장 계획도에 운반 경로, 작업자·장비 위치와 통제선을 표시합니다.</p>
+                <p><b>품목별 작성본의 공통 기입 예시</b>　작업지휘자 김○○가 작업순서와 출입 통제를 확인하고, 양중신호수 이○○만 운전원 박○○에게 이동 신호를 전달합니다. 누구든 위험을 발견하면 정지 신호를 보냅니다. 교통 유도는 별도 배치합니다. 현장 계획도에 운반 경로, 작업자·장비 위치와 통제선을 표시합니다.</p>
                 <p><b>재해 예방대책</b>　단부 방호로 추락을 막고, 낙하·협착 구역은 비웁니다. 전도·붕괴 위험은 지지반력·지내력·흙막이 검토로 확인합니다. 신호 두절, 조건 변경, 적용 풍속 한계 도달 시 중지합니다. 작업별 기준·해제 조건과 승인권자를 기입하고 TBM 서명을 받습니다.</p>
                 <p><b>산정 기준</b>　위 가상 제원표는 훅·달기구 포함 정격총하중 기준입니다. 실제 장비의 공제 방식과 경로상 각 위치의 허용값을 대조하고, 지반·풍하중·충격·편심·조립체 정격을 별도로 검토합니다. WLL은 표시 사용하중 한도입니다. <a href="#planner">직접 계산·계획서 인쇄</a> · <a href="#rig-plan">현장 기입란 열기</a></p>
               </div>
@@ -1571,6 +1582,6 @@
     </div>
   </footer>
   <article id="desk-print"></article>
-  <script src="./site.js?v=14"></script>
+  <script src="./site.js?v=15"></script>
 </body>
 </html>

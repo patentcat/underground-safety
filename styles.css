@@ -1323,3 +1323,120 @@ details > :last-child:not(summary) { margin-bottom: 6px; }
   #desk-print .lp-sheet .record-section:last-of-type { break-inside:auto; }
   #desk-print .lp-sheet .record-wide { break-inside:avoid; }
 }
+/* Lift library and field plan */
+.lp-start,.lp-library,.lp-library label,.lp-shortcuts {display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.lp-start {border:1px solid #c9d9eb;background:#f6f9fd;padding:7px 10px;margin-bottom:8px;border-radius:6px;gap:5px 7px;}
+.lp-start>label,.lp-library label {font-size:13px;color:#153b65;font-weight:750;min-width:0;}
+#lp-example {width:min(316px,100%);font-size:14px;color:#163c66;font-weight:700;border-color:#749bc4;}
+.lp-shortcuts {margin-left:auto;}
+.lp-start .button,#planner .lp-angle-help .button {padding:5px 10px;min-height:32px;font-size:13px;}
+#lp-doc {background:#183f69;color:white;border-color:#183f69;}
+#lp-next {color:#034b98;background:white;border-color:#b7cbdd;}
+#lp-origin {flex-basis:100%;line-height:1.4;font-size:12.5px;color:#405978;overflow-wrap:anywhere;}
+#lp-origin-tag {display:inline-block;color:#8d4600;background:#ffedbf;padding:1px 6px;border-radius:4px;margin-right:5px;}
+#lp-origin-tag.none {background:#e2ebf7;color:#163c66;}
+#lp-origin a,#lp-sources a,.lp-library a {color:#124f93;text-decoration:underline;text-underline-offset:2px;}
+#planner .example-value :is(input,select,textarea) {background:#fff8e4; border-color:#d9b867;}
+#planner .example-value input[aria-invalid=true] {background:#ffebea;border-color:#b42318;}
+#planner .df-sec h3 button[data-confirm-set] {display:inline-flex;min-height:24px;padding:2px 7px;margin-left:auto;font-size:12px;border-color:#d5b15b;color:#6e3900;background:#fff8e5;}
+#planner .df-sec h3 {flex-wrap:wrap;}
+.lp-library {margin-top:5px;gap:4px 10px;font-size:12px;color:#4a6076;}
+.lp-library select {font-size:13px;min-height:30px;flex:1 1 150px;color:#143d68;}
+.lp-library label{flex:1 1 310px;max-width:475px;}
+.lp-angle-help {border-top:1px solid #d5e0ed;margin-top:7px;padding-top:6px;}
+.lp-angle-help summary {color:#144d84;font-weight:700;font-size:13px;cursor:pointer;}
+.lp-angle-help output {display:block;color:#825006;font-weight:700;font-size:13px;margin:5px 0;}
+.lp-angle-help button:disabled {opacity:.6;cursor:default;}
+#lp-pages {max-width:960px;margin:auto;}
+.std-doc {font-size:14px;line-height:1.4;color:#182d44;overflow-wrap:anywhere;}
+.std-page {padding:18px;background:white;border:1px solid #bdcddd;margin:0 auto 12px;border-radius:6px;}
+.std-head {display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;border-bottom:2px solid #1b4775;margin-bottom:7px;padding-bottom:5px;}
+.std-head small {font-size:12px;color:#335c87;font-weight:bold;}
+.std-head h2 {font-size:21px;margin:2px 0 0;color:#142e52;}
+.std-head>div+div {text-align:right;font-size:13px;}
+.std-head>div+div b {color:#9b4016;}
+.std-page h3 {color:#163f6f;display:flex;gap:6px;align-items:center;margin:9px 0 4px;font-size:15px;}
+.std-page h3 b {display:inline-block;background:#1b4775;border-radius:3px;color:white;padding:1px 6px;}
+.std-table {table-layout:fixed;border-collapse:collapse;width:100%;}
+.std-table td,.std-table th {border:1px solid #a5b8ce;padding:4px 6px;text-align:left;vertical-align:middle;white-space:pre-wrap;overflow-wrap:anywhere;}
+.std-table th {background:#edf3fa;font-size:13px;font-weight:bold;}
+.std-table i {font-style:normal;color:#91420a;font-size:.86em;font-weight:700;}
+.std-item {appearance:none;background:transparent;border:0;font:inherit;color:#124a86;padding:1px;width:100%;cursor:pointer;white-space:inherit;overflow-wrap:anywhere;text-align:left;}
+.std-item:hover,.std-item:focus-visible {text-decoration:underline;background:#f3f7fc;}
+.std-empty {color:#8a4513;}
+.std-fill {float:right;color:#6a8095;}
+.std-page p,.std-hold,.std-foot {font-size:13px;color:#405773;line-height:1.45;margin:5px 0;}
+.std-foot {border-top:1px solid #bdcfe2;padding-top:5px;}
+.std-analysis,.std-doc .lp-plots {display:grid;grid-template-columns:36% minmax(0,1fr);gap:9px;align-items:center;}
+.std-doc .lp-plots {grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;}
+.std-doc .lp-plate p {display:none;}
+.std-hold {border:1px solid #d7af71;color:#703805;background:#fffaf2;padding:6px 8px;}
+.std-sign {border:1px solid #a9bdd3;padding:6px 10px;margin-top:6px;}
+.std-sign div {border-top:1px solid #c9d8e8;margin-top:4px;padding-top:5px;}
+.std-space {border:1px solid #96aeca;min-height:58mm;padding:3mm;color:#496480;}
+.std-space.tall {min-height:90mm;}
+#planner .std-doc .dv-row>* {min-width:0;overflow-wrap:anywhere;}
+@media screen and (max-width:940px) {
+ .lp-shortcuts{margin-left:0;}
+ .std-page{padding:9px;}
+ #planner .lp-start .button {font-size:12.5px;padding:4px 7px;}
+ #planner .desk-title .primary {font-size:13px;padding:5px 8px;}
+}
+@media screen and (max-width:690px){
+ .lp-start {gap:5px;padding:7px;}
+ #lp-example {width:calc(100% - 64px);font-size:13px;padding-inline:3px;}
+ .lp-shortcuts {flex-basis:100%;}
+ .lp-shortcuts button {flex:1;}
+ #lp-origin {font-size:12px;}
+ .std-page {padding:6px;}
+ .std-page h2 {font-size:18px;}
+ .std-head>div+div {text-align:left;}
+ .std-table,.std-table tbody {display:block;}
+ .std-table tr {display:grid;grid-template-columns:38% 62%;border:1px solid #becddd;border-bottom:0;}
+ .std-table tr:last-child{border-bottom:1px solid #becddd;}
+ .std-table th,.std-table td {border:none;font-size:13px;padding:4px;min-width:0;}
+ .std-table colgroup {display:none;}
+ .std-analysis,.std-doc .lp-plots {display:block;}
+ .std-doc .lp-plate {margin-bottom:3px;}
+ .std-doc .dv-row {font-size:11px;padding-inline:0;}
+}
+@media print{
+ #desk-print .std-doc {font-size:8.6pt;line-height:1.3;print-color-adjust:exact;}
+ #desk-print .std-page {padding:0;border:0;margin:0;}
+ #desk-print .std-page+.std-page {break-before:page;}
+ #desk-print .std-head {margin:0 0 1.5mm;padding-bottom:1.3mm;}
+ #desk-print .std-head h2 {font-size:14pt;margin:0;}
+ #desk-print .std-head small,#desk-print .std-head>div+div {font-size:8.6pt;}
+ #desk-print .std-page h3 {font-size:9.8pt;margin:2mm 0 1mm;}
+ #desk-print .std-table th,#desk-print .std-table td {font-size:8.4pt;height:6.9mm;padding:1mm 1.2mm;line-height:1.32;}
+ #desk-print .std-table th {width:auto;}
+ #desk-print .std-page p,#desk-print .std-hold {font-size:8pt;margin:1.4mm 0;line-height:1.35;}
+ #desk-print .std-analysis {break-inside:avoid;gap:2mm;}
+ #desk-print .std-analysis .dv-row {padding:.8mm 1mm;}
+ #desk-print .std-analysis .dv-figure svg {max-height:33mm;}
+ #desk-print .std-page .lp-plate small {font-size:7pt;}
+ #desk-print .std-sign {break-inside:avoid;font-size:8.7pt;margin-top:2mm;}
+ #desk-print .std-sign div {padding-top:2.4mm;margin-top:2mm;}
+}
+
+#planner .df>label {display:flex;align-items:center;justify-content:space-between;gap:3px;font-size:13px;font-weight:650;line-height:1.35;color:#32455e;}
+#planner .df>label small {font-size:12px;color:#4e6178;}
+#planner .lp-combo {position:relative;display:flex;min-width:0;}
+#planner .lp-combo input {padding-right:28px;}
+#planner .lp-combo .lp-choices {position:absolute;right:1px;top:1px;bottom:1px;height:calc(100% - 2px);min-height:0;width:26px;padding:0;border:0;border-left:1px solid #c9d6e4;border-radius:0 3px 3px 0;cursor:pointer;color:transparent;background:#f5f9ff;appearance:none;}
+#planner .lp-combo .lp-choices option {color:#172940;background:white;font-size:14px;}
+#planner .lp-combo::after {position:absolute;right:10px;top:calc(50% - 5px);content:'';width:7px;height:7px;border-right:2px solid #1d588a;border-bottom:2px solid #1d588a;transform:rotate(45deg);pointer-events:none;}
+#planner .lp-combo .lp-choices:hover {background:#e5f0fb;}
+#planner .lp-combo .lp-choices:focus-visible {outline:2px solid #145aab;}
+@media screen and (min-width:1161px) {#planner .span-3{grid-column:span 3;}}
+@media screen and (max-width:940px) {#planner .df-sec h3 button[data-confirm-set]{font-size:11px;padding:2px 4px;}#planner .df-sec h3 {gap:4px;}#planner .df-sec h3 button[data-sheet] {margin-left:0;} }
+
+@media print {
+ #desk-print .std-page:nth-child(2) .std-table :is(th,td){height:6.2mm;padding:.74mm 1mm;}
+ #desk-print .std-analysis .dv-row{padding:.62mm 1mm;}
+ #desk-print .std-page:nth-child(2) .dv-math {line-height:1.22;}
+ #desk-print .std-analysis .dv-figure figcaption span {display:block;}
+ #desk-print .std-doc .std-hold {font-size:8.3pt;line-height:1.4;}
+ #desk-print .std-doc .std-head>div:first-child{max-width:65%;}
+}
+#lp-carry{max-width:188px;font-size:13px;color:#15447a;border-color:#b9ccdf;}
